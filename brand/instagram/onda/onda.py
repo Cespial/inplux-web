@@ -73,8 +73,8 @@ def rastrear(gris, xs, y_ini, tipo, radio):
         if len(col) < 5: ys[i] = y0; continue
         peso = np.exp(-((np.arange(a, b + 1) - y0) / (0.8 * radio)) ** 2)     # prefiere lo cercano a la estimación
         if tipo == "borde": v = np.abs(np.gradient(col)) * peso
-        elif tipo == "banda":                                   # centro de una franja oscura ancha
-            m = (col < 0.5 * (col.min() + col.max())) * peso
+        elif tipo in ("banda", "bandaclara"):                   # centro de una franja ancha, oscura o clara
+            medio = 0.5 * (col.min() + col.max()); m = ((col < medio) if tipo == "banda" else (col > medio)) * peso
             if m.sum() > 0: ys[i] = a + float((np.arange(len(col)) * m).sum() / m.sum()); prev = ys[i]; continue
             v = (col.max() - col) * peso
         elif tipo == "clara": v = (col - col.min()) * peso
@@ -87,7 +87,7 @@ def rastrear(gris, xs, y_ini, tipo, radio):
 def alinear(nombre, f, cfg, guardar=True):
     c = FORMATOS[f]; w, h = c["w"], c["h"]; x0, x1 = c["cx"] - c["L"] / 2, c["cx"] + c["L"] / 2
     # «acostada»: la fuente ya es horizontal y se usa tal cual aunque el formato sea vertical
-    im = abrir(cfg["archivo"], cfg.get("espejo", ""), c.get("gira", False) and not cfg.get("acostada")); pts = np.array(cfg["pts"], dtype=float)
+    im = abrir(cfg["archivo"], cfg.get("espejo", ""), (c.get("gira", False) and not cfg.get("acostada")) or cfg.get("girar", False)); pts = np.array(cfg["pts"], dtype=float)
     p0, p1 = pts[0], pts[-1]; vs = p1 - p0
     s = (x1 - x0) / np.hypot(*vs); ang = -math.atan2(vs[1], vs[0]); co, se = s * math.cos(ang), s * math.sin(ang)
     M = np.array([[co, -se, 0.0], [se, co, 0.0]]); M[:, 2] = np.array([x0, c["cy"]]) - M[:, :2] @ p0
@@ -103,17 +103,30 @@ def alinear(nombre, f, cfg, guardar=True):
     # curva real: estimación por los puntos dados y rastreo columna a columna
     xs = np.arange(max(4, int(x0) - 260), min(w - 4, int(x1) + 260), 4)
     y_ini = np.interp(xs, q[:, 0], q[:, 1])
-    gris = cv2.GaussianBlur(cv2.cvtColor(base, cv2.COLOR_BGR2GRAY), (0, 0), cfg.get("suavizado", 3))
+    canal = cfg.get("canal")                                   # «rojo» o «verde»: qué tanto domina ese color (para cordones, arboledas)
+    if canal:
+        B, Gv, R = [base[..., i].astype(np.float32) for i in range(3)]
+        mono = np.clip((R - (Gv + B) / 2) if canal == "rojo" else (Gv - (R + B) / 2), 0, 255).astype(np.uint8)
+    else: mono = cv2.cvtColor(base, cv2.COLOR_BGR2GRAY)
+    gris = cv2.GaussianBlur(mono, (0, 0), cfg.get("suavizado", 3))
     y_nat = rastrear(gris, xs, y_ini, cfg.get("tipo", "borde"), cfg.get("radio", 46)) if cfg.get("rastrear", True) else y_ini
     dy = y_nat - y_de_x(xs, f)
     borde = np.clip(np.minimum(xs - xs[0], xs[-1] - xs) / 200.0, 0, 1)        # el ajuste se apaga hacia los extremos
-    dy_x = np.interp(np.arange(w), xs, dy * borde, left=0, right=0).astype(np.float32)
+    dy = dy * borde
+    for xa, xb in cfg.get("rigido", []):                        # tramos (x de origen) que se mueven en bloque, sin deformarse
+        ca, cb = sorted(float((M[:, :2] @ np.array([x, pts[-1][1]]) + M[:, 2])[0]) for x in (xa, xb))
+        m = (xs >= ca) & (xs <= cb)
+        if m.any():
+            v = dy[m][0] if ca > w / 2 else dy[m][-1]; R = cfg.get("rampa", 280.0)
+            d = np.where(xs < ca, ca - xs, np.where(xs > cb, xs - cb, 0.0)); k = np.clip(1 - d / R, 0, 1); k = k * k * (3 - 2 * k)
+            dy = dy * (1 - k) + v * k                           # dentro del tramo k = 1; fuera, rampa suave hacia el ajuste normal
+    dy_x = np.interp(np.arange(w), xs, dy, left=float(dy[0]), right=float(dy[-1])).astype(np.float32)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     sigma = cfg.get("sigma", 0.5) * h
     peso = np.exp(-((yy - y_de_x(np.arange(w), f).astype(np.float32)[None, :]) / sigma) ** 2)
     out = cv2.remap(base, xx, yy + dy_x[None, :] * peso, cv2.INTER_LINEAR, borderMode=relleno)
     info = dict(escala=round(float(s), 3), giro=round(math.degrees(ang), 1), sin_cubrir=round(sin_cubrir, 3),
-                ajuste_max=round(float(np.abs(dy * borde).max()), 1))
+                ajuste_max=round(float(np.abs(dy).max()), 1))
     if guardar:
         (A / "planos").mkdir(parents=True, exist_ok=True)
         final = cv2.rotate(out, cv2.ROTATE_90_CLOCKWISE) if c.get("gira") else out

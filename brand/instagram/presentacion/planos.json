@@ -1,0 +1,367 @@
+{
+ "16x9": {
+  "mercado": {
+   "archivo": "mj-mercado-h-2.jpg",
+   "rastrear": false,
+   "pts": [
+    [
+     500,
+     750
+    ],
+    [
+     1472,
+     750
+    ],
+    [
+     2420,
+     750
+    ]
+   ]
+  },
+  "estetoscopio": {
+   "archivo": "mj-estetoscopio-h-3.jpg",
+   "tipo": "oscura",
+   "radio": 50,
+   "pts": [
+    [
+     1340,
+     800
+    ],
+    [
+     1600,
+     590
+    ],
+    [
+     1900,
+     760
+    ],
+    [
+     2200,
+     990
+    ],
+    [
+     2480,
+     880
+    ]
+   ],
+   "rigido": [
+    [
+     2470,
+     2800
+    ]
+   ]
+  },
+  "recibo": {
+   "archivo": "mj-recibo-h-2.jpg",
+   "tipo": "bandaclara",
+   "radio": 110,
+   "pts": [
+    [
+     700,
+     890
+    ],
+    [
+     1300,
+     810
+    ],
+    [
+     1650,
+     850
+    ],
+    [
+     2000,
+     892
+    ],
+    [
+     2200,
+     880
+    ]
+   ]
+  },
+  "expedientes": {
+   "archivo": "mj-expedientes-h-1.jpg",
+   "canal": "rojo",
+   "tipo": "clara",
+   "radio": 46,
+   "pts": [
+    [
+     700,
+     830
+    ],
+    [
+     1150,
+     735
+    ],
+    [
+     1500,
+     830
+    ],
+    [
+     1850,
+     915
+    ],
+    [
+     2150,
+     830
+    ]
+   ]
+  },
+  "avenida": {
+   "archivo": "mj-avenida-h-2.jpg",
+   "rastrear": false,
+   "pts": [
+    [
+     500,
+     714
+    ],
+    [
+     1472,
+     714
+    ],
+    [
+     2420,
+     714
+    ]
+   ]
+  },
+  "bahia": {
+   "archivo": "mj-niebla-h-3.jpg",
+   "rastrear": false,
+   "sigma": 0.28,
+   "pts": [
+    [
+     300,
+     865
+    ],
+    [
+     800,
+     835
+    ],
+    [
+     1200,
+     800
+    ],
+    [
+     1500,
+     830
+    ],
+    [
+     1700,
+     865
+    ]
+   ]
+  },
+  "surcos": {
+   "archivo": "mj-surcos-v-1.jpg",
+   "girar": true,
+   "canal": "rojo",
+   "tipo": "bandaclara",
+   "radio": 80,
+   "pts": [
+    [
+     900,
+     840
+    ],
+    [
+     1350,
+     775
+    ],
+    [
+     1800,
+     815
+    ],
+    [
+     2300,
+     850
+    ],
+    [
+     2800,
+     860
+    ]
+   ]
+  }
+ },
+ "9x16": {
+  "mercado": {
+   "archivo": "mj-mercado-h-2.jpg",
+   "rastrear": false,
+   "pts": [
+    [
+     500,
+     750
+    ],
+    [
+     1472,
+     750
+    ],
+    [
+     2420,
+     750
+    ]
+   ],
+   "acostada": true
+  },
+  "estetoscopio": {
+   "archivo": "mj-estetoscopio-h-3.jpg",
+   "tipo": "oscura",
+   "radio": 50,
+   "pts": [
+    [
+     1340,
+     800
+    ],
+    [
+     1600,
+     590
+    ],
+    [
+     1900,
+     760
+    ],
+    [
+     2200,
+     990
+    ],
+    [
+     2480,
+     880
+    ]
+   ],
+   "rigido": [
+    [
+     2470,
+     2800
+    ]
+   ],
+   "acostada": true
+  },
+  "recibo": {
+   "archivo": "mj-recibo-h-2.jpg",
+   "tipo": "bandaclara",
+   "radio": 110,
+   "pts": [
+    [
+     700,
+     890
+    ],
+    [
+     1300,
+     810
+    ],
+    [
+     1650,
+     850
+    ],
+    [
+     2000,
+     892
+    ],
+    [
+     2200,
+     880
+    ]
+   ],
+   "acostada": true
+  },
+  "expedientes": {
+   "archivo": "mj-expedientes-h-1.jpg",
+   "canal": "rojo",
+   "tipo": "clara",
+   "radio": 46,
+   "pts": [
+    [
+     700,
+     830
+    ],
+    [
+     1150,
+     735
+    ],
+    [
+     1500,
+     830
+    ],
+    [
+     1850,
+     915
+    ],
+    [
+     2150,
+     830
+    ]
+   ],
+   "acostada": true
+  },
+  "avenida": {
+   "archivo": "mj-avenida-h-2.jpg",
+   "rastrear": false,
+   "pts": [
+    [
+     500,
+     714
+    ],
+    [
+     1472,
+     714
+    ],
+    [
+     2420,
+     714
+    ]
+   ],
+   "acostada": true
+  },
+  "surcos": {
+   "archivo": "mj-surcos-v-1.jpg",
+   "canal": "rojo",
+   "tipo": "bandaclara",
+   "radio": 80,
+   "pts": [
+    [
+     900,
+     840
+    ],
+    [
+     1350,
+     775
+    ],
+    [
+     1800,
+     815
+    ],
+    [
+     2300,
+     850
+    ],
+    [
+     2800,
+     860
+    ]
+   ]
+  },
+  "bahia": {
+   "archivo": "mj-riodeniebla-v-1.jpg",
+   "rastrear": false,
+   "pts": [
+    [
+     900,
+     740
+    ],
+    [
+     1600,
+     740
+    ],
+    [
+     2300,
+     740
+    ]
+   ],
+   "rigido": [
+    [
+     1000,
+     1320
+    ]
+   ]
+  }
+ }
+}

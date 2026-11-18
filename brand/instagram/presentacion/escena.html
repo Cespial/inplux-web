@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>INPLUX · 15× · The State of the Art of AI in LATAM</title>
+<style>
+@font-face{font-family:RS;src:url(assets/fuentes/RethinkSans.woff2);font-weight:400 800}
+:root{--papel:#f3eee6;--tinta:#1a1916;--gris:#6f6a62;--teal:#00706a}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+#e{position:relative;overflow:hidden;background:var(--papel);font-family:RS,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+#mundo,#mundo>*{position:absolute;left:0;top:0;width:100%;height:100%}
+#mundo img{object-fit:cover}
+#velo{position:absolute;inset:0;pointer-events:none}
+svg.capa{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.abs{position:absolute}
+/* rótulo sobre las fotos */
+#rot{position:absolute;color:#fff;text-shadow:0 2px 26px rgba(0,0,0,.55)}
+#rk{font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+#rb{font-weight:700;letter-spacing:-.045em;line-height:.98;white-space:nowrap}
+#rl{font-weight:500;letter-spacing:-.015em;line-height:1.16;text-wrap:balance}
+#rf{font-weight:500;opacity:.72;letter-spacing:.01em}
+/* gancho */
+.gl{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
+.gl b{display:block;font-weight:700;letter-spacing:-.04em;line-height:1}
+.gl span{display:block;font-weight:500;color:#4d4a45;letter-spacing:-.01em}
+#gx{position:absolute;font-weight:700;letter-spacing:-.065em;line-height:.9;color:var(--teal)}
+#gh{position:absolute;font-weight:600;letter-spacing:-.035em;line-height:1.06}
+#gf{position:absolute;font-weight:500;color:var(--gris)}
+/* quiénes */
+#quienes{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(-50%)}
+#ql{font-weight:600;letter-spacing:-.03em;line-height:1.12}
+.fila{display:flex;align-items:baseline;justify-content:center}
+.fila b{font-weight:600;letter-spacing:-.03em}
+.fila span{font-weight:500;color:var(--gris);letter-spacing:-.01em}
+/* cierre */
+#titulo{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(-50%);opacity:0}
+#grano{position:absolute;inset:-200px;pointer-events:none;opacity:.085;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.6 -.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+</style></head>
+<body><div id="e">
+  <div id="mundo"><img id="papel"><img id="plano"></div>
+  <div id="velo"></div>
+  <div id="rot"><div id="rk"></div><div id="rb"></div><div id="rl"></div><div id="rf"></div></div>
+  <div id="gancho" class="abs" style="inset:0">
+    <div id="gx">15×</div>
+    <div class="gl" id="gc"><b></b><span></span></div>
+    <div class="gl" id="gv"><b></b><span></span></div>
+    <div id="gh"></div><div id="gf"></div>
+  </div>
+  <div id="quienes"><div id="ql"></div><div id="qf"></div></div>
+  <svg class="capa" id="tinta"><defs><filter id="rugoso" x="-10%" y="-40%" width="120%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+    <g id="g1"><path id="o1" fill="none" stroke="#1a1916" stroke-linecap="round" stroke-linejoin="round" filter="url(#rugoso)" pathLength="1"/></g>
+    <g id="gg"><path id="og" fill="none" stroke="#ff2a2a" stroke-width="3"/></g></svg>
+  <div id="titulo">
+    <div id="orn"></div>
+    <div id="tt" style="font-weight:600;letter-spacing:-.04em;line-height:1.05"></div>
+    <div id="ts" style="font-weight:500;color:#3d3b39;line-height:1.36"></div>
+    <div id="tc" style="font-weight:700;color:var(--teal);letter-spacing:-.01em"></div>
+    <div id="tl" style="display:flex;align-items:center;justify-content:center">
+      <span style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 100 100" id="marca"><rect x="8" y="57" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="29" y="39" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="50" y="21" width="42" height="13" rx="6.5" fill="#0d7d74"/></svg><b id="wm" style="font-weight:700;letter-spacing:.14em">INPLUX</b></span>
+      <img id="consulado" src="assets/consulado-sf.png" style="mix-blend-mode:multiply">
+    </div>
+  </div>
+  <div id="grano"></div>
+</div>
+<script src="tmp/datos.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), FMT = Q.get("f") || "16x9", LOGO = Q.get("logo") !== "0", GUIA = Q.get("guia") === "1", L = Q.get("l") === "es" ? "es" : "en";
+const D = window.DATOS, F = D.formatos[FMT], W = F.w, H = F.h, O = F.onda, V = O.vertical, G = D.golpe, [CX, CY] = O.centro;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
+const sal = x => 1 - Math.pow(1 - cl(x), 3), es = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const az = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const E = Object.fromEntries(F.escenas), T = n => E[n];
+const pend = [];
+function cargar(img, src) { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; pend.push(img.decode().catch(() => {})); } }
+
+// ---------- textos (cifras y redacción de sota-latam/carrusel.py y PUBLICACION.txt; fuentes en GUION.md) ----------
+const TX = {
+  en: {
+    region: "Latin America",
+    cresta: ["more than 15%", "of the world’s paid AI app market"], valle: ["about 1%", "of global private AI investment"],
+    gancho: "Latin America buys 15×<br>more AI than it funds.", fuente: "Source: Latin American AI Index (ILIA) 2026, CENIA–ECLAC",
+    sectores: {
+      mercado: ["Small business", "6.8%", "of small firms use AI.", "ILIA 2026, CENIA–ECLAC"],
+      estetoscopio: ["Health", "2.0", "doctors per 1,000 people.<br>OECD average: 3.5.", "OECD, Health at a Glance: LAC 2023"],
+      surcos: ["Agriculture", "78%", "of the region’s agtechs<br>are in one country: Brazil.", "Radar Agtech LAC 2026"],
+      recibo: ["Finance", "3 in 10", "adults still have<br>no financial account.", "World Bank, Global Findex 2025"],
+      expedientes: ["Justice", "≈ 2×", "Courts carry twice the cases<br>they resolve in a year.", "CEJA, Judicial Congestion Index 2025"],
+      avenida: ["Government", "17.4%", "of all government spending<br>is public procurement.", "OECD, Government at a Glance: LAC 2024"],
+    },
+    lema: "On December 10, the people building and studying it<br>tell it first-hand.", lemaV: "On December 10,<br>the people building<br>and studying it<br>tell it first-hand.",
+    ponentes: [["Santiago Jiménez", "Researcher, EAFIT"], ["Cristian Espinal", "CTO, INPLUX"], ["Jaime Cano", "CEO, INPLUX"]],
+    bahia: ["December 10, 2026", "San Francisco"],
+    cuando: "Thursday, December 10, 2026 · 7:00 PM", donde: "Consulate General of Colombia in San Francisco", calle: "111 Pine St, Suite 1400", cta: "Register at the link",
+  },
+  es: {
+    region: "América Latina",
+    cresta: ["más del 15 %", "del mercado mundial de apps de IA de pago"], valle: ["cerca del 1 %", "de la inversión privada mundial en IA"],
+    gancho: "América Latina compra 15 veces<br>más IA de la que financia.", fuente: "Fuente: Índice Latinoamericano de IA (ILIA) 2026, CENIA–CEPAL",
+    sectores: {
+      mercado: ["Pymes", "6,8 %", "de las empresas pequeñas usa IA.", "ILIA 2026, CENIA–CEPAL"],
+      estetoscopio: ["Salud", "2,0", "médicos por 1.000 habitantes.<br>Promedio OCDE: 3,5.", "OCDE, Health at a Glance: LAC 2023"],
+      surcos: ["Agro", "78 %", "de las agtechs de la región<br>está en un solo país: Brasil.", "Radar Agtech LAC 2026"],
+      recibo: ["Finanzas", "3 de 10", "adultos siguen<br>sin una cuenta financiera.", "Banco Mundial, Global Findex 2025"],
+      expedientes: ["Justicia", "≈ 2×", "Los juzgados cargan el doble<br>de lo que resuelven al año.", "CEJA, Índice de Congestión Judicial 2025"],
+      avenida: ["Gobierno", "17,4 %", "de todo el gasto público<br>son compras públicas.", "OCDE, Government at a Glance: LAC 2024"],
+    },
+    lema: "El 10 de diciembre, quienes la construyen y la estudian<br>lo cuentan de primera mano.", lemaV: "El 10 de diciembre,<br>quienes la construyen<br>y la estudian lo cuentan<br>de primera mano.",
+    ponentes: [["Santiago Jiménez", "Investigador, EAFIT"], ["Cristian Espinal", "CTO, INPLUX"], ["Jaime Cano", "CEO, INPLUX"]],
+    bahia: ["10 de diciembre de 2026", "San Francisco"],
+    cuando: "Jueves 10 de diciembre de 2026 · 7:00 p. m.", donde: "Consulado General de Colombia en San Francisco", calle: "111 Pine St, Suite 1400", cta: "Regístrate en el enlace",
+  },
+}[L];
+document.documentElement.lang = L;
+
+// ---------- medidas por formato ----------
+const e = $("e"); e.style.width = W + "px"; e.style.height = H + "px";
+const SW0 = V ? 30 : 34;                        // grosor del trazo de la onda a tamaño completo
+for (const id of ["o1", "og"]) $(id).setAttribute("d", O.d);
+$("gg").style.display = GUIA ? "block" : "none";
+const px = (el, o) => { for (const [k, v] of Object.entries(o)) el.style[k] = typeof v === "number" ? v + "px" : v; };
+
+// rótulo sobre fotos: abajo a la izquierda en horizontal; arriba a la izquierda en vertical (la línea pasa por el centro)
+px($("rot"), V ? {left: 70, top: 250, width: 440} : {left: 110, bottom: 84});
+px($("rk"), {fontSize: V ? 28 : 33, marginBottom: V ? 14 : 16}); px($("rb"), {fontSize: V ? 118 : 172});
+px($("rl"), {fontSize: V ? 41 : 50, marginTop: V ? 14 : 16}); px($("rf"), {fontSize: V ? 21 : 24, marginTop: V ? 16 : 18});
+$("velo").style.background = V ? "linear-gradient(to bottom, rgba(0,0,0,.8), rgba(0,0,0,.62) 20%, rgba(0,0,0,.3) 33%, rgba(0,0,0,0) 46%)"
+                               : "linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.36) 24%, rgba(0,0,0,0) 46%)";
+
+// gancho: en vertical la onda se acuesta y se encoge para que cresta y valle se lean como arriba y abajo
+const GK = V ? .72 : 1, GC = V ? [540, 830] : [CX, CY];
+const cresta = [GC[0] - .21 * O.L * GK, GC[1] - O.A * GK], valle = [GC[0] + .21 * O.L * GK, GC[1] + O.A * GK];
+$("gc").querySelector("b").textContent = TX.cresta[0]; $("gc").querySelector("span").textContent = TX.cresta[1];
+$("gv").querySelector("b").textContent = TX.valle[0]; $("gv").querySelector("span").textContent = TX.valle[1];
+for (const id of ["gc", "gv"]) { px($(id).querySelector("b"), {fontSize: V ? 62 : 76}); px($(id).querySelector("span"), {fontSize: V ? 28 : (L === "es" ? 31 : 35), marginTop: 8}); }
+px($("gc"), {left: cresta[0], bottom: H - cresta[1] + (V ? 46 : 58)}); px($("gv"), {left: valle[0], top: valle[1] + (V ? 46 : 58)});
+$("gh").innerHTML = TX.gancho; $("gf").textContent = TX.fuente;
+if (V) { px($("gx"), {left: 0, right: 0, top: 236, fontSize: 270, textAlign: "center"}); px($("gh"), {left: 0, right: 0, top: 1170, fontSize: L === "es" ? 58 : 66, textAlign: "center"}); px($("gf"), {left: 0, right: 0, top: 1350, fontSize: 22, textAlign: "center"}); }
+else { px($("gx"), {right: 120, top: 64, fontSize: 330}); px($("gh"), {left: 110, bottom: 100, fontSize: L === "es" ? 56 : 68}); px($("gf"), {left: 112, bottom: 56, fontSize: 22}); }
+
+// quiénes
+px($("quienes"), {top: V ? 900 : 540}); $("ql").innerHTML = V ? TX.lemaV : TX.lema; px($("ql"), {fontSize: V ? 62 : 66, marginBottom: V ? 70 : 62});
+$("qf").innerHTML = TX.ponentes.map(([n, c]) => `<div class="fila" style="${V ? "flex-direction:column;align-items:center;gap:4px;margin-top:38px" : "gap:22px;margin-top:20px"}"><b style="font-size:${V ? 54 : 58}px">${n}</b><span style="font-size:${V ? 34 : 40}px">${c}</span></div>`).join("");
+
+// cierre
+px($("titulo"), {top: V ? 900 : 540});
+const ORN_W = V ? 220 : 240; px($("orn"), {width: ORN_W, height: 60, marginBottom: V ? 44 : 34});
+$("tt").innerHTML = V ? "The State of the Art<br>of AI in LATAM" : "The State of the Art of AI in LATAM"; px($("tt"), {fontSize: V ? 98 : 112});
+$("ts").innerHTML = V ? `${TX.cuando}<br>${TX.donde}<br>${TX.calle}` : `${TX.cuando}<br>${TX.donde} · ${TX.calle}`; px($("ts"), {fontSize: V ? 42 : 44, marginTop: V ? 34 : 30});
+$("tc").textContent = TX.cta; px($("tc"), {fontSize: V ? 44 : 48, marginTop: V ? 30 : 24});
+px($("tl"), {marginTop: V ? 86 : 64, gap: V ? 70 : 90}); px($("marca"), {width: V ? 100 : 104, height: V ? 100 : 104}); px($("wm"), {fontSize: V ? 50 : 52});
+px($("consulado"), {height: V ? 240 : 236}); if (!LOGO) $("consulado").style.display = "none";
+
+// la onda como grupo: (x, y) del centro, escala k, giro en grados y grosor del trazo en px de pantalla
+function poner(x, y, k, ang, grosor) {
+  $("g1").setAttribute("transform", `translate(${x},${y}) rotate(${ang}) scale(${k}) translate(${-CX},${-CY})`); $("o1").setAttribute("stroke-width", grosor / k);
+}
+let ORN = null;
+function medir() { const b = e.getBoundingClientRect(), r = $("orn").getBoundingClientRect(); ORN = {x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top, k: ORN_W / O.L}; }
+
+const SECT = Object.keys(TX.sectores), tGan = T("gancho"), tQui = T("quienes"), tBah = T("bahia"), tTit = T("titulo");
+const aparece = (el, k, dy = 18) => { el.style.opacity = k; el.style.transform = (el.dataset.base || "") + ` translateY(${(1 - k) * dy}px)`; };
+for (const id of ["gc", "gv"]) $(id).dataset.base = "translateX(-50%)";
+
+window.seek = async t => {
+  t = cl(t, 0, F.dur); let i = 0; while (i + 1 < F.escenas.length && t >= F.escenas[i + 1][1]) i++;
+  const [nom, t0] = F.escenas[i], u = t - t0, t1 = i + 1 < F.escenas.length ? F.escenas[i + 1][1] : F.dur;
+  const esPlano = F.planos.includes(nom), esRegion = F.region.includes(nom), esPapel = !esPlano;
+  // acercamiento lento dentro de cada foto, alrededor del centro de la onda
+  const s = esPlano ? 1 + .028 * (esRegion ? (t - T(F.region[0])) / (tGan - T(F.region[0])) : u / (t1 - t0)) : 1;
+  const mundo = $("mundo"); mundo.style.transformOrigin = `${CX}px ${CY}px`; mundo.style.transform = `scale(${s})`;
+  $("papel").style.display = esPapel ? "block" : "none"; $("plano").style.display = esPlano ? "block" : "none";
+  if (esPlano) cargar($("plano"), `assets/planos/${nom}_${FMT}.jpg`);
+  $("velo").style.display = esPlano ? "block" : "none";
+  // rótulo sobre la foto
+  const rot = $("rot"); rot.style.display = esPlano ? "block" : "none";
+  if (esPlano) {
+    let k, b, l, f, ent;
+    if (esRegion) { [k, b, l, f] = ["", TX.region, "", ""]; ent = sal((t - T(F.region[0]) - .05) / .3); }
+    else if (nom === "bahia") { [k, b, l, f] = [TX.bahia[0], TX.bahia[1], "", ""]; ent = sal((u - .05) / .3); }
+    else { [k, b, l, f] = TX.sectores[nom]; ent = sal((u - .03) / .22); }
+    $("rk").textContent = k; $("rb").innerHTML = V ? b.replace("Latin America", "Latin<br>America").replace("América Latina", "América<br>Latina").replace("San Francisco", "San<br>Francisco") : b;
+    $("rl").innerHTML = V ? l.replace(/<br>/g, " ") : l; $("rf").textContent = f;
+    for (const id of ["rk", "rl", "rf"]) $(id).style.display = $(id).textContent ? "block" : "none";
+    aparece(rot, ent, 14);
+  }
+  // la onda de tinta
+  const g1 = $("g1"), o1 = $("o1"); g1.style.display = esPapel ? "block" : "none"; let op = 1;
+  o1.setAttribute("stroke-dasharray", "1"); o1.setAttribute("stroke-dashoffset", nom === "tinta" ? 1 - es((u - .12) / 1.25) : 0);
+  if (nom === "gancho") poner(GC[0], GC[1], GK, V ? -90 : 0, SW0 * (V ? .8 : 1));
+  else if (nom === "quienes") { poner(CX, CY, 1, 0, SW0); op = mix(1, .09, sal(u / .35)); }
+  else if (nom === "titulo" && ORN) {                 // la onda se encoge y se posa como adorno sobre el título
+    const p = es((u - .3) / .85), q = 1 - Math.pow(1 - p, 3), k = Math.exp(mix(0, Math.log(ORN.k), q));
+    poner(mix(CX, ORN.x, p), mix(CY, ORN.y, p) - Math.sin(Math.PI * p) * (V ? 120 : 70), k, V ? mix(0, -90, es(p)) : 0, mix(SW0, V ? 15 : 16, q));
+  } else poner(CX, CY, 1, 0, SW0);
+  g1.style.opacity = op;
+  $("gg").style.display = GUIA && esPlano ? "block" : "none";
+  if (GUIA) $("gg").setAttribute("transform", `translate(${CX},${CY}) scale(${s}) translate(${-CX},${-CY})`);
+  // gancho: el 15× entra con el golpe; después la cresta, el valle y la frase
+  const enG = nom === "gancho"; $("gancho").style.display = enG ? "block" : "none";
+  if (enG) { const kx = sal(u / .28); $("gx").style.opacity = kx; $("gx").style.transform = `scale(${mix(1.12, 1, kx)})`; $("gx").style.transformOrigin = V ? "50% 50%" : "100% 30%";
+    aparece($("gc"), sal((u - 1.5 * G) / .3), -14); aparece($("gv"), sal((u - 2.5 * G) / .3), 14); aparece($("gh"), sal((u - 3.5 * G) / .34)); $("gf").style.opacity = sal((u - 3.5 * G - .1) / .34) * .9; }
+  // quiénes
+  const enQ = nom === "quienes"; $("quienes").style.display = enQ ? "flex" : "none";
+  if (enQ) { aparece($("ql"), sal((u - .12) / .36)); [...$("qf").children].forEach((f, j) => aparece(f, sal((u - (2 + j) * G) / .3), 12)); }
+  // cierre
+  const kt = nom === "titulo" ? sal((u - .75) / .5) : 0; $("titulo").style.opacity = kt; $("titulo").style.transform = `translateY(calc(-50% + ${(1 - kt) * 16}px))`;
+  // grano vivo
+  const n = Math.floor(t * 30); $("grano").style.backgroundPosition = `${Math.floor(az(n, 1) * 300)}px ${Math.floor(az(n, 2) * 300)}px`;
+  await Promise.all(pend.splice(0)); return nom;
+};
+
+(async () => {
+  await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px RS`, "América ñ 15× ≈ %")));
+  cargar($("papel"), `assets/planos/papel_${FMT}.jpg`);
+  await Promise.all(F.planos.map(p => { const im = new Image(); im.src = `assets/planos/${p}_${FMT}.jpg`; return im.decode().catch(() => {}); }));
+  medir(); await window.seek(0); window.listo = true;
+})();
+</script></body></html>
