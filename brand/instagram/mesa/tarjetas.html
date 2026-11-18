@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>INPLUX · Hay un puesto en la mesa</title>
+<style>
+@font-face{font-family:RS;src:url(assets/fuentes/RethinkSans.woff2);font-weight:400 800}
+*{box-sizing:border-box} html,body{margin:0;background:#000}
+#e{position:relative;overflow:hidden;background:#f3eee6;font-family:RS,sans-serif;color:#1a1916;-webkit-font-smoothing:antialiased}
+#papel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#frase{position:absolute;text-align:center;transform:translate(-50%,-50%);font-weight:600;letter-spacing:-.035em;line-height:1.08;white-space:nowrap}
+#titulo{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0}
+</style></head>
+<body><div id="e">
+  <img id="papel">
+  <svg><circle id="c" fill="none" stroke="#1a1916" stroke-linecap="round"/></svg>
+  <div id="frase"></div>
+  <div id="titulo">
+    <div id="tt" style="font-weight:600;letter-spacing:-.04em;line-height:1.05"></div>
+    <div id="ts" style="font-weight:500;color:#3d3b39;line-height:1.36"></div>
+    <div id="tc" style="font-weight:700;color:#00706a;letter-spacing:-.01em"></div>
+    <div id="tl" style="display:flex;align-items:center;justify-content:center">
+      <span style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 100 100" id="marca" style="position:static"><rect x="8" y="57" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="29" y="39" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="50" y="21" width="42" height="13" rx="6.5" fill="#0d7d74"/></svg><b id="wm" style="font-weight:700;letter-spacing:.14em">INPLUX</b></span>
+      <img id="consulado" src="assets/consulado-sf.png" style="mix-blend-mode:multiply">
+    </div>
+  </div>
+</div>
+<script src="tmp/datos.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), FMT = Q.get("f") || "16x9", LOGO = Q.get("logo") !== "0", L = Q.get("l") === "es" ? "es" : "en";
+const D = window.DATOS, F = D.formatos[FMT], W = F.w, H = F.h, V = H > W, CX = F.cx, CY = F.cy, R = F.r, T_FRASE = D.frase, DUR = D.tarjetas;
+const $ = id => document.getElementById(id), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
+const sal = x => 1 - Math.pow(1 - cl(x), 3), es = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const px = (el, o) => { for (const [k, v] of Object.entries(o)) el.style[k] = typeof v === "number" ? v + "px" : v; };
+const TX = {
+  en: {frase: "There’s a seat<br>for you.", cuando: "Thursday, December 10, 2026 · 7:00 PM", donde: "Consulate General of Colombia in San Francisco", calle: "111 Pine St, Suite 1400", cta: "Register at the link"},
+  es: {frase: "Hay un puesto<br>para ti.", cuando: "Jueves 10 de diciembre de 2026 · 7:00 p. m.", donde: "Consulado General de Colombia en San Francisco", calle: "111 Pine St, Suite 1400", cta: "Regístrate en el enlace"},
+}[L];
+const e = $("e"); px(e, {width: W, height: H}); $("papel").src = `assets/papel_${FMT}.jpg`;
+$("frase").innerHTML = TX.frase; px($("frase"), {left: CX, top: CY, fontSize: 104});
+// cierre: el círculo se encoge y queda como un anillo pequeño sobre el título
+const TY = V ? 760 : 262, RF = 30, AY = TY - (V ? 70 : 62);
+px($("titulo"), {top: TY}); $("tt").innerHTML = V ? "The State of the Art<br>of AI in LATAM" : "The State of the Art of AI in LATAM"; px($("tt"), {fontSize: V ? 98 : 112});
+$("ts").innerHTML = V ? `${TX.cuando}<br>${TX.donde}<br>${TX.calle}` : `${TX.cuando}<br>${TX.donde} · ${TX.calle}`; px($("ts"), {fontSize: V ? 42 : 44, marginTop: V ? 34 : 30});
+$("tc").textContent = TX.cta; px($("tc"), {fontSize: V ? 44 : 48, marginTop: V ? 30 : 24});
+px($("tl"), {marginTop: V ? 86 : 64, gap: V ? 70 : 90}); px($("marca"), {width: V ? 100 : 104, height: V ? 100 : 104}); px($("wm"), {fontSize: V ? 50 : 52});
+px($("consulado"), {height: V ? 240 : 236}); if (!LOGO) $("consulado").style.display = "none";
+window.seek = async t => {
+  t = cl(t, 0, DUR); const u = t - T_FRASE, p = es((u - .05) / .9);                 // p: 0 en la frase, 1 en el cierre
+  const c = $("c"); c.setAttribute("cx", CX); c.setAttribute("cy", mix(CY, AY, p)); c.setAttribute("r", Math.exp(mix(Math.log(R), Math.log(RF), p))); c.setAttribute("stroke-width", mix(7, 6, p));
+  const kf = sal((t - .12) / .4) * (1 - sal(u / .25)); $("frase").style.opacity = kf;
+  const kt = sal((u - .7) / .5); $("titulo").style.opacity = kt; $("titulo").style.transform = `translateY(${(1 - kt) * 14}px)`;
+  return t;
+};
+(async () => { await Promise.all([500, 600, 700].map(w => document.fonts.load(`${w} 40px RS`, "Regístrate ñ ’"))); await $("papel").decode().catch(() => {}); await window.seek(0); window.listo = true; })();
+</script></body></html>

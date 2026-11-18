@@ -1,0 +1,174 @@
+{
+ "cafe": {
+  "archivo": "cafe_7744417.mp4",
+  "t0": 0.2,
+  "dur": 2.0,
+  "circulo": [
+   2048,
+   1024,
+   345
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "arepa": {
+  "archivo": "mj-arepa-1.jpg",
+  "dur": 1.0,
+  "circulo": [
+   1499,
+   835,
+   440
+  ],
+  "rota": 5,
+  "giro": true,
+  "afinar": false
+ },
+ "mate": {
+  "archivo": "mj-mate-1.jpg",
+  "dur": 1.0,
+  "circulo": [
+   1435,
+   879,
+   574
+  ],
+  "rota": -5,
+  "giro": true
+ },
+ "torno": {
+  "archivo": "torno_5633941.mp4",
+  "t0": 3.0,
+  "dur": 1.0,
+  "circulo": [
+   1200,
+   680,
+   480
+  ],
+  "giro": true
+ },
+ "sombrero": {
+  "archivo": "mj-sombrero-3.jpg",
+  "dur": 1.0,
+  "circulo": [
+   1504,
+   788,
+   500
+  ],
+  "rota": 8,
+  "giro": true
+ },
+ "tocadiscos": {
+  "archivo": "tocadiscos_6620640.mp4",
+  "t0": 1.0,
+  "dur": 1.0,
+  "circulo": [
+   1896,
+   936,
+   540
+  ],
+  "giro": true
+ },
+ "futbol": {
+  "archivo": "futbol_37541116.mp4",
+  "t0": 1.0,
+  "dur": 1.0,
+  "circulo": [
+   1860,
+   1020,
+   540
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "cancha": {
+  "archivo": "futbol_17721497.mp4",
+  "t0": 5.0,
+  "dur": 0.5,
+  "circulo": [
+   1896,
+   1044,
+   564
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "glorieta": {
+  "archivo": "glorieta_31855544.mp4",
+  "t0": 1.5,
+  "dur": 1.0,
+  "circulo": [
+   1904,
+   1105,
+   648
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "plaza": {
+  "archivo": "plaza_7775229.mp4",
+  "t0": 0.3,
+  "dur": 0.5,
+  "circulo": [
+   1740,
+   1043,
+   419
+  ],
+  "giro": true
+ },
+ "oblea": {
+  "archivo": "mj-oblea2-2.jpg",
+  "dur": 0.5,
+  "circulo": [
+   1472,
+   859,
+   533
+  ],
+  "rota": -3,
+  "giro": true
+ },
+ "lente": {
+  "archivo": "mj-lente-1.jpg",
+  "dur": 0.5,
+  "circulo": [
+   1490,
+   810,
+   552
+  ],
+  "rota": 3,
+  "giro": true
+ },
+ "luna": {
+  "archivo": "luna_36489318.mp4",
+  "t0": 0.5,
+  "dur": 1.0,
+  "circulo": [
+   1920,
+   1030,
+   690
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "mesa": {
+  "archivo": "mesa_29420599.mp4",
+  "t0": 0.6,
+  "dur": 2.5,
+  "circulo": [
+   1900,
+   1030,
+   330
+  ],
+  "seguir": true,
+  "giro": true
+ },
+ "puesto": {
+  "archivo": "mj-mesa-1.jpg",
+  "dur": 1.5,
+  "circulo": [
+   1509,
+   842,
+   537
+  ],
+  "rota": 4,
+  "giro": true
+ }
+}
