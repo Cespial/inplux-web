@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>INPLUX · Escrita a mano</title>
+<style>
+@font-face{font-family:RS;src:url(assets/fuentes/RethinkSans.woff2);font-weight:400 800}
+@font-face{font-family:R0;src:url(fuente/anim/INPLUXMano-R0.otf)}
+@font-face{font-family:R1;src:url(fuente/anim/INPLUXMano-R1.otf)}
+@font-face{font-family:R2;src:url(fuente/anim/INPLUXMano-R2.otf)}
+@font-face{font-family:BR0;src:url(fuente/anim/INPLUXMano-Bold-R0.otf)}
+@font-face{font-family:BR1;src:url(fuente/anim/INPLUXMano-Bold-R1.otf)}
+@font-face{font-family:BR2;src:url(fuente/anim/INPLUXMano-Bold-R2.otf)}
+@font-face{font-family:M1;src:url(fuente/anim/INPLUXMano-V1.otf)}
+@font-face{font-family:M2;src:url(fuente/anim/INPLUXMano-V2.otf)}
+@font-face{font-family:M3;src:url(fuente/anim/INPLUXMano-V3.otf)}
+:root{--papel:#f3eee6;--tinta:#1a1916;--gris:#625d55;--teal:#00706a;--tealb:#00d7ca;--linea:#e2dacd}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+#e{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--papel);font-family:RS,sans-serif;color:var(--tinta);
+   -webkit-font-smoothing:antialiased;font-kerning:normal}
+.esc{position:absolute;inset:0;display:none;overflow:hidden}
+.lleno{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.card{position:absolute;background:#fff;border-radius:30px;box-shadow:0 34px 90px rgba(26,25,22,.13),0 2px 6px rgba(26,25,22,.06)}
+.kicker{font-weight:600;font-size:26px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.centro{position:absolute;left:0;right:0;text-align:center}
+/* subtítulos */
+.grupo{position:absolute;left:40px;right:40px;text-align:center;transform:translateY(-50%);display:none}
+.linea{display:block;white-space:nowrap;line-height:1.08}
+.pal{display:inline-block;opacity:0;will-change:transform}
+.blanco{color:#fff;text-shadow:0 3px 26px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)}
+.velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(10,9,8,.36),rgba(10,9,8,.06) 62%)}
+#grano{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;z-index:40;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#cursor{position:absolute;z-index:50;width:54px;height:54px;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+/* rejilla de tipografías */
+.tile{position:absolute;width:250px;height:274px;border-radius:26px;background:#fff;border:2px solid #efe9df;text-align:center}
+.tile b{display:block;font-weight:400;font-size:120px;line-height:190px;height:190px;color:var(--tinta)}
+.tile i{display:block;font-style:normal;font-size:24px;color:#8b857c;font-family:RS}
+.pildora{display:inline-block;border:2px solid var(--linea);border-radius:999px;padding:12px 24px;font-size:24px;font-weight:500;color:var(--gris)}
+/* celdas que faltaban */
+.celda{position:absolute;width:164px;height:200px;border-radius:20px;border:3px dashed rgba(0,112,106,.5)}
+.celda img{position:absolute;left:50%;top:50%;height:168px;transform:translate(-50%,-50%)}
+.fila{position:absolute;left:0;right:0;height:150px;border-top:2px solid #f1ece3}
+</style></head>
+<body><div id="e">
+
+<!-- 1 · gancho: horizontes -->
+<div class="esc" id="hz"><img class="lleno" id="hzimg">
+  <div class="centro" id="hztxt" style="top:470px">
+    <div style="font-weight:600;font-size:74px;letter-spacing:-.02em;line-height:1"><span class="hw">Así</span> <span class="hw">usamos</span></div>
+    <div style="font-weight:700;font-size:186px;letter-spacing:-.05em;line-height:1.02"><span class="hw">Claude</span></div>
+    <div style="font-weight:600;font-size:74px;letter-spacing:-.02em;line-height:1.1"><span class="hw">para</span> <span class="hw">crear</span></div>
+  </div></div>
+
+<!-- 2 · rejilla de tipografías -->
+<div class="esc" id="tipos">
+  <div class="centro" id="tiposcap" style="top:352px;font-weight:600;font-size:60px;letter-spacing:-.02em"></div>
+  <div class="card" id="tiposcard" style="left:-70px;top:520px;width:1220px;height:1120px">
+    <div style="position:absolute;left:118px;top:44px;display:flex;gap:14px"><span class="pildora">Todas</span><span class="pildora" style="background:var(--tinta);color:#fff;border-color:var(--tinta)">Mis tipografías</span><span class="pildora">Recientes</span></div>
+  </div></div>
+
+<!-- 3 · detalle de la tipografía -->
+<div class="esc" id="detalle">
+  <div class="centro" style="top:352px;font-weight:600;font-size:60px;letter-spacing:-.02em">y convertir</div>
+  <div class="card" style="left:70px;top:520px;width:940px;height:980px;padding:54px 60px">
+    <div style="font-weight:700;font-size:40px;letter-spacing:-.02em">INPLUX Mano</div>
+    <div style="font-size:26px;color:#8b857c;margin-top:8px">2 estilos · 353 glifos</div>
+    <div class="kicker" style="font-size:20px;margin-top:44px">Vista previa</div>
+    <div style="font-family:R0;font-size:82px;line-height:1.1;margin-top:14px">Hola. Esta letra la escribió una máquina.</div>
+    <div class="kicker" style="font-size:20px;margin-top:44px">Repertorio</div>
+    <div style="font-family:R1;font-size:53px;line-height:1.32;margin-top:10px;letter-spacing:.2em">ABCDEFGHIJKLMNÑ OPQRSTUVWXYZ abcdefghijklmnñ opqrstuvwxyz áéíóúü ¿?¡! 0123456789</div>
+  </div></div>
+
+<!-- 4 · estos subtítulos → en estos -->
+<div class="esc" id="estos">
+  <div class="centro" style="top:640px;font-weight:600;font-size:116px;letter-spacing:-.035em;line-height:1"><span class="ew">estos</span> <span class="ew">subtítulos</span></div>
+  <div class="centro" style="top:842px;font-weight:500;font-size:62px;color:var(--gris)"><span class="ew">en</span></div>
+  <div class="centro" id="estosm" style="top:900px;font-size:300px;line-height:1.1"><span class="ew" style="display:inline-block">estos.</span></div>
+</div>
+
+<!-- 5 · video: manos y sobre -->
+<div class="esc" id="sobre"><img class="lleno" id="vsobre"><div class="velo"></div></div>
+<!-- 6 · video: pluma -->
+<div class="esc" id="pluma"><img class="lleno" id="vpluma"><div class="velo" style="background:linear-gradient(180deg,rgba(10,9,8,.5),rgba(10,9,8,.05) 55%)"></div></div>
+
+<!-- 7 · el pedido de la hoja -->
+<div class="esc" id="chat">
+  <div class="card" id="chatcard" style="left:90px;top:300px;width:900px;height:1090px;transform-origin:450px 1090px">
+    <div style="position:absolute;left:44px;top:34px;display:flex;align-items:center;gap:16px;font-weight:600;font-size:30px"><span style="width:38px;height:38px;border-radius:50%;background:var(--tinta);display:inline-block"></span>ChatGPT · imagen</div>
+    <div id="burbuja" style="position:absolute;right:40px;top:104px;width:640px;min-height:120px;background:var(--tinta);color:#fff;border-radius:28px;padding:24px 30px;font-size:27px;line-height:1.36"></div>
+    <div id="cargando" style="position:absolute;left:170px;top:282px;width:560px;height:792px;border-radius:14px;background:#faf7f2;border:2px solid #efe9df;
+         background-image:radial-gradient(#cfc7ba 2.2px,transparent 2.6px);background-size:22px 22px"><span id="pct" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:999px;padding:10px 22px;font-size:26px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.08)">0 %</span></div>
+    <img id="hojaimg" src="assets/hojas/hoja1.png" style="position:absolute;left:170px;top:282px;width:560px;height:792px;border-radius:14px;border:2px solid #efe9df">
+  </div></div>
+
+<!-- 8 · Tierra de noche -->
+<div class="esc" id="tierra" style="background:#000"><img class="lleno" id="tierraimg" src="assets/h/tierra.jpg" style="transform-origin:60% 55%"><div class="velo" style="background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.5),rgba(0,0,0,0) 60%)"></div></div>
+
+<!-- 9 · lo que faltaba -->
+<div class="esc" id="faltan">
+  <div class="centro kicker" style="top:478px;color:var(--teal)">Lo que faltaba</div>
+  <div class="card" id="faltancard" style="left:60px;top:556px;width:960px;height:508px"></div></div>
+
+<!-- 10 · tres hojas -->
+<div class="esc" id="tres"></div>
+
+<!-- 11 · tres variantes -->
+<div class="esc" id="variantes">
+  <div id="va0" class="centro" style="top:470px;font-size:520px;line-height:1"></div></div>
+
+<!-- 12 · limpió cada trazo -->
+<div class="esc" id="limpio">
+  <div class="card" style="left:70px;top:520px;width:450px;height:590px;overflow:hidden"><img src="assets/crudo_a.png" style="position:absolute;left:8px;top:8px;width:434px;height:549px;object-fit:contain;image-rendering:pixelated">
+    <div id="barrido" style="position:absolute;top:0;width:5px;height:100%;background:var(--tealb);box-shadow:0 0 22px 6px rgba(0,215,202,.45)"></div></div>
+  <div class="card" style="left:560px;top:520px;width:450px;height:590px;overflow:hidden"><div id="limpioa" style="position:absolute;left:0;right:0;top:54px;text-align:center;font-family:M1;font-size:520px;line-height:1">a</div></div>
+  <div class="kicker" style="position:absolute;left:70px;top:1136px;width:450px;text-align:center;font-size:22px">De la hoja</div>
+  <div class="kicker" style="position:absolute;left:560px;top:1136px;width:450px;text-align:center;font-size:22px;color:var(--teal)">Limpio</div></div>
+
+<!-- 13 · lo volvió vector -->
+<div class="esc" id="vector"><svg id="vsvg" width="1080" height="1100" style="position:absolute;left:0;top:300px"></svg></div>
+
+<!-- 14 · armó la fuente -->
+<div class="esc" id="armando">
+  <div class="centro" style="top:760px;font-weight:600;font-size:96px;letter-spacing:-.03em"><span id="puntos" style="font-size:60px;letter-spacing:.12em;vertical-align:middle;margin-right:22px;color:var(--teal)">●●●</span><span id="trab">Trabajando…</span></div>
+  <div class="centro" id="reloj" style="top:900px;font-weight:500;font-size:48px;color:#8b857c;font-variant-numeric:tabular-nums">0 min 00 s</div></div>
+
+<!-- 15 · los archivos -->
+<div class="esc" id="archivos"><div class="card" id="listacard" style="left:70px;top:640px;width:940px;height:754px;overflow:hidden"></div></div>
+
+<!-- 16 · subtitular este video -->
+<div class="esc" id="subtitular">
+  <div id="tel" style="position:absolute;overflow:hidden;background:#111;box-shadow:0 34px 90px rgba(26,25,22,.22)"><img id="telimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="velo"></div></div>
+  <div id="barra" style="position:absolute;left:325px;top:1290px;width:430px;height:8px;border-radius:4px;background:var(--linea)"><i id="barrai" style="display:block;height:100%;width:0;border-radius:4px;background:var(--teal)"></i></div></div>
+
+<!-- 17 · video: sale la tarjeta -->
+<div class="esc" id="abre"><img class="lleno" id="vabre"><div class="velo" style="background:linear-gradient(180deg,rgba(10,9,8,.55),rgba(10,9,8,0) 46%)"></div></div>
+
+<!-- 18 · la invitación, escrita -->
+<div class="esc" id="tarjeta" style="background:#0d0c0b"><div id="tj" style="position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:627px 985px">
+  <img class="lleno" src="assets/planos/tarjeta_hd.jpg">
+  <div id="luz" style="position:absolute;inset:0;mix-blend-mode:soft-light;background:linear-gradient(118deg,rgba(255,236,200,0) 30%,rgba(255,236,200,.5) 48%,rgba(255,236,200,0) 66%);background-size:260% 100%"></div>
+  <div id="tjtxt" style="position:absolute;left:292px;top:744px;width:676px;height:480px;transform:rotate(-.9deg);transform-origin:0 0;color:#1d1a16;mix-blend-mode:multiply;opacity:.93;text-align:center"></div>
+</div></div>
+
+<!-- 19 · cierre -->
+<div class="esc" id="cierre" style="background:#fff">
+  <div style="position:absolute;left:68px;top:318px;display:flex;align-items:center;gap:16px"><svg viewBox="0 0 100 100" width="76" height="76"><rect x="8" y="57" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="29" y="39" width="42" height="13" rx="6.5" fill="#1a1916"/><rect x="50" y="21" width="42" height="13" rx="6.5" fill="#0d7d74"/></svg><span style="font-weight:700;font-size:38px;letter-spacing:.14em">INPLUX</span></div>
+  <img id="consulado" src="assets/consulado-sf.png" style="position:absolute;right:60px;top:276px;height:170px">
+  <div style="position:absolute;left:68px;top:560px;font-weight:600;font-size:68px;letter-spacing:-.04em;line-height:1.02">The State of the Art<br>of AI in</div>
+  <div style="position:absolute;left:54px;top:690px;font-weight:800;font-size:338px;letter-spacing:-.06em;line-height:1;color:var(--teal);white-space:nowrap">LATAM</div>
+  <div style="position:absolute;left:68px;top:1076px;font-weight:600;font-size:60px;letter-spacing:-.03em;line-height:1.12">10 de diciembre de 2026<br><span style="color:var(--teal)">7:00 p. m.</span></div>
+  <div style="position:absolute;left:68px;top:1242px;font-weight:500;font-size:36px;line-height:1.3;color:var(--gris)">Consulado de Colombia en San Francisco<br>111 Pine St, Suite 1400</div>
+  <div id="cta" style="position:absolute;left:64px;top:1374px;font-size:84px;line-height:1.02;color:var(--tinta);white-space:nowrap;transform-origin:0 50%">Reserva tu lugar:<br>enlace en el perfil.</div>
+  <div style="position:absolute;left:0;top:1560px;width:1080px;height:14px;display:flex"><i style="flex:2;background:#fcd116"></i><i style="flex:1;background:#003893"></i><i style="flex:1;background:#ce1126"></i></div>
+</div>
+
+<div id="grano"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M5 2.5v17l4.6-4.2 3 6.4 2.9-1.3-3-6.3 6.2-.5z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="tmp/datos.js"></script>
+<script>
+const D = window.DATOS, F = D.frases, LOGO = new URLSearchParams(location.search).get("logo") !== "0";
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const sal = x => 1 - Math.pow(1 - cl(x), 3);                       // desacelera
+const ent = x => { x = cl(x); return x * x * x; };                 // acelera
+const es = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const mix = (a, b, k) => a + (b - a) * k;
+const az = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const W = (f, i) => F[f].w[i].i;
+const el = (tag, css, html) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
+const pend = [];
+function cargar(img, src) { if (img.dataset.s !== src) { img.dataset.s = src; img.src = src; pend.push(img.decode().catch(() => {})); } }
+function cuadro(img, clip, n) { cargar(img, `assets/clips/${clip}/${String(Math.round(cl(n, 1, D.clips[clip].n))).padStart(3, "0")}.jpg`); }
+function cursor(x, y, on = true) { const c = $("cursor"); c.style.display = on ? "block" : "none"; c.style.left = x + "px"; c.style.top = y + "px"; }
+
+// ---------- escenas y sus tiempos ----------
+const S = [
+  ["hz", 0], ["tipos", W("f1", 5) - .05], ["detalle", W("f1", 7) - .05], ["estos", W("f1", 9) - .05],
+  ["sobre", F.f2.t0 - .15], ["pluma", F.f3.t0 - .15], ["chat", W("f3", 7) - .05],
+  ["tierra", F.f4.t0 - .15], ["faltan", W("f4", 5) - .25], ["tres", F.f5.t0 - .15], ["variantes", W("f5", 4) - .05],
+  ["limpio", F.f6.t0 - .15], ["vector", W("f6", 4) - .05], ["armando", W("f6", 7) - .05], ["archivos", W("f6", 11) - .05],
+  ["subtitular", F.f7.t0 - .15], ["abre", F.f8.t0 - .2], ["tarjeta", W("f8", 4) - .3], ["cierre", D.cierre],
+];
+const OSCURAS = new Set(["hz", "sobre", "pluma", "tierra", "abre", "tarjeta", "cierre"]);
+
+// ---------- subtítulos ----------
+// lay: «a b | c || d» (| = renglón, || = pantalla nueva) o renglones explícitos [[texto, índice de palabra], …]
+const PISTAS = [
+  {esc: "sobre", f: "f2", de: 0, lay: "¿Para qué? || Para escribirte | una invitación | a mano.", y: 930, tam: 112, cls: "blanco"},
+  {esc: "pluma", f: "f3", de: 0, lay: "Primero pedimos | a un modelo | de imagen", y: 560, tam: 104, cls: "blanco"},
+  {esc: "chat", f: "f3", de: 7, lay: "una hoja | con cada letra, || números | y signos.", y: 1500, tam: 86},
+  {esc: "tierra", f: "f4", de: 0, lay: "Pero escribimos | desde América Latina:", y: 540, tam: 78, cls: "blanco"},
+  {esc: "faltan", f: "f4", de: 5, lay: "faltaban la eñe, || las tildes, || y el signo | que abre la pregunta.", y: 1290, tam: 92},
+  {esc: "tres", f: "f5", de: 0, lay: "La pedimos | tres veces,", y: 1440, tam: 100},
+  {esc: "variantes", f: "f5", de: 4, lay: "para que ninguna letra | se repita igual.", y: 1300, tam: 88},
+  {esc: "limpio", f: "f6", de: 0, lay: "Claude limpió | cada trazo,", y: 1380, tam: 100},
+  {esc: "vector", f: "f6", de: 4, lay: "lo volvió vector", y: 1440, tam: 104},
+  {esc: "armando", f: "f6", de: 7, lay: "y armó la fuente:", y: 1190, tam: 100},
+  {esc: "archivos", f: "f6", de: 11, lay: "seis minutos.", y: 478, tam: 132, neg: true},
+  {esc: "subtitular", f: "f7", de: 0, lay: "Y le pedimos | subtitular", y: 1450, tam: 100, hasta: W("f7", 4) - .1},
+  {esc: "subtitular", f: "f7", de: 4, lay: "este video | con esa letra.", y: 960, tam: 124, cls: "blanco"},
+  {esc: "abre", f: "f8", de: 0, lay: "Ahora sí: || estás invitado.", y: 470, tam: 124, cls: "blanco", neg: true},
+];
+const TARJETA = {esc: "tarjeta", f: "f8", cont: "tjtxt", acum: true, lineas: [
+  {tam: 78, neg: true, alto: 92, w: [["Estás invitado.", -1]]},
+  {tam: 61, alto: 70, w: [["The", 4], ["State", 5], ["of", 6], ["the", 7], ["Art", 8]]},
+  {tam: 61, alto: 78, w: [["of", 9], ["AI", 10], ["in", 11], ["LATAM.", 12]]},
+  {tam: 55, alto: 86, w: [["10 de diciembre", 13], ["·", 16], ["7:00 p. m.", 16]]},
+  {tam: 55, alto: 62, w: [["Consulado", 20], ["de", 21], ["Colombia", 22]]},
+  {tam: 55, alto: 62, w: [["en", 23], ["San", 24], ["Francisco.", 25]]},
+]};
+
+function montarPista(p) {
+  const cont = p.cont ? $(p.cont) : $(p.esc); p.grupos = [];
+  let grupos;
+  if (p.lineas) grupos = [p.lineas.map(l => ({...l}))];
+  else { let k = p.de; grupos = p.lay.split("||").map(g => g.split("|").map(l => ({w: l.trim().split(/\s+/).map(x => [x, k++])}))); }
+  for (const g of grupos) {
+    const dg = p.cont ? el("div") : el("div", `top:${p.y}px`); if (!p.cont) dg.className = "grupo " + (p.cls || "");
+    const G = {el: dg, lineas: [], t0: Infinity};
+    for (const l of g) {
+      const neg = l.neg ?? p.neg, tam = l.tam ?? p.tam;
+      const dl = el("div", `font-size:${tam}px;${l.alto ? `line-height:${l.alto}px;height:${l.alto}px;` : ""}`); dl.className = "linea";
+      const L = {el: dl, neg, pals: []};
+      l.w.forEach(([txt, i], n) => {
+        const t = i < 0 ? -1 : W(p.f, i); G.t0 = Math.min(G.t0, t < 0 ? 0 : t);
+        const s = el("span", "", txt); s.className = "pal"; dl.appendChild(s); if (n < l.w.length - 1) dl.appendChild(document.createTextNode(" "));
+        L.pals.push({el: s, t});
+      });
+      dg.appendChild(dl); G.lineas.push(L);
+    }
+    cont.appendChild(dg); p.grupos.push(G);
+  }
+  p.grupos.forEach((G, i) => { G.t1 = i + 1 < p.grupos.length ? p.grupos[i + 1].t0 - .03 : (p.hasta ?? Infinity); });
+}
+function pintarPista(p, t, tick) {
+  for (const G of p.grupos) {
+    const ver = p.acum || (t >= G.t0 - .04 && t < G.t1); G.el.style.display = ver ? "block" : "none"; if (!ver) continue;
+    G.lineas.forEach((L, li) => {
+      L.el.style.fontFamily = (L.neg ? "BR" : "R") + ((tick + li) % 3);
+      L.el.style.transform = `translate(${(az(tick, li + 9) - .5) * 3.2}px,${(az(tick, li + 5) - .5) * 3.2}px) rotate(${(az(tick, li) - .5) * .7}deg)`;
+      for (const w of L.pals) { const k = sal((t - w.t + .03) / .13); w.el.style.opacity = t >= w.t - .03 ? 1 : 0; w.el.style.transform = `translateY(${(1 - k) * 14}px)`; }
+    });
+  }
+}
+
+// ---------- construcción de piezas repetidas ----------
+const PLANETAS = ["pacifico", "cafe", "niebla", "selva", "salar", "medellin", "paramo", "niebla2", "cafe2", "salar2", "medellin2", "pacifico2"];
+const TIPOS = [["Georgia", "Georgia"], ["INPLUX Mano", "R0"], ["Didot", "Didot"], ["Futura", "Futura"], ["Baskerville", "Baskerville"], ["Courier New", "Courier New"],
+  ["Gill Sans", "Gill Sans"], ["Optima", "Optima"], ["Palatino", "Palatino"], ["American Typewriter", "American Typewriter"], ["Menlo", "Menlo"], ["Rockwell", "Rockwell"]];
+const tiles = TIPOS.map(([n, f], i) => { const t = el("div", `left:${118 + (i % 4) * 280}px;top:${138 + Math.floor(i / 4) * 304}px`, `<b style="font-family:'${f}'">Aa</b><i>${n}</i>`); t.className = "tile"; $("tiposcard").appendChild(t); return t; });
+const FALTAN = [["enie_may", 7], ["enie", 7.5], ["abre_preg", 12], ["abre_excl", 14], ["u_dier", 15.5], ["a", 9], ["e", 9.15], ["i", 9.3], ["o", 9.45], ["u", 9.6]];
+const celdas = FALTAN.map(([n, w], i) => { const c = el("div", `left:${38 + (i % 5) * 180}px;top:${46 + Math.floor(i / 5) * 216}px`, `<img src="assets/es/${n}.png">`); c.className = "celda"; $("faltancard").appendChild(c);
+  const a = Math.floor(w), b = Math.min(a + 1, F.f4.w.length - 1); return {el: c, img: c.firstChild, t: mix(W("f4", a), W("f4", b), w - a)}; });
+const HOJAS = [["hoja1", 330, 790, -8, 0], ["hoja3", 548, 850, 3, 2], ["hoja4", 752, 770, 10, 3]].map(([n, x, y, r, w]) => {
+  const c = el("div", `position:absolute;left:${x - 250}px;top:${y - 330}px;width:500px;padding:14px;background:#fff;border-radius:18px;box-shadow:0 26px 70px rgba(26,25,22,.16)`, `<img src="assets/hojas/${n}.png" style="display:block;width:100%;height:600px;object-fit:cover;object-position:top;border-radius:8px">`);
+  $("tres").appendChild(c); return {el: c, r, t: w === 0 ? F.f5.t0 - .12 : W("f5", w)}; });
+const VAR = [0, 1, 2].map(i => { const s = el("span", `position:absolute;top:0;width:360px;text-align:center;font-family:M${i + 1}`, "a"); $("va0").appendChild(s); return s; });
+const ARCH = [["INPLUXMano-Regular", "OTF"], ["INPLUXMano-Regular", "TTF"], ["INPLUXMano-Regular", "WOFF2"], ["INPLUXMano-Bold", "OTF"], ["INPLUXMano-Bold", "TTF"]].map(([n, x], i) => {
+  const f = el("div", `top:${i * 150 + 2}px`, `<span style="position:absolute;left:40px;top:36px;width:78px;height:78px;border-radius:18px;background:#e3f3f1;display:flex;align-items:center;justify-content:center;font-family:R0;font-size:46px;color:#00706a">Aa</span>
+    <span style="position:absolute;left:146px;top:38px;font-weight:600;font-size:33px;letter-spacing:-.01em">${n}</span><span style="position:absolute;left:146px;top:84px;font-size:24px;color:#8b857c">${x}</span>
+    <span class="pildora" style="position:absolute;right:38px;top:46px">Abrir en Catálogo Tipográfico</span>`); f.className = "fila"; $("listacard").appendChild(f); return f; });
+// trazado vectorial de la «a»
+(() => { const g = D.glifos.a, k = 1.42, ox = 540 - g.ancho * k / 2, oy = 840, NS = "http://www.w3.org/2000/svg", sv = $("vsvg");
+  const mk = (t, at) => { const e = document.createElementNS(NS, t); for (const a in at) e.setAttribute(a, at[a]); sv.appendChild(e); return e; };
+  mk("line", {x1: 120, x2: 960, y1: oy, y2: oy, stroke: "#d9d0c2", "stroke-width": 2, "stroke-dasharray": "8 10"});
+  window.VP = mk("path", {d: g.d, transform: `translate(${ox},${oy}) scale(${k},${-k})`, fill: "rgba(26,25,22,.06)", stroke: "#00706a", "stroke-width": 3 / k, pathLength: 1, "stroke-dasharray": 1});
+  window.VA = g.asas.map(([x, y]) => mk("circle", {cx: ox + x * k, cy: oy - y * k, r: 4, fill: "#00a79b", opacity: 0}));
+  window.VN = g.nodos.map(([x, y]) => mk("rect", {x: ox + x * k - 6, y: oy - y * k - 6, width: 12, height: 12, fill: "#fff", stroke: "#00706a", "stroke-width": 2.5, opacity: 0}));
+})();
+montarPista(TARJETA); PISTAS.forEach(montarPista);
+const hw = [...document.querySelectorAll(".hw")], ew = [...document.querySelectorAll(".ew")];
+if (!LOGO) $("consulado").style.display = "none";
+const PEDIDO = "Genera una hoja de tipografía manuscrita: cada letra del abecedario en mayúscula y minúscula, los números y signos de puntuación.";
+
+// ---------- cada escena ----------
+const R = {
+  hz(t, u, d) { const n = Math.max(1, Math.round(d / .176)), i = Math.min(n - 1, Math.floor(u / (d / n))), p = PLANETAS[i % PLANETAS.length];
+    cargar($("hzimg"), `assets/h/p_${p}.jpg`); const claro = D.planetas[p].claro; $("hztxt").style.color = claro ? "#fff" : "#1a1916";
+    hw.forEach((e, k) => { e.style.opacity = t >= W("f1", k) - .04 ? 1 : 0; }); },
+  tipos(t, u, d) { $("tiposcap").textContent = "una tipografía,";
+    const tm = W("f1", 5) + .1, k = sal((t - tm) / .22), m = tiles[1]; m.style.opacity = t >= tm ? 1 : 0; m.style.transform = `scale(${mix(.7, 1, k)})`;
+    const sel = t >= W("f1", 6) + .42; m.style.borderColor = sel ? "#00706a" : "#efe9df"; m.style.boxShadow = sel ? "0 0 0 6px rgba(0,112,106,.16)" : "none";
+    const c = es((t - W("f1", 5)) / (W("f1", 6) + .38 - W("f1", 5))); cursor(mix(820, 400, c), mix(1560, 880, c));
+    $("tiposcard").style.transform = `translateY(${mix(24, 0, sal(u / .3))}px)`; },
+  detalle(t, u) { cursor(0, 0, false); },
+  estos(t, u) { ew.forEach((e, k) => { const tw = W("f1", 9 + k), a = sal((t - tw + .03) / .14); e.style.opacity = t >= tw - .03 ? 1 : 0; if (k === 3) e.style.transform = `scale(${mix(.86, 1, a)})`; }); },
+  sobre(t, u) { cuadro($("vsobre"), "sobre", 6 + u * 24 * 1.05); },
+  pluma(t, u) { cuadro($("vpluma"), "pluma", 14 + u * 24 * 1.25); },
+  chat(t, u) { const n = Math.floor(cl(u / .42) * PEDIDO.length); $("burbuja").textContent = PEDIDO.slice(0, n) + (n < PEDIDO.length ? "▍" : "");
+    const p = cl((u - .5) / .42); $("cargando").style.opacity = u > .46 ? 1 : 0; $("pct").textContent = Math.round(p * 100) + " %";
+    $("hojaimg").style.opacity = sal((u - .94) / .16);
+    const z = es((t - W("f3", 12) + .1) / .5); $("chatcard").style.transform = `scale(${mix(1, 1.72, z) + cl((t - W("f3", 12)) / 2) * .04})`; },
+  tierra(t, u, d) { $("tierraimg").style.transform = `scale(${1.04 + u / d * .06})`; },
+  faltan(t) { for (const c of celdas) { const on = t >= c.t - .03, k = sal((t - c.t + .03) / .2); c.el.style.borderStyle = on ? "solid" : "dashed"; c.el.style.borderColor = on ? "#e6dfd3" : "rgba(0,112,106,.5)";
+      c.img.style.opacity = on ? 1 : 0; c.img.style.transform = `translate(-50%,-50%) scale(${mix(.6, 1, k)})`; } },
+  tres(t) { for (const h of HOJAS) { const k = sal((t - h.t) / .26); h.el.style.opacity = t >= h.t ? 1 : 0; h.el.style.transform = `rotate(${h.r}deg) scale(${mix(.82, 1, k)})`; } },
+  variantes(t, u, d, tick) { const j = es((t - W("f5", 8) + .05) / .32), fin = t >= W("f5", 10) - .03;
+    VAR.forEach((s, i) => { const x = mix([0, 360, 720][i], 360, j); s.style.left = x + "px"; s.style.opacity = fin ? ((tick % 3) === i ? 1 : 0) : mix(1, .42, j); s.style.color = fin || j < .5 ? "#1a1916" : ["#1a1916", "#00706a", "#8b857c"][i]; }); },
+  limpio(t, u) { const b = cl(u / .62); $("barrido").style.left = b * 450 + "px"; $("barrido").style.opacity = b < 1 ? 1 : 0;
+    const k = cl((u - .3) / .5); $("limpioa").style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`; },
+  vector(t, u) { const k = cl(u / .55); VP.setAttribute("stroke-dashoffset", 1 - k); VP.setAttribute("fill", `rgba(26,25,22,${.02 + .07 * cl((u - .5) / .3)})`);
+    VN.forEach((n, i) => n.setAttribute("opacity", k * VN.length > i ? 1 : 0)); VA.forEach((n, i) => n.setAttribute("opacity", cl((u - .45) / .2) * .8)); },
+  armando(t, u, d, tick) { const s = Math.round(ent(cl(u / (d - .12)) * .999 + .001) ** .5 * 355), m = Math.floor(s / 60);
+    $("reloj").textContent = `${m} min ${String(s % 60).padStart(2, "0")} s`; const q = tick % 3; $("puntos").innerHTML = [0, 1, 2].map(i => `<span style="opacity:${i === q ? 1 : .28}">●</span>`).join("");
+    const br = (u * 1.3) % 1; $("trab").style.background = `linear-gradient(90deg,#8b857c ${br * 140 - 40}%,#1a1916 ${br * 140 - 20}%,#8b857c ${br * 140}%)`; $("trab").style.webkitBackgroundClip = "text"; $("trab").style.color = "transparent"; },
+  archivos(t, u) { ARCH.forEach((f, i) => { const k = sal((u - i * .05) / .22); f.style.opacity = k; f.style.transform = `translateY(${(1 - k) * 18}px)`; f.style.background = i === 0 && u > .5 ? "#faf6ef" : "#fff"; });
+    const c = es((u - .12) / .42); cursor(mix(860, 800, c), mix(1500, 722, c)); },
+  subtitular(t, u, d) { cursor(0, 0, false); const tg = W("f7", 4) - .14, g = es((t - tg) / .34), w = mix(430, 850, g), h = mix(764, 1511, g), cy = mix(880, 960, g);
+    const s = $("tel").style; s.left = 540 - w / 2 + "px"; s.top = cy - h / 2 + "px"; s.width = w + "px"; s.height = h + "px"; s.borderRadius = mix(34, 46, g) + "px";
+    if (t < tg) cargar($("telimg"), `assets/planos/${["sobre", "pluma", "abre", "tarjeta", "hoja", "celular"][Math.floor(u / .15) % 6]}.jpg`); else cuadro($("telimg"), "sobre", 30 + (t - tg) * 24);
+    $("barra").style.opacity = 1 - g; $("barrai").style.width = cl(u / (tg - (F.f7.t0 - .15))) * 100 + "%"; },
+  abre(t, u) { cuadro($("vabre"), "abre", 6 + u * 24 * 1.75); },
+  tarjeta(t, u, d) { const k = sal(u / 6.2); $("tj").style.transform = `translate(${-87 * k}px,${-40 * k}px) scale(${1.1 + .22 * k})`; $("luz").style.backgroundPosition = `${mix(90, 20, cl(u / d))}% 0`; },
+  cierre(t, u, d, tick) { $("cierre").style.opacity = sal(u / .22); const c = $("cta"); c.style.fontFamily = "BR" + (tick % 3); c.style.transform = `translate(${(az(tick, 3) - .5) * 3}px,${(az(tick, 7) - .5) * 3}px) rotate(${(az(tick, 1) - .5) * .6}deg)`;
+    c.style.opacity = sal((u - .5) / .2); },
+};
+
+window.seek = async t => {
+  t = cl(t, 0, D.dur); const tick = Math.floor(t * 8); let i = 0; while (i + 1 < S.length && t >= S[i + 1][1]) i++;
+  const [nom, t0] = S[i], t1 = i + 1 < S.length ? S[i + 1][1] : D.dur;
+  for (const s of S) $(s[0]).style.display = s[0] === nom ? "block" : "none";
+  if (!["tipos", "archivos"].includes(nom)) cursor(0, 0, false);
+  $("grano").style.display = OSCURAS.has(nom) ? "none" : "block";
+  R[nom](t, t - t0, t1 - t0, tick);
+  if (nom === "estos") { $("estosm").style.fontFamily = "BR" + (tick % 3); $("estosm").style.transform = `translate(${(az(tick, 2) - .5) * 4}px,${(az(tick, 4) - .5) * 4}px) rotate(${(az(tick, 6) - .5) * .8}deg)`; }
+  for (const p of PISTAS) if (p.esc === nom) pintarPista(p, t, tick);
+  if (nom === "tarjeta") pintarPista(TARJETA, t, tick);
+  await Promise.all(pend.splice(0));
+  return nom;
+};
+
+(async () => {
+  const fams = ["RS", "R0", "R1", "R2", "BR0", "BR1", "BR2", "M1", "M2", "M3"];
+  await Promise.all(fams.flatMap(f => [document.fonts.load(`600 40px "${f}"`, "añ¿Aa"), document.fonts.load(`40px "${f}"`, "añ¿Aa")]));
+  const pre = [...PLANETAS.map(p => `assets/h/p_${p}.jpg`), ...["sobre", "pluma", "abre", "tarjeta", "hoja", "celular"].map(p => `assets/planos/${p}.jpg`)];
+  await Promise.all(pre.map(s => { const i = new Image(); i.src = s; return i.decode().catch(() => {}); }));
+  await Promise.all([...document.images].filter(i => i.src).map(i => i.decode().catch(() => {})));
+  await window.seek(0); window.listo = true;
+})();
+</script></body></html>
