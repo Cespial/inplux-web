@@ -1,0 +1,66 @@
+# nombre id slug-de-pexels   (https://www.pexels.com/video/<id>/ · licencia de Pexels)
+prensa1 29906414 industrial-printing-press-operating-in-slow-mo
+prensa2 29975893 high-speed-paper-printing-press-in-action
+prensa3 855469 digital-printing
+prensa4 29906418 industrial-printing-process-machinery-in-opera
+bolsa1 7578632 close-up-of-numbers-on-display-monitor
+bolsa2 39383796 dynamic-cryptocurrency-stock-market-display
+sala1 6951393 an-empty-conference-room
+sala2 7643324 colleagues-sit-on-chair-for-meeting
+noche1 40806780 modern-office-building-at-night
+noche2 35222114 twilight-city-street-with-modern-architecture
+teclado1 5119235 aerial-view-of-a-person-typing-on-computer-key
+teclado2 5114820 person-typing-on-a-laptop
+soldar1 5736195 a-close-up-shot-of-a-person-soldering
+soldar2 6754832 a-person-using-soldering-iron
+soldar3 7030718 a-person-repairing-electronics
+soldar4 4709394 a-person-is-working-on-a-circuit-board
+codigo1 34268137 dynamic-code-display-in-4k-resolution
+codigo2 2887463 a-computer-monitor-flashing-digital-informatio
+codigo3 6346228 woman-typing-codes
+cables 1085656 blue-colored-cables
+servidor 7140928 close-up-of-a-cpu
+chispas1 6046368 a-footage-of-sparks-from-an-angle-grinder
+chispas2 27928824 factory-worker-buffing-and-sparking-metal
+chispas3 5846591 crop-person-working-on-metal-with-plasma-cutter
+pizarra 31657397 math-lesson-in-classroom-with-teacher-writing
+taller 7314027 industry-lens-blur-travel
+impresora1 4198845 3d-printer-printing-3d-printing
+impresora2 27537380 3d-printer
+medellin1 31563421 aerial-view-of-medellin-s-iconic-skyline
+medellin2 40130401 aerial-view-of-medellin-skyline-at-dusk
+medellin3 31646890 aerial-view-of-medellin-s-modern-skyline
+bogota1 37195941 aerial-view-of-busy-colombian-cityscape
+bogota2 26268155 bogota-avenida-suba-hacia-el-noroccidente
+ciudad1 29507568 aerial-cityscape-at-sunset-with-urban-skyline
+ciudad2 31009373 aerial-view-of-urban-river-and-skyscrapers
+cdmx1 36843141 aerial-view-of-mexico-city-skyline-in-spring
+cdmx2 37796402 aerial-view-of-urban-housing-in-mexico-city
+costa 40922939 aerial-view-of-coastal-cityscape-at-daytime
+calle1 30138328 vibrant-street-life-in-mexico-city-downtown
+mercado 35667573 vibrant-street-market-scene-in-barranquilla
+calle2 27757026 raquira-artesanias
+medico1 5770175 doctor-checking-on-elderly-patient
+medico2 5453380 doctor-checking-a-patient
+archivo1 6550428 a-card-catalog-at-a-library
+papeles1 30117913 person-writing-in-dimly-lit-room-with-papers
+oficina1 8869989 a-man-walking-in-the-office
+oficina2 8869995 a-man-walking-in-the-office
+pueblo1 37195945 aerial-view-of-historic-town-and-church
+pueblo2 38242672 aerial-view-of-villa-de-leyva-plaza-colombia
+pueblo3 25949812 guatavita-panoramica
+pueblo4 31559862 aerial-view-of-charming-mexican-plaza
+puente1 1994828 golden-gate-bridge-at-san-francisco
+puente2 30846616 golden-gate-bridge-aerial-view-in-san-francisco
+puente3 36434849 aerial-view-of-golden-gate-bridge-in-san-francisco
+sf1 30294587 aerial-view-of-san-francisco-cityscape
+carpetas1 7710340 (búsqueda: pile of folders desk paperwork)
+papeles2 7054942 (búsqueda: pile of folders desk paperwork)
+fichas 6549976 (búsqueda: filing cabinet documents office)
+expedientes 36903772 (búsqueda: filing cabinet documents office)
+espera 5203514 (búsqueda: hospital waiting room)
+pasillo1 3192916 (búsqueda: nurse walking hospital corridor)
+pasillo2 5203511 (búsqueda: nurse walking hospital corridor)
+pueblo5 38830182 (búsqueda: town hall building latin america)
+pueblo6 37802356 (búsqueda: town hall building latin america)
+maquina 33068304 (búsqueda: old office typewriter documents)
