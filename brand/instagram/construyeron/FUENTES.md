@@ -49,6 +49,10 @@ rotula en pantalla como un lugar o un cliente concreto. Los nombres de lugar de 
 Licencia de Pexels: https://www.pexels.com/license/ (uso comercial permitido, sin atribución obligatoria; no se puede dar a entender que las
 personas que aparecen respaldan un producto). Las pantallas de producto se muestran en monocromo; las de fondo claro, con la luz invertida.
 
+## Retratos (34–38 s)
+
+Fotos propias de Santiago Jiménez, Cristian Espinal y Jaime Cano (las mismas del cartel del evento, `../sota-latam/recortes/`), en trama de puntos.
+
 ## Cifras en pantalla
 
 | Cifra | Dónde | Fuente |

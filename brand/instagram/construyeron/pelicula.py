@@ -1,8 +1,8 @@
-"""La película de «They built anyway» (0–34 s, 1920×1080, sin subtítulos ni cierre) → tmp/pelicula.mp4
+"""La película de «They built anyway» (0–34 s, 1920×1080, sin subtítulos ni cierre) → tmp/pelicula_<idioma>.mp4
 
-    python3 pelicula.py            # render completo
-    python3 pelicula.py hoja       # un cuadro por plano → tmp/hoja_pelicula.jpg (rápido, para revisar)
-    python3 pelicula.py 9.5 15.5   # solo ese tramo → tmp/tramo.mp4
+    python3 pelicula.py en|es            # render completo, con los rótulos y el título en ese idioma
+    python3 pelicula.py en hoja          # un cuadro por plano → tmp/hoja_pelicula.jpg (rápido, para revisar)
+    python3 pelicula.py en 9.5 15.5      # solo ese tramo → tmp/tramo.mp4
 
 La línea de tiempo va a 120 BPM (un golpe = 0,5 s) y está pensada con la música: la caída cae en 10,0 s y el golpe
 final en 34,0 s (ver montar.py). Los subtítulos y el cierre se añaden en montar.py, por formato e idioma.
@@ -14,37 +14,45 @@ import cv2
 import numpy as np
 
 import motor as m
+import tiempos as T
 
 D = Path(__file__).resolve().parent
 N, TMP, P = D / "archivo" / "norm", D / "tmp", D / "assets" / "productos"
 FPS, W, H = 30, m.W, m.H
 FIN = 34.0
+IDIOMA = next((a for a in sys.argv[1:] if a in ("en", "es")), "en")
+R = T.ROTULOS[IDIOMA]; T_TIT = T.ENTRA[IDIOMA]["construyeron"]
+IMPACTOS = (10.0, 15.0, 30.0)          # ahí la imagen se sacude un instante
 
 # ---------- lista de corte: (inicio, fin, clip, entrada en el clip, velocidad, tratamiento, opciones) ----------
 RAFAGA = [("teclado1", 2.0, "umbral"), ("soldar1", 3.0, "hud"), ("codigo1", 1.0, "trama"), ("chispas1", 2.0, "mono"), ("medellin1", 2.0, "umbral"),
           ("soldar3", 3.0, "mono"), ("cables", 1.0, "trama"), ("impresora2", 3.0, "hud"), ("bogota1", 3.0, "umbral"), ("codigo3", 2.0, "mono"),
           ("chispas2", 1.0, "trama"), ("pizarra", 2.0, "ascii"), ("cdmx1", 1.0, "mono"), ("soldar2", 4.0, "umbral"), ("servidor", 1.0, "ascii"),
-          ("calle1", 2.0, "mono"), ("ciudad2", 2.0, "trama"), ("teclado2", 2.0, "hud"), ("mercado", 3.0, "mono_s"), ("medellin3", 3.0, "umbral")]
+          ("calle1", 2.0, "mono"), ("ciudad2", 2.0, "trama"), ("teclado2", 2.0, "hud"), ("mercado", 3.0, "mono_s"), ("medellin3", 3.0, "umbral"),
+          ("chispas3", 2.0, "umbral"), ("codigo2", 1.0, "mono"), ("impresora1", 3.0, "trama"), ("bogota2", 2.0, "umbral")]
 CORTE = [
     # nadie miraba
     (3.5, 5.0, "bolsa1", 1.0, 1.0, "mono", {}),
     (5.0, 6.5, "sala1", 1.0, 1.0, "mono", {"z": (1.0, 1.05)}),
     (6.5, 7.25, "prensa1", 2.0, 1.0, "mono", {}),
     (7.25, 8.0, "prensa3", 2.0, 1.0, "mono", {}),
-    (8.0, 10.0, "noche1", 1.0, 1.0, "mono", {"z": (1.0, 1.08), "sale": (8.5, 9.3)}),
+    (8.0, 10.0, "noche1", 1.0, 1.0, "mono", {"z": (1.0, 1.08)}),
     # para quién
-    (15.0, 16.5, "medico2", 1.0, 0.7, "mono_s", {"hud": ["2.0 DOCTORS / 1,000 PEOPLE"], "z": (1.0, 1.04)}),
+    (15.0, 16.5, "medico2", 1.0, 0.7, "mono_s", {"hud": [R["medico"]], "z": (1.0, 1.04)}),
     (16.5, 18.0, "pasillo1", 1.0, 1.0, "mono", {"z": (1.0, 1.06)}),
-    (18.0, 19.75, "oficina2", 6.0, 0.8, "mono_s", {"hud": ["CASELOAD 1.98×"], "z": (1.0, 1.04)}),
+    (18.0, 19.75, "oficina2", 6.0, 0.8, "mono_s", {"hud": [R["juzgado"]], "z": (1.0, 1.04)}),
     (19.75, 20.5, "fichas", 2.0, 1.0, "mono", {}),
     (20.5, 21.5, "archivo1", 1.0, 1.0, "mono", {"z": (1.0, 1.07)}),
     (21.5, 23.0, "pueblo2", 2.0, 1.0, "mono_s", {"z": (1.0, 1.04)}),
-    (23.0, 24.5, "pueblo1", 2.0, 1.0, "mono", {"hud": ["UNMAPPED", "UNMAPPED", "UNMAPPED", "UNMAPPED"], "nhud": 4}),
+    (23.0, 24.5, "pueblo1", 2.0, 1.0, "mono", {"hud": [R["mapa"]] * 4, "nhud": 4}),
     # invitación (color por primera vez)
     (30.0, 32.0, "puente2", 3.0, 1.0, "color", {"z": (1.0, 1.05)}),
     (32.0, 34.0, "sf1", 2.0, 1.0, "color", {"z": (1.0, 1.05)}),
 ]
-for i, (c, e, t) in enumerate(RAFAGA): CORTE.append((10.0 + i * 0.25, 10.25 + i * 0.25, c, e, 1.0, t, {"rafaga": i}))
+# la ráfaga: 16 planos de un cuarto de segundo y, en el último segundo, 8 de un octavo (se acelera antes del golpe de 15,0 s)
+_t = 10.0
+for i, (c, e, t) in enumerate(RAFAGA):
+    d = 0.25 if i < 16 else 0.125; CORTE.append((round(_t, 4), round(_t + d, 4), c, e, 1.0, t, {"rafaga": i})); _t += d
 CORTE.sort(key=lambda s: s[0])
 
 
@@ -93,8 +101,9 @@ def plano(s, t):
         out = seg.dibujar(out, o.get("hud", ["", ""]), alfa=sal(u / 0.18) if "hud" in o else 1.0, ref=im)
     if "sale" in o: out = (out.astype(np.float32) * (1 - sal((t - o["sale"][0]) / (o["sale"][1] - o["sale"][0])))).astype(np.uint8)
     if "rafaga" in o:
-        i = o["rafaga"]; f = int(round(u * FPS))                 # 7–8 cuadros por plano: los dos primeros llegan con barrido cada cuatro cortes
-        if i % 4 == 0 and f < 3: out = m.barrido(out, (3 - f) / 3 * 0.9)
+        i = o["rafaga"]; f = int(round(u * FPS))                 # cada plano entra con un golpe de acercamiento; cada cuatro cortes, con barrido
+        if i < 16: out = m.acercar(out, 1 + 0.07 * (1 - sal(u / 0.13)))
+        if i % 4 == 0 and i < 16 and f < 3: out = m.barrido(out, (3 - f) / 3 * 0.9)
         if i == 0 and f == 0: out = np.full_like(out, 235)       # destello en la caída
     return out
 
@@ -111,8 +120,34 @@ def contador(im, t):
     if not 3.75 <= t < 6.5: return im
     a = sal((t - 3.75) / 0.25) * (1 - sal((t - 6.2) / 0.3)); v = 1.1 * ease((t - 3.8) / 1.0)
     im = (im.astype(np.float32) * (1 - 0.45 * a)).astype(np.uint8)
-    m.texto(im, f"{v:.1f}%", W / 2, H / 2 - 20, 300, 700, m.BLANCO, a, "mm")
-    m.texto(im, "OF GLOBAL AI INVESTMENT", W / 2, H / 2 + 170, 30, 600, m.BLANCO, a * 0.85 * sal((t - 4.7) / 0.3), "mm", 0.22)
+    m.texto(im, R["pct"].format(v).replace(".", "," if IDIOMA == "es" else "."), W / 2, H / 2 - 20, 300, 700, m.BLANCO, a, "mm")
+    m.texto(im, R["inversion"], W / 2, H / 2 + 170, 30, 600, m.BLANCO, a * 0.85 * sal((t - 4.7) / 0.3), "mm", 0.22)
+    return im
+
+
+def titulo(im, t):
+    """«They built anyway.» a pantalla completa, palabra por palabra, sobre la imagen que se va a negro. Termina en la caída (10,0 s)."""
+    if not T_TIT - 0.35 <= t < 10.0: return im
+    im = (im.astype(np.float32) * (1 - 0.94 * sal((t - T_TIT + 0.35) / 0.4))).astype(np.uint8); pal = T.TITULO[IDIOMA]
+    if IDIOMA == "en":
+        anchos = [m.parche(w, 176, 700)[0].shape[1] for w, _ in pal]; x = 960 - (sum(anchos) + 30 * (len(pal) - 1)) / 2      # la frase completa queda centrada
+        for (w, d), an in zip(pal, anchos):
+            k = t - T_TIT - d; a = sal(k / 0.09)
+            if k >= 0: m.texto(im, w, x, 540 + 26 * (1 - a), 176, 700, m.BLANCO, a, "lm")
+            x += an + 30
+    else:
+        for (w, d), y in zip(pal, (440, 640)):
+            k = t - T_TIT - d; a = sal(k / 0.09)
+            if k >= 0: m.texto(im, w, 960, y + 26 * (1 - a), 180, 700, m.BLANCO, a, "mm")
+    return im
+
+
+def sacudir(im, t, n):
+    for t0 in IMPACTOS:
+        k = (t - t0) / 0.3
+        if 0 <= k < 1:
+            a = 16 * (1 - k) ** 2; M = np.array([[1.03, 0, -0.015 * W + a * math.cos(n * 2.4)], [0, 1.03, -0.015 * H + a * math.sin(n * 3.1)]], np.float32)
+            return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
     return im
 
 
@@ -144,13 +179,13 @@ def cuadro(n):
     else:
         s = next((s for s in CORTE if s[0] <= t < s[1]), None)
         im = plano(s, t) if s else np.zeros((H, W, 3), np.uint8)
-    im = contador(im, t)
+    im = sacudir(titulo(contador(im, t), t), t, n)
     if abs(t - 30.0) < 0.001: im = np.full_like(im, 240)          # destello al entrar el color
     return m.grano(m.vineta(im, 0.3 if t < 3.5 else 0.42), n, 6.0)
 
 
 def render(a=0.0, b=FIN, destino=None):
-    destino = destino or TMP / "pelicula.mp4"; n0, n1 = int(round(a * FPS)), int(round(b * FPS))
+    destino = destino or TMP / f"pelicula_{IDIOMA}.mp4"; n0, n1 = int(round(a * FPS)), int(round(b * FPS))
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", str(destino)], stdin=subprocess.PIPE)
     for n in range(n0, n1):
@@ -160,7 +195,7 @@ def render(a=0.0, b=FIN, destino=None):
 
 
 def hoja():
-    ts = [0.6, 2.2, 3.3, 4.3, 5.8, 6.9, 7.6, 8.4, 9.2] + [10.0 + i * 0.25 + 0.14 for i in range(20)] + [15.8, 17.2, 18.9, 20.1, 21.0, 22.2, 23.9, 25.0, 26.2, 27.4, 28.7, 29.5, 29.9, 31.0, 33.0]
+    ts = [0.6, 2.2, 3.3, 4.3, 5.8, 6.9, 7.6, 8.4, 8.9, 9.3, 9.8] + [10.0 + i * 0.25 + 0.14 for i in range(16)] + [14.0 + i * 0.125 + 0.06 for i in range(8)] + [15.8, 17.2, 18.9, 20.1, 21.0, 22.2, 23.9, 25.0, 26.2, 27.4, 28.7, 29.5, 29.9, 31.0, 33.0]
     cel = []
     for t in ts:
         for tt in ([t - 0.2, t] if t > 15 and t < 24.5 else [t]):       # los recuadros necesitan un cuadro previo para empezar a seguir
@@ -171,7 +206,7 @@ def hoja():
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
+    a = [x for x in sys.argv[1:] if x not in ("en", "es")]
     if a and a[0] == "hoja": hoja()
     elif len(a) == 2: render(float(a[0]), float(a[1]), TMP / "tramo.mp4")
     else: render()
