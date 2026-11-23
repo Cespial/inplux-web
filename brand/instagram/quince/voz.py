@@ -11,22 +11,22 @@ from pathlib import Path
 
 D = Path(__file__).parent; A = D / "audio"; A.mkdir(exist_ok=True)
 VOZ = "mUi4Dcd9vce2s8KeASWs"       # «Masculina profunda»: la que Cristian eligió en Tres oficios v2
-TOMAS = {"a": dict(stability=0.42, similarity_boost=0.8, style=0.38, use_speaker_boost=True, speed=1.08),   # más intención
-         "b": dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.12)}    # más sobria
+TOMAS = {"a": dict(stability=0.42, similarity_boost=0.8, style=0.38, use_speaker_boost=True, speed=1.12),   # más intención
+         "b": dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.15)}    # más sobria
 # (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
 FRASES = {"es": [
     ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
-    ("quien", "¿Quién la está comprando?", 0.35),
-    ("w1", "Pymes.", 0.1), ("w2", "Salud.", 0), ("w3", "Agro.", 0), ("w4", "Finanzas.", 0), ("w5", "Justicia.", 0),
-    ("gob1", "Y el mayor comprador de la región:", 0.4),
-    ("gob2", "el gobierno.", 0),
-    ("pon", "Lo conversan Santiago Jiménez, Cristian Espinal y Jaime Cano.", 0.95),
+    ("o1", "La demanda ya está.", 0.4), ("o2", "Las oportunidades también.", 0.05),
+    ("w1", "Pymes.", 0.35), ("w2", "Salud.", 0.55), ("w3", "Agro.", 0.55), ("w4", "Finanzas.", 0.55), ("w5", "Justicia.", 0.55),
+    ("gob1", "Y el mayor comprador de la región,", 0.75), ("gob2", "el gobierno,", 0), ("gob3", "ya prepara su estrategia de inteligencia artificial.", 0.1),
+    ("b1", "¿Estás en la Bahía?", 0.5), ("b2", "Ven a ver cómo va la inteligencia artificial en América Latina.", 0.05),
+    ("pon", "Te mostramos las oportunidades que vemos quienes la construimos.", 0.35),
     ("fecha", "Jueves diez de diciembre.", 0.9),
     ("sede", "Consulado de Colombia en San Francisco.", 0),
     ("cta", "Regístrate en el enlace de la bio.", 0.1)]}
-PALABRAS = {"es": dict(quince="quince", veces="veces", p1="Santiago", p2="Cristian", p3="Jaime")}
+PALABRAS = {"es": dict(quince="quince", veces="veces")}
 TOPE = 0.3                          # la pausa natural entre frases no pasa de esto (lo demás es silencio que se recorta)
-COLA = 2.0                          # el cierre se queda quieto este tiempo después de la última palabra
+COLA = 1.8                          # el cierre se queda quieto este tiempo después de la última palabra
 
 
 def texto(lang): return " ".join(f[1] for f in FRASES[lang])
@@ -57,18 +57,19 @@ def tiempos(lang, toma):
     C = {}; ant = None
     for q in fr:
         k = q["k"]; e = q["extra"] if ant is None else cur + min(q["i"] - ant["f"], TOPE) + q["extra"]   # pausa natural, con tope
-        if k == "fecha": e = max(e, C["c0"] + 1.15)           # el título del evento se ve antes de que se diga la fecha
+        if k == "fecha": e = max(e, C["c0"] + 1.0)           # el título del evento se ve antes de que se diga la fecha
         en[k] = round(e, 3); cur = e + q["f"] - q["i"]; ant = q
         if k == "gancho":
             C["g0"] = max(.2, e - .1); C["g1"] = max(C["g0"] + .25, pal("quince") - .95); C["g2"] = pal("veces") - .05; C["g3"] = cur - .4
-        elif k == "quien": C["q0"] = e - .28
-        elif k in ("w1", "w2", "w3", "w4", "w5"): C[k] = e - .06
-        elif k == "gob1": C["e0"] = e - .3
+        elif k == "o1": C["o0"] = e - .28
+        elif k == "o2": C["o1"] = e - .06
+        elif k in ("w1", "w2", "w3", "w4", "w5"): C[k] = e - .1
+        elif k == "gob1": C["e0"] = e - .28
         elif k == "gob2": C["e1"] = e - .06
-        elif k == "pon":
-            C["p0"] = e - .3
-            for n in ("p1", "p2", "p3"): C[n] = pal(n) - .06
-            C["c0"] = max(cur + .45, C["p3"] + 1.3)
+        elif k == "gob3": C["e2"] = e - .06
+        elif k == "b1": C["b0"] = e - .28
+        elif k == "b2": C["b1"] = e - .06
+        elif k == "pon": C["p0"] = e - .28; C["p1"] = e + 1.2; C["c0"] = max(cur + .4, C["p1"] + 1.4)   # los nombres se alcanzan a leer
         elif k == "fecha": C["c1"] = e - .06; C["c2"] = e + .7
         elif k == "sede": C["c3"] = e - .06; C["c4"] = cur + .15
         elif k == "cta": C["c5"] = e - .06; C["fin"] = cur + COLA

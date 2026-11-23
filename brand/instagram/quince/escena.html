@@ -11,6 +11,8 @@ body{font-family:"Rethink Sans",sans-serif;color:#f6f2ec;-webkit-font-smoothing:
 .e{position:absolute;left:84px;right:84px;text-shadow:0 2px 26px rgba(12,12,11,.6)}
 .teal{color:#00d7ca}.suave{color:rgba(246,242,236,.84)}
 .w{display:inline-block;white-space:pre}
+.pop{transform-origin:0 60%}
+.seg{position:absolute;inset:0}
 #barra{position:absolute;left:84px;right:84px;top:236px;height:4px;background:rgba(246,242,236,.16);border-radius:2px}
 #barra i{display:block;height:4px;width:0;background:#00d7ca;border-radius:2px}
 #marca{position:absolute;left:84px;top:268px;display:flex;align-items:center;gap:20px}
@@ -21,18 +23,28 @@ body{font-family:"Rethink Sans",sans-serif;color:#f6f2ec;-webkit-font-smoothing:
 #g_r{top:1068px;height:9px;width:0;right:auto;background:#f6f2ec;border-radius:5px;box-shadow:0 2px 26px rgba(12,12,11,.6)}
 #g_t{top:1112px;right:120px;font-size:90px;font-weight:600;line-height:1.08;letter-spacing:-.012em}
 #g_f{top:1404px;font-size:28px;font-weight:500;color:rgba(246,242,236,.72);letter-spacing:.01em}
-/* 2 · quién */
-#q_p{top:404px;font-size:60px;font-weight:700;letter-spacing:-.015em}
-.q_w{left:84px;font-size:150px;font-weight:800;line-height:1;letter-spacing:-.012em;padding-left:38px}
-.q_w b{position:absolute;left:0;top:26px;width:12px;height:104px;background:#00d7ca;border-radius:6px}
-/* 3 · gobierno */
-#e_k{top:600px;font-size:72px;font-weight:500;line-height:1.14;letter-spacing:-.015em}
-#e_g{top:820px;font-size:190px;font-weight:800;line-height:.98;letter-spacing:-.008em}
-/* 4 · ponentes */
-#p_k{top:470px;font-size:52px;font-weight:700;letter-spacing:-.01em}
-.p_f{border-top:2px solid rgba(246,242,236,.22);padding-top:30px}
-.p_f .n{font-size:82px;font-weight:800;letter-spacing:-.008em;line-height:1.05}
-.p_f .c{font-size:44px;font-weight:500;color:rgba(246,242,236,.84);margin-top:8px}
+/* 2 · giro */
+#o_a{top:560px;font-size:120px;font-weight:800;line-height:1.02;letter-spacing:-.012em}
+#o_b{top:850px;font-size:120px;font-weight:800;line-height:1.02;letter-spacing:-.012em}
+/* 3 · oportunidades por sector (una a la vez) */
+.s_k{top:520px;font-size:40px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.s_w{top:590px;font-size:214px;font-weight:800;line-height:1;letter-spacing:-.012em;transform-origin:0 60%}
+.s_d{top:850px;right:150px;font-size:66px;font-weight:600;line-height:1.12;letter-spacing:-.008em}
+.s_r{top:824px;right:auto;width:150px;height:8px;background:#00d7ca;border-radius:4px}
+#s_f{top:1420px;font-size:28px;font-weight:500;color:rgba(246,242,236,.72)}
+/* 4 · gobierno */
+#e_k{top:470px;font-size:70px;font-weight:500;line-height:1.14;letter-spacing:-.012em}
+#e_g{top:672px;font-size:190px;font-weight:800;line-height:.98;letter-spacing:-.008em}
+#e_s{top:1100px;right:110px;font-size:58px;font-weight:600;line-height:1.16;letter-spacing:-.008em}
+#e_s2{top:1380px;font-size:34px;font-weight:500;color:rgba(246,242,236,.78)}
+/* 5 · la invitación */
+#b_k{top:500px;font-size:132px;font-weight:800;line-height:1.02;letter-spacing:-.012em}
+#b_t{top:840px;right:110px;font-size:98px;font-weight:600;line-height:1.08;letter-spacing:-.012em}
+/* 6 · quienes la construimos */
+#p_t{top:440px;font-size:88px;font-weight:700;line-height:1.08;letter-spacing:-.012em}
+.p_f{border-top:2px solid rgba(246,242,236,.22);padding-top:22px}
+.p_f .n{font-size:62px;font-weight:800;letter-spacing:-.008em;line-height:1.05}
+.p_f .c{font-size:36px;font-weight:500;color:rgba(246,242,236,.84);margin-top:4px}
 /* 5 · cierre */
 #c_t{top:440px;font-size:112px;font-weight:800;line-height:1.03;letter-spacing:-.012em}
 #c_f{top:760px;font-size:86px;font-weight:700;letter-spacing:-.012em}
@@ -54,24 +66,59 @@ body{font-family:"Rethink Sans",sans-serif;color:#f6f2ec;-webkit-font-smoothing:
   <div class="e" id="g_f" data-c="g3" data-t="g_f"></div>
 </div>
 <div class="esc" id="E2">
-  <div class="e pal teal" id="q_p" data-c="q0" data-t="q_p"></div>
-  <div class="e q_w" style="top:520px" data-c="w1" data-t="w1"></div>
-  <div class="e q_w" style="top:692px" data-c="w2" data-t="w2"></div>
-  <div class="e q_w" style="top:864px" data-c="w3" data-t="w3"></div>
-  <div class="e q_w" style="top:1036px" data-c="w4" data-t="w4"></div>
-  <div class="e q_w" style="top:1208px" data-c="w5" data-t="w5"></div>
+  <div class="e pop" id="o_a" data-c="o0" data-d="0.22" data-t="o_a"></div>
+  <div class="e teal pop" id="o_b" data-c="o1" data-t="o_b"></div>
 </div>
 <div class="esc" id="E3">
-  <div class="e pal suave" id="e_k" data-c="e0" data-t="e_k"></div>
-  <div class="e teal" id="e_g" data-c="e1" data-t="e_g"></div>
+  <div class="seg" data-a="w1" data-b="w2">
+    <div class="e teal s_k" data-c="w1" data-t="s_k1"></div>
+    <div class="e s_w pop" data-c="w1" data-t="w1"></div>
+    <div class="e s_r" data-c="w1" data-d="0.12"></div>
+    <div class="e s_d" data-c="w1" data-d="0.16" data-t="d1"></div>
+  </div>
+  <div class="seg" data-a="w2" data-b="w3">
+    <div class="e teal s_k" data-c="w2" data-t="s_k2"></div>
+    <div class="e s_w pop" data-c="w2" data-t="w2"></div>
+    <div class="e s_r" data-c="w2" data-d="0.12"></div>
+    <div class="e s_d" data-c="w2" data-d="0.16" data-t="d2"></div>
+  </div>
+  <div class="seg" data-a="w3" data-b="w4">
+    <div class="e teal s_k" data-c="w3" data-t="s_k3"></div>
+    <div class="e s_w pop" data-c="w3" data-t="w3"></div>
+    <div class="e s_r" data-c="w3" data-d="0.12"></div>
+    <div class="e s_d" data-c="w3" data-d="0.16" data-t="d3"></div>
+  </div>
+  <div class="seg" data-a="w4" data-b="w5">
+    <div class="e teal s_k" data-c="w4" data-t="s_k4"></div>
+    <div class="e s_w pop" data-c="w4" data-t="w4"></div>
+    <div class="e s_r" data-c="w4" data-d="0.12"></div>
+    <div class="e s_d" data-c="w4" data-d="0.16" data-t="d4"></div>
+  </div>
+  <div class="seg" data-a="w5" data-b="e0">
+    <div class="e teal s_k" data-c="w5" data-t="s_k5"></div>
+    <div class="e s_w pop" data-c="w5" data-t="w5"></div>
+    <div class="e s_r" data-c="w5" data-d="0.12"></div>
+    <div class="e s_d" data-c="w5" data-d="0.16" data-t="d5"></div>
+  </div>
+  <div class="e" id="s_f" data-c="w1" data-d="0.3" data-t="s_f"></div>
 </div>
 <div class="esc" id="E4">
-  <div class="e teal" id="p_k" data-c="p0" data-t="p_k"></div>
-  <div class="e p_f" style="top:580px" data-c="p1"><div class="n">Santiago Jiménez</div><div class="c" data-t="p1c"></div></div>
-  <div class="e p_f" style="top:820px" data-c="p2"><div class="n">Cristian Espinal</div><div class="c" data-t="p2c"></div></div>
-  <div class="e p_f" style="top:1060px" data-c="p3"><div class="n">Jaime Cano</div><div class="c" data-t="p3c"></div></div>
+  <div class="e pal suave" id="e_k" data-c="e0" data-d="0.2" data-t="e_k"></div>
+  <div class="e teal pop" id="e_g" data-c="e1" data-t="e_g"></div>
+  <div class="e" id="e_s" data-c="e2" data-t="e_s"></div>
+  <div class="e" id="e_s2" data-c="e2" data-d="0.35" data-t="e_s2"></div>
 </div>
 <div class="esc" id="E5">
+  <div class="e teal pop" id="b_k" data-c="b0" data-d="0.22" data-t="b_k"></div>
+  <div class="e pal" id="b_t" data-c="b1" data-t="b_t"></div>
+</div>
+<div class="esc" id="E6">
+  <div class="e pal" id="p_t" data-c="p0" data-d="0.22" data-t="p_t"></div>
+  <div class="e p_f" style="top:800px" data-c="p1"><div class="n">Santiago Jiménez</div><div class="c" data-t="p1c"></div></div>
+  <div class="e p_f" style="top:960px" data-c="p1" data-d="0.14"><div class="n">Cristian Espinal</div><div class="c" data-t="p2c"></div></div>
+  <div class="e p_f" style="top:1120px" data-c="p1" data-d="0.28"><div class="n">Jaime Cano</div><div class="c" data-t="p3c"></div></div>
+</div>
+<div class="esc" id="E7">
   <div class="e pal" id="c_t" data-c="c0" data-t="c_t"></div>
   <div class="e teal" id="c_f" data-c="c1" data-t="c_f"></div>
   <div class="e" id="c_h" data-c="c2" data-t="c_h"></div>
@@ -85,32 +132,43 @@ body{font-family:"Rethink Sans",sans-serif;color:#f6f2ec;-webkit-font-smoothing:
 <script>
 const TEXTOS = {
  es: {g_k:"América Latina compra", g_t:"veces más IA de la que financia.", g_f:"Fuente: ILIA 2026 (CENIA–CEPAL)",
-      q_p:"¿Quién la está comprando?", w1:"Pymes", w2:"Salud", w3:"Agro", w4:"Finanzas", w5:"Justicia",
+      o_a:"La demanda ya está.", o_b:"Las oportunidades también.",
+      s_k1:"Oportunidad 1 de 5", s_k2:"Oportunidad 2 de 5", s_k3:"Oportunidad 3 de 5", s_k4:"Oportunidad 4 de 5", s_k5:"Oportunidad 5 de 5",
+      w1:"Pymes", w2:"Salud", w3:"Agro", w4:"Finanzas", w5:"Justicia",
+      d1:"Solo el 6,8 % de las empresas pequeñas usa IA.", d2:"2 médicos por cada 1.000 habitantes.", d3:"El 78 % de las agtech está en un solo país.",
+      d4:"3 de cada 10 adultos no tienen cuenta.", d5:"Los juzgados cargan casi el doble de lo que resuelven.", s_f:"Fuentes en la descripción",
       e_k:"El mayor comprador de la región:", e_g:"el<br>gobierno.",
-      p_k:"Lo conversan:", p1c:"Investigador, EAFIT", p2c:"CTO, INPLUX", p3c:"CEO, INPLUX",
+      e_s:"El 85 % de los países ya tiene o prepara su estrategia de IA.", e_s2:"Compras públicas: 6,6 % del PIB de la región (OCDE)",
+      b_k:"¿Estás en la Bahía?", b_t:"Ven a ver cómo va la IA en América Latina.",
+      p_t:"Las oportunidades que vemos quienes la construimos.", p1c:"Investigador, EAFIT", p2c:"CTO, INPLUX", p3c:"CEO, INPLUX",
       c_t:"The State of the Art of AI in LATAM", c_f:"Jueves 10 de diciembre", c_h:"7:00 pm PT · Charla y panel",
       c_s:"Consulado General de Colombia en San Francisco", c_d:"111 Pine Street, Suite 1400",
       c_c:"Cupos limitados", c_r:"Regístrate en el enlace de la bio", c_x:"INPLUX × Consulado de Colombia en San Francisco"},
  en: {g_k:"Latin America buys", g_t:"more AI than it funds.", g_f:"Source: ILIA 2026 (CENIA–ECLAC)",
-      q_p:"Who is buying it?", w1:"SMEs", w2:"Health", w3:"Agro", w4:"Finance", w5:"Justice",
+      o_a:"The demand is there.", o_b:"So are the openings.",
+      s_k1:"Opening 1 of 5", s_k2:"Opening 2 of 5", s_k3:"Opening 3 of 5", s_k4:"Opening 4 of 5", s_k5:"Opening 5 of 5",
+      w1:"SMEs", w2:"Health", w3:"Agro", w4:"Finance", w5:"Justice",
+      d1:"Only 6.8% of small companies use AI.", d2:"2 doctors per 1,000 people.", d3:"78% of agtechs are in one country.",
+      d4:"3 in 10 adults have no bank account.", d5:"Courts carry almost twice what they resolve.", s_f:"Sources in the caption",
       e_k:"The region’s biggest buyer:", e_g:"the<br>government.",
-      p_k:"In conversation:", p1c:"Researcher, EAFIT", p2c:"CTO, INPLUX", p3c:"CEO, INPLUX",
+      e_s:"85% of countries have or are drafting a national AI strategy.", e_s2:"Public procurement: 6.6% of the region’s GDP (OECD)",
+      b_k:"In the Bay Area?", b_t:"Come see where AI stands in Latin America.",
+      p_t:"The openings we see as the people building it.", p1c:"Researcher, EAFIT", p2c:"CTO, INPLUX", p3c:"CEO, INPLUX",
       c_t:"The State of the Art of AI in LATAM", c_f:"Thursday, December 10", c_h:"7:00 pm PT · Talk and panel",
       c_s:"Consulate General of Colombia in San Francisco", c_d:"111 Pine Street, Suite 1400",
       c_c:"Limited seats", c_r:"Register at the link in bio", c_x:"INPLUX × Consulate of Colombia in San Francisco"}};
 const lang = new URLSearchParams(location.search).get("lang") || "es";
 // tiempos provisionales; montar.py los reemplaza por los de la voz
-window.CUES = {g0:.3,g1:1.0,g2:2.8,g3:3.5, q0:5.0,w1:6.0,w2:6.9,w3:7.8,w4:8.7,w5:9.6, e0:10.6,e1:12.0,
-               p0:14.6,p1:15.2,p2:16.0,p3:16.8, c0:18.2,c1:19.6,c2:20.3,c3:21.0,c4:22.3,c5:22.9, fin:25.0};
+window.CUES = {g0:.3,g1:1.0,g2:2.8,g3:3.5, o0:4.6,o1:6.0, w1:7.6,w2:8.8,w3:10.0,w4:11.2,w5:12.4, e0:13.8,e1:15.2,e2:16.2,
+               b0:18.6,b1:19.6, p0:22.4,p1:23.8, c0:25.6,c1:26.8,c2:27.5,c3:28.2,c4:29.5,c5:30.1, fin:32.5};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cl = (x,a=0,b=1) => Math.max(a,Math.min(b,x)), sal = x => 1-Math.pow(1-cl(x),3);
-const ESC = [["E1","g0","q0"],["E2","q0","e0"],["E3","e0","p0"],["E4","p0","c0"],["E5","c0","fin"]];
+const ESC = [["E1","g0","o0"],["E2","o0","w1"],["E3","w1","e0"],["E4","e0","b0"],["E5","b0","p0"],["E6","p0","c0"],["E7","c0","fin"]];
 
 function preparar(){
   const T = TEXTOS[lang]; document.documentElement.lang = lang;
   $$("[data-t]").forEach(el => { const s = T[el.dataset.t];
     if (el.classList.contains("pal")) el.innerHTML = s.split(" ").map(p => `<span class="w">${p}</span>`).join(" ");
-    else if (el.classList.contains("q_w")) el.innerHTML = `<b></b>${s}`;
     else el.innerHTML = s; });
   return document.fonts.ready.then(() => true);
 }
@@ -121,11 +179,16 @@ window.ir = function(t){
   $("#barra i").style.width = (100*cl(t/C.fin))+"%";
   for (const [id,a,b] of ESC){ const el = $("#"+id), ini = id==="E1" ? 0 : C[a], fin = C[b];
     el.style.display = (t>=ini && t<fin) ? "block" : "none";
-    el.style.opacity = id==="E5" ? 1 : cl((fin-t)/.2); }
+    el.style.opacity = id==="E7" ? 1 : cl((fin-t)/.16); }
+  $$(".seg").forEach(el => { const a = C[el.dataset.a], b = C[el.dataset.b];
+    el.style.display = (t>=a && t<b) ? "block" : "none"; el.style.opacity = cl((b-t)/.1); });
   $$("[data-c]").forEach(el => { const t0 = C[el.dataset.c] + parseFloat(el.dataset.d||0);
     if (el.classList.contains("pal")) { el.style.opacity = 1;
       [...el.children].forEach((w,i) => entra(w, t, t0 + i*.075, .4, 18)); }
-    else entra(el, t, t0); });
+    else if (el.classList.contains("pop")) { const k = sal((t-t0)/.32); el.style.opacity = cl((t-t0)/.14);   // entra de golpe, un poco más grande
+      el.style.transform = `translateY(${(1-k)*14}px) scale(${1+.07*(1-k)})`; }
+    else if (el.classList.contains("s_r")) { el.style.opacity = 1; el.style.width = (150*sal((t-t0)/.3))+"px"; }
+    else entra(el, t, t0, .36); });
   // contador: de 1x a 15x, con un golpe al llegar
   const n = $("#g_n"), k = sal((t-C.g1)/1.15), v = Math.max(1, Math.round(1 + 14*k)), fin = C.g1+1.15;
   n.textContent = v+"x"; n.style.opacity = cl((t-C.g1)/.18);

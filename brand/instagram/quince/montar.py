@@ -19,9 +19,10 @@ LUZ = np.array([50, 112, 106], np.float32)            # tope del duotono: teal a
 SURCOS = D.parent / "presentacion/mj/originales/mj-surcos-v-0.jpg"   # agro: imagen fija (generada), con acercamiento lento
 # plano: (gamma, velo en la zona de texto)  · gamma > 1 oscurece los medios
 AJUSTE = {"medellin": (1.15, .52), "pymes": (1.1, .5), "salud": (1.5, .5), "agro": (1.0, .55), "finanzas": (0.95, .5),
-          "justicia": (1.3, .5), "gobierno": (1.2, .5), "sala": (1.0, .46), "puente": (1.25, .5)}
-PROVISIONAL = dict(g0=.3, g1=1.0, g2=2.8, g3=3.5, q0=5.0, w1=6.0, w2=6.9, w3=7.8, w4=8.7, w5=9.6, e0=10.6, e1=12.0,
-                   p0=14.6, p1=15.2, p2=16.0, p3=16.8, c0=18.2, c1=19.6, c2=20.3, c3=21.0, c4=22.3, c5=22.9, fin=25.0)   # hasta que exista la voz
+          "justicia": (1.3, .5), "gobierno": (1.2, .5), "sala": (1.0, .46), "puente": (1.25, .5),
+          "bogota": (1.15, .5), "cdmx": (1.15, .5), "medellin3": (1.15, .5), "pueblo": (1.25, .46), "sf": (1.2, .5), "codigo": (0.9, .36)}
+PROVISIONAL = dict(g0=.3, g1=1.0, g2=2.8, g3=3.5, o0=4.6, o1=6.0, w1=7.6, w2=8.8, w3=10.0, w4=11.2, w5=12.4, e0=13.8, e1=15.2, e2=16.2,
+                   b0=18.6, b1=19.6, p0=22.4, p1=23.8, c0=25.6, c1=26.8, c2=27.5, c3=28.2, c4=29.5, c5=30.1, fin=32.5)   # hasta que exista la voz
 ESCALA0 = W / 1152                                     # el fondo trae 6,7 % de margen para el acercamiento
 
 
@@ -32,10 +33,12 @@ def cues(lang):
 
 
 def planos(C):
-    """Tramos de fondo: (inicio, fin, plano). En la lista de sectores el fondo cambia con cada palabra."""
-    return [(0, C["q0"], "medellin"), (C["q0"], C["w2"], "pymes"), (C["w2"], C["w3"], "salud"), (C["w3"], C["w4"], "agro"),
-            (C["w4"], C["w5"], "finanzas"), (C["w5"], C["e0"], "justicia"), (C["e0"], C["p0"], "gobierno"),
-            (C["p0"], C["c0"], "sala"), (C["c0"], C["fin"], "puente")]
+    """Tramos de fondo: (inicio, fin, plano). El fondo corta con las ideas: tres ciudades en el giro, un plano por sector."""
+    m = (C["o0"] + C["o1"]) / 2
+    return [(0, C["o0"], "medellin"), (C["o0"], m, "bogota"), (m, C["o1"], "cdmx"), (C["o1"], C["w1"], "medellin3"),
+            (C["w1"], C["w2"], "pymes"), (C["w2"], C["w3"], "salud"), (C["w3"], C["w4"], "agro"), (C["w4"], C["w5"], "finanzas"), (C["w5"], C["e0"], "justicia"),
+            (C["e0"], C["e2"], "gobierno"), (C["e2"], C["b0"], "pueblo"), (C["b0"], C["p0"], "sf"),
+            (C["p0"], C["p1"], "codigo"), (C["p1"], C["c0"], "sala"), (C["c0"], C["fin"], "puente")]
 
 
 class Fondo:
@@ -60,9 +63,9 @@ class Fondo:
             self.cuadro = c; self.k += 1
         return self.cuadro
 
-    def cuadro_graduado(self, tau, rng):
+    def cuadro_graduado(self, tau, rng, dur=6.0):
         src = self.leer(int(round(tau * FPS)))
-        s = min(1.0, ESCALA0 + (.022 if self.fijo is not None else .009) * tau)       # acercamiento lento y parejo
+        s = ESCALA0 + (1 - ESCALA0) * min(1.0, tau / max(dur, 1.0)) * (1.0 if dur < 5 else .7)   # acercamiento parejo: los planos cortos avanzan más rápido
         M = np.float32([[s, 0, W / 2 - s * 1152 / 2], [0, s, H / 2 - s * 2048 / 2]])
         im = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_AREA if s < .97 else cv2.INTER_LINEAR)
         g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32)
@@ -106,18 +109,18 @@ def componer(fondo_rgb, texto_rgba):
 
 def en(t, P):
     for i, f, n in P:
-        if i <= t < f: return n, t - i
-    return P[-1][2], t - P[-1][0]
+        if i <= t < f: return n, t - i, f - i
+    return P[-1][2], t - P[-1][0], P[-1][1] - P[-1][0]
 
 
 def hoja(lang):
     C = cues(lang); P = planos(C); tx = Texto(lang, C); rng = np.random.default_rng(7); F = {}
-    golpes = [("gancho", C["q0"] - .5), ("pymes", C["w2"] - .1), ("salud", C["w3"] - .1), ("agro", C["w4"] - .1), ("finanzas", C["w5"] - .1),
-              ("justicia", C["e0"] - .3), ("gobierno", C["p0"] - .5), ("ponentes", C["c0"] - .4), ("cierre", C["fin"] - .6)]
+    golpes = [("gancho", C["o0"] - .4), ("giro", C["w1"] - .3), ("pymes", C["w2"] - .15), ("salud", C["w3"] - .15), ("agro", C["w4"] - .15),
+              ("finanzas", C["w5"] - .15), ("justicia", C["e0"] - .25), ("gobierno", C["b0"] - .4), ("bahia", C["p0"] - .4), ("quienes", C["c0"] - .3), ("cierre", C["fin"] - .6)]
     celdas = []
     for nombre, t in golpes:
-        n, tau = en(t, P); F.setdefault(n, Fondo(n))
-        im = componer(F[n].cuadro_graduado(tau, rng), tx.cuadro(t))
+        n, tau, d = en(t, P); F.setdefault(n, Fondo(n))
+        im = componer(F[n].cuadro_graduado(tau, rng, d), tx.cuadro(t))
         cv2.imwrite(str(REV / f"plano_{lang}_{len(celdas) + 1:02d}_{nombre}.jpg"), cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 93])
         g = im.copy()                                           # guía: lo que tapa la interfaz de Instagram
         for y0, y1 in ((0, 220), (1500, H)): g[y0:y1] = (g[y0:y1] * .55 + np.array([120, 30, 30]) * .45).astype(np.uint8)
@@ -126,8 +129,8 @@ def hoja(lang):
         cv2.putText(g, f"{nombre} {t:.1f}s", (12, 28), cv2.FONT_HERSHEY_SIMPLEX, .7, (255, 255, 255), 2, cv2.LINE_AA)
         celdas.append(g)
     tx.cerrar()
-    fila = lambda cs: np.hstack(cs + [np.zeros_like(cs[0])] * (5 - len(cs)))
-    sheet = np.vstack([fila(celdas[:5]), fila(celdas[5:])])
+    fila = lambda cs: np.hstack(cs + [np.zeros_like(cs[0])] * (6 - len(cs)))
+    sheet = np.vstack([fila(celdas[:6]), fila(celdas[6:])])
     out = REV / f"hoja-de-planos-{lang}.jpg"; cv2.imwrite(str(out), cv2.cvtColor(sheet, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 90]); print(out)
 
 
@@ -138,8 +141,8 @@ def video(lang):
                             "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-maxrate", "20M", "-bufsize", "36M", "-pix_fmt", "yuv420p",
                             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", str(mudo)], stdin=subprocess.PIPE)
     for k in range(n_c):
-        t = k / FPS; n, tau = en(t, P); F.setdefault(n, Fondo(n))
-        im = componer(F[n].cuadro_graduado(tau, rng), tx.cuadro(t))
+        t = k / FPS; n, tau, d = en(t, P); F.setdefault(n, Fondo(n))
+        im = componer(F[n].cuadro_graduado(tau, rng, d), tx.cuadro(t))
         if t > C["fin"] - .35: im = (im * max(0.0, (C["fin"] - t) / .35) + TINTA * (1 - max(0.0, (C["fin"] - t) / .35))).astype(np.uint8)
         enc.stdin.write(im.tobytes())
         if k % 90 == 0: print(f"  {t:5.1f} s", flush=True)

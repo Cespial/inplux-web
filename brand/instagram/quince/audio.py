@@ -66,15 +66,17 @@ def mezcla(lang):
         fs = sorted(FX.glob(f"sfx_{nombre}_*.mp3"))
         if fs: c = leer(fs[-1]); poner(fx, c * (.16 / max(1e-4, rms(c))), t, vol)
     e("subida", llega - 1.25, .32); e("golpe", llega - .03, .8)                         # el contador llega a 15x
-    for w in ("w1", "w2", "w3", "w4", "w5"): e("pulso", C[w] - .02, .75)                # un latido por sector
-    for c, vol in (("q0", .3), ("e0", .3), ("p0", .26), ("c0", .3)): e("barrido", C[c] - .12, vol)   # cambios de escena
-    e("golpe", C["e1"] - .03, .95)                                                       # «el gobierno.»
+    for w in ("w1", "w2", "w3", "w4", "w5"): e("pulso", C[w] - .02, .8); e("barrido", C[w] - .14, .2)     # un latido y un corte por sector
+    for c, vol in (("o0", .3), ("e0", .3), ("b0", .32), ("p0", .26), ("c0", .3)): e("barrido", C[c] - .12, vol)   # cambios de escena
+    e("pulso", C["o1"] - .02, .8)                                                        # «Las oportunidades también.»
+    e("golpe", C["e1"] - .03, .9)                                                        # «el gobierno»
+    e("subida", C["b0"] - 1.3, .22); e("golpe", C["b0"] + .2, .6)                        # «¿Estás en la Bahía?»
     e("pulso", C["c1"] - .02, .7)                                                        # la fecha
     for nombre, pista in (("voz", v), ("musica", mus), ("efectos", fx)): escribir(pista, TMP / f"pista_{nombre}_{lang}.wav")
     m0 = TMP / f"mezcla0_{lang}.wav"; escribir(v + mus + fx, m0); out = AUD / f"mezcla_{lang}.wav"
     med = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(m0), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     i = float([z for z in med.splitlines() if z.strip().startswith("I:")][-1].split()[1])
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.84:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.78:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
     print(out, f"({i:.1f} LUFS antes del ajuste, toma {T['toma']})")
 
 

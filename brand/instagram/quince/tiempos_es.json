@@ -1,123 +1,153 @@
 {
  "lang": "es",
  "toma": "a",
- "voz": "voz_es_a_b56659fd.mp3",
+ "voz": "voz_es_a_c5963dfc.mp3",
  "cues": {
   "g0": 0.35,
-  "g1": 0.812,
-  "g2": 2.118,
-  "g3": 3.626,
-  "q0": 4.396,
-  "w1": 6.282,
-  "w2": 7.093,
-  "w3": 7.869,
-  "w4": 8.598,
-  "w5": 9.56,
-  "e0": 10.821,
-  "e1": 13.103,
-  "p0": 14.879,
-  "p1": 15.769,
-  "p2": 17.081,
-  "p3": 18.358,
-  "c0": 19.658,
-  "c1": 20.748,
-  "c2": 21.508,
-  "c3": 22.409,
-  "c4": 24.848,
-  "c5": 25.028,
-  "fin": 29.096
+  "g1": 0.649,
+  "g2": 1.956,
+  "g3": 3.37,
+  "o0": 4.157,
+  "o1": 5.6,
+  "w1": 7.443,
+  "w2": 8.759,
+  "w3": 10.075,
+  "w4": 11.343,
+  "w5": 12.717,
+  "e0": 14.17,
+  "e1": 16.259,
+  "e2": 17.148,
+  "b0": 20.528,
+  "b1": 21.971,
+  "p0": 25.247,
+  "p1": 26.727,
+  "c0": 28.992,
+  "c1": 29.932,
+  "c2": 30.692,
+  "c3": 31.174,
+  "c4": 33.288,
+  "c5": 33.352,
+  "fin": 36.873
  },
  "frases": [
   {
    "k": "gancho",
    "texto": "América Latina compra quince veces más IA de la que financia.",
    "i": 0.0,
-   "f": 3.576,
+   "f": 3.32,
    "entra": 0.45
   },
   {
-   "k": "quien",
-   "texto": "¿Quién la está comprando?",
-   "i": 4.063,
-   "f": 5.329,
-   "entra": 4.676
+   "k": "o1",
+   "texto": "La demanda ya está.",
+   "i": 3.587,
+   "f": 4.54,
+   "entra": 4.437
+  },
+  {
+   "k": "o2",
+   "texto": "Las oportunidades también.",
+   "i": 4.76,
+   "f": 6.13,
+   "entra": 5.66
   },
   {
    "k": "w1",
    "texto": "Pymes.",
-   "i": 5.886,
-   "f": 6.397,
-   "entra": 6.342
+   "i": 6.293,
+   "f": 6.769,
+   "entra": 7.543
   },
   {
    "k": "w2",
    "texto": "Salud.",
-   "i": 6.908,
-   "f": 7.384,
-   "entra": 7.153
+   "i": 7.059,
+   "f": 7.57,
+   "entra": 8.859
   },
   {
    "k": "w3",
    "texto": "Agro.",
-   "i": 7.953,
-   "f": 8.382,
-   "entra": 7.929
+   "i": 7.825,
+   "f": 8.243,
+   "entra": 10.175
   },
   {
    "k": "w4",
    "texto": "Finanzas.",
-   "i": 8.951,
-   "f": 9.613,
-   "entra": 8.658
+   "i": 8.545,
+   "f": 9.125,
+   "entra": 11.443
   },
   {
    "k": "w5",
    "texto": "Justicia.",
-   "i": 10.228,
-   "f": 11.029,
-   "entra": 9.62
+   "i": 9.369,
+   "f": 10.031,
+   "entra": 12.817
   },
   {
    "k": "gob1",
-   "texto": "Y el mayor comprador de la región:",
-   "i": 11.54,
-   "f": 13.282,
-   "entra": 11.121
+   "texto": "Y el mayor comprador de la región,",
+   "i": 10.252,
+   "f": 11.993,
+   "entra": 14.45
   },
   {
    "k": "gob2",
-   "texto": "el gobierno.",
-   "i": 13.793,
-   "f": 14.559,
-   "entra": 13.163
+   "texto": "el gobierno,",
+   "i": 12.121,
+   "f": 12.806,
+   "entra": 16.319
+  },
+  {
+   "k": "gob3",
+   "texto": "ya prepara su estrategia de inteligencia artificial.",
+   "i": 12.91,
+   "f": 15.72,
+   "entra": 17.208
+  },
+  {
+   "k": "b1",
+   "texto": "¿Estás en la Bahía?",
+   "i": 16.01,
+   "f": 16.974,
+   "entra": 20.808
+  },
+  {
+   "k": "b2",
+   "texto": "Ven a ver cómo va la inteligencia artificial en América Latina.",
+   "i": 17.183,
+   "f": 20.225,
+   "entra": 22.031
   },
   {
    "k": "pon",
-   "texto": "Lo conversan Santiago Jiménez, Cristian Espinal y Jaime Cano.",
-   "i": 15.267,
-   "f": 19.261,
-   "entra": 15.179
+   "texto": "Te mostramos las oportunidades que vemos quienes la construimos.",
+   "i": 20.329,
+   "f": 23.394,
+   "entra": 25.527
   },
   {
    "k": "fecha",
    "texto": "Jueves diez de diciembre.",
-   "i": 19.864,
-   "f": 21.316,
-   "entra": 20.808
+   "i": 23.58,
+   "f": 24.729,
+   "entra": 29.992
   },
   {
    "k": "sede",
    "texto": "Consulado de Colombia en San Francisco.",
-   "i": 21.525,
-   "f": 23.754,
-   "entra": 22.469
+   "i": 24.822,
+   "f": 26.726,
+   "entra": 31.234
   },
   {
    "k": "cta",
    "texto": "Regístrate en el enlace de la bio.",
-   "i": 24.044,
-   "f": 26.052,
-   "entra": 25.088
+   "i": 26.9,
+   "f": 28.561,
+   "entra": 33.412
   }
  ]
 }

@@ -23,6 +23,12 @@ PLANOS = {
     "gobierno": (37195945, "aerial-view-of-historic-town-and-church", 1.0, 7.0, 0.50),
     "sala":     (6951393,  "an-empty-conference-room", 0.0, 4.6, 0.50),
     "puente":   (30846616, "golden-gate-bridge-aerial-view-in-san-francisco", 1.0, 10.0, 0.50),
+    "bogota":   (37195941, "aerial-view-of-busy-colombian-cityscape", 1.0, 4.0, 0.50),
+    "cdmx":     (36843141, "aerial-view-of-mexico-city-skyline-in-spring", 1.0, 4.0, 0.50),
+    "medellin3": (31646890, "aerial-view-of-medellin-s-modern-skyline", 1.0, 4.0, 0.50),
+    "pueblo":   (38242672, "aerial-view-of-villa-de-leyva-plaza-colombia", 1.0, 5.0, 0.50),
+    "sf":       (30294587, "aerial-view-of-san-francisco-cityscape", 1.0, 6.0, 0.50),
+    "codigo":   (34268137, "dynamic-code-display-in-4k-resolution", 1.0, 6.0, 0.50),
 }
 
 
