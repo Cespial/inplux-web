@@ -1,0 +1,84 @@
+"""Voz en off del reel «15x» (ElevenLabs, «Masculina profunda», eleven_multilingual_v2) y tiempos del montaje.
+
+    python3 voz.py es        # genera las tomas a y b → audio/voz_es_<toma>_<hash>.mp3 + .json  (caché por hash: no vuelve a gastar)
+    python3 voz.py es b      # elige la toma b y escribe tiempos_es.json (por defecto la a)
+
+Una sola toma por lectura da una prosodia pareja. Cada frase se coloca tras una pausa corta (TOPE) y solo se añade silencio en los cambios de escena,
+y de ahí salen los tiempos de entrada de cada texto (cues) que usan escena.html y montar.py.
+"""
+import base64, hashlib, json, sys, urllib.request
+from pathlib import Path
+
+D = Path(__file__).parent; A = D / "audio"; A.mkdir(exist_ok=True)
+VOZ = "mUi4Dcd9vce2s8KeASWs"       # «Masculina profunda»: la que Cristian eligió en Tres oficios v2
+TOMAS = {"a": dict(stability=0.42, similarity_boost=0.8, style=0.38, use_speaker_boost=True, speed=1.08),   # más intención
+         "b": dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.12)}    # más sobria
+# (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
+FRASES = {"es": [
+    ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
+    ("quien", "¿Quién la está comprando?", 0.35),
+    ("w1", "Pymes.", 0.1), ("w2", "Salud.", 0), ("w3", "Agro.", 0), ("w4", "Finanzas.", 0), ("w5", "Justicia.", 0),
+    ("gob1", "Y el mayor comprador de la región:", 0.4),
+    ("gob2", "el gobierno.", 0),
+    ("pon", "Lo conversan Santiago Jiménez, Cristian Espinal y Jaime Cano.", 0.95),
+    ("fecha", "Jueves diez de diciembre.", 0.9),
+    ("sede", "Consulado de Colombia en San Francisco.", 0),
+    ("cta", "Regístrate en el enlace de la bio.", 0.1)]}
+PALABRAS = {"es": dict(quince="quince", veces="veces", p1="Santiago", p2="Cristian", p3="Jaime")}
+TOPE = 0.3                          # la pausa natural entre frases no pasa de esto (lo demás es silencio que se recorta)
+COLA = 2.0                          # el cierre se queda quieto este tiempo después de la última palabra
+
+
+def texto(lang): return " ".join(f[1] for f in FRASES[lang])
+
+
+def decir(lang, toma):
+    aj = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{VOZ}|{aj}".encode()).hexdigest()[:8]
+    mp3, js = A / f"voz_{lang}_{toma}_{h}.mp3", A / f"voz_{lang}_{toma}_{h}.json"
+    if mp3.exists() and js.exists(): return mp3, js
+    key = [l.split("=", 1)[1].strip() for l in (Path.home() / ".config/inplux/elevenlabs.env").read_text().splitlines() if l.startswith("ELEVENLABS_API_KEY=")][0]
+    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOZ}/with-timestamps", method="POST",
+        headers={"xi-api-key": key, "content-type": "application/json"},
+        data=json.dumps({"text": t, "model_id": "eleven_multilingual_v2", "voice_settings": aj}).encode())
+    r = json.loads(urllib.request.urlopen(req, timeout=180).read())
+    mp3.write_bytes(base64.b64decode(r["audio_base64"])); js.write_text(json.dumps(r["alignment"])); return mp3, js
+
+
+def tiempos(lang, toma):
+    mp3, js = decir(lang, toma); al = json.loads(js.read_text()); ini, fin = al["character_start_times_seconds"], al["character_end_times_seconds"]
+    t = texto(lang); pos = 0; fr = []; cur = 0.0
+    for k, s, extra in FRASES[lang]:
+        i = t.index(s, pos); j = i + len(s) - 1; pos = j
+        while not t[j].isalnum(): j -= 1                      # la frase acaba en su última letra, no en el punto
+        fr.append(dict(k=k, texto=s, i=round(ini[i], 3), f=round(fin[j], 3), c=i, extra=extra))
+    en = {}                                                   # dónde entra cada frase en el montaje
+    def pal(nombre):                                          # tiempo de una palabra dentro de su frase, ya colocada
+        w = PALABRAS[lang][nombre]; c = t.index(w); q = [x for x in fr if x["c"] <= c][-1]; return en[q["k"]] + ini[c] - q["i"]
+    C = {}; ant = None
+    for q in fr:
+        k = q["k"]; e = q["extra"] if ant is None else cur + min(q["i"] - ant["f"], TOPE) + q["extra"]   # pausa natural, con tope
+        if k == "fecha": e = max(e, C["c0"] + 1.15)           # el título del evento se ve antes de que se diga la fecha
+        en[k] = round(e, 3); cur = e + q["f"] - q["i"]; ant = q
+        if k == "gancho":
+            C["g0"] = max(.2, e - .1); C["g1"] = max(C["g0"] + .25, pal("quince") - .95); C["g2"] = pal("veces") - .05; C["g3"] = cur - .4
+        elif k == "quien": C["q0"] = e - .28
+        elif k in ("w1", "w2", "w3", "w4", "w5"): C[k] = e - .06
+        elif k == "gob1": C["e0"] = e - .3
+        elif k == "gob2": C["e1"] = e - .06
+        elif k == "pon":
+            C["p0"] = e - .3
+            for n in ("p1", "p2", "p3"): C[n] = pal(n) - .06
+            C["c0"] = max(cur + .45, C["p3"] + 1.3)
+        elif k == "fecha": C["c1"] = e - .06; C["c2"] = e + .7
+        elif k == "sede": C["c3"] = e - .06; C["c4"] = cur + .15
+        elif k == "cta": C["c5"] = e - .06; C["fin"] = cur + COLA
+    C = {k: round(v, 3) for k, v in C.items()}
+    return dict(lang=lang, toma=toma, voz=mp3.name, cues=C, frases=[dict(k=q["k"], texto=q["texto"], i=q["i"], f=q["f"], entra=en[q["k"]]) for q in fr])
+
+
+if __name__ == "__main__":
+    lang = sys.argv[1] if len(sys.argv) > 1 else "es"
+    for tm in TOMAS:
+        r = tiempos(lang, tm); print(tm, r["voz"], "duración del reel:", r["cues"]["fin"], "s", flush=True)
+    elegida = sys.argv[2] if len(sys.argv) > 2 else "a"
+    (D / f"tiempos_{lang}.json").write_text(json.dumps(tiempos(lang, elegida), ensure_ascii=False, indent=1)); print("tiempos →", f"tiempos_{lang}.json (toma {elegida})")

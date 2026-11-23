@@ -1,0 +1,123 @@
+{
+ "lang": "es",
+ "toma": "a",
+ "voz": "voz_es_a_b56659fd.mp3",
+ "cues": {
+  "g0": 0.35,
+  "g1": 0.812,
+  "g2": 2.118,
+  "g3": 3.626,
+  "q0": 4.396,
+  "w1": 6.282,
+  "w2": 7.093,
+  "w3": 7.869,
+  "w4": 8.598,
+  "w5": 9.56,
+  "e0": 10.821,
+  "e1": 13.103,
+  "p0": 14.879,
+  "p1": 15.769,
+  "p2": 17.081,
+  "p3": 18.358,
+  "c0": 19.658,
+  "c1": 20.748,
+  "c2": 21.508,
+  "c3": 22.409,
+  "c4": 24.848,
+  "c5": 25.028,
+  "fin": 29.096
+ },
+ "frases": [
+  {
+   "k": "gancho",
+   "texto": "América Latina compra quince veces más IA de la que financia.",
+   "i": 0.0,
+   "f": 3.576,
+   "entra": 0.45
+  },
+  {
+   "k": "quien",
+   "texto": "¿Quién la está comprando?",
+   "i": 4.063,
+   "f": 5.329,
+   "entra": 4.676
+  },
+  {
+   "k": "w1",
+   "texto": "Pymes.",
+   "i": 5.886,
+   "f": 6.397,
+   "entra": 6.342
+  },
+  {
+   "k": "w2",
+   "texto": "Salud.",
+   "i": 6.908,
+   "f": 7.384,
+   "entra": 7.153
+  },
+  {
+   "k": "w3",
+   "texto": "Agro.",
+   "i": 7.953,
+   "f": 8.382,
+   "entra": 7.929
+  },
+  {
+   "k": "w4",
+   "texto": "Finanzas.",
+   "i": 8.951,
+   "f": 9.613,
+   "entra": 8.658
+  },
+  {
+   "k": "w5",
+   "texto": "Justicia.",
+   "i": 10.228,
+   "f": 11.029,
+   "entra": 9.62
+  },
+  {
+   "k": "gob1",
+   "texto": "Y el mayor comprador de la región:",
+   "i": 11.54,
+   "f": 13.282,
+   "entra": 11.121
+  },
+  {
+   "k": "gob2",
+   "texto": "el gobierno.",
+   "i": 13.793,
+   "f": 14.559,
+   "entra": 13.163
+  },
+  {
+   "k": "pon",
+   "texto": "Lo conversan Santiago Jiménez, Cristian Espinal y Jaime Cano.",
+   "i": 15.267,
+   "f": 19.261,
+   "entra": 15.179
+  },
+  {
+   "k": "fecha",
+   "texto": "Jueves diez de diciembre.",
+   "i": 19.864,
+   "f": 21.316,
+   "entra": 20.808
+  },
+  {
+   "k": "sede",
+   "texto": "Consulado de Colombia en San Francisco.",
+   "i": 21.525,
+   "f": 23.754,
+   "entra": 22.469
+  },
+  {
+   "k": "cta",
+   "texto": "Regístrate en el enlace de la bio.",
+   "i": 24.044,
+   "f": 26.052,
+   "entra": 25.088
+  }
+ ]
+}
