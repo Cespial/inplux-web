@@ -21,9 +21,21 @@ TOMAS = {"a": (PROFUNDA, dict(stability=0.42, similarity_boost=0.8, style=0.38, 
 TOMAS["carlosco"] = ("Y4HwpMNrBWN5dFKi5Lw8", dict(stability=0.45, similarity_boost=0.8, style=0.35, use_speaker_boost=True, speed=1.1))   # v7: grave natural (77 Hz) y más brillante
 TOMAS["a+2"] = (*TOMAS["a"], 2)   # v6: la misma toma a, 2 semitonos más aguda (Cristian: «ligeramente menos gruesa»)
 TOMAS["a+3"] = (*TOMAS["a"], 3)   # v6: 3 semitonos
-ELEGIDA = "carlosco"   # v6 (tono subido por proceso) sonó robótica: no usar a+2 / a+3
+TOMAS["carlos4"] = ("Y4HwpMNrBWN5dFKi5Lw8", dict(stability=0.35, similarity_boost=0.8, style=0.45, speed=1.05))   # v8: Carlos en eleven_v4, guion hablado
+MODELO = {"carlos4": "eleven_v4"}   # las demás tomas: eleven_multilingual_v2 (entona plano: ~2,8 semitonos de variación vs ~5 en v4)
+ELEGIDA = "carlos4"   # v6 (tono subido por proceso) sonó robótica: no usar a+2 / a+3
 # (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
-FRASES = {"es": [
+FRASES = {"es": [   # v8: guion hablado (más conversacional); pausas añadidas cortas, solo para alcanzar a leer cada sector
+    ("gancho", "¿Sabías que América Latina compra quince veces más IA de la que financia?", 0.3),
+    ("o1", "La demanda ya está...", 0.25), ("o2", "y las oportunidades también.", 0),
+    ("w1", "En las pymes,", 0.25), ("w2", "en salud,", 0.4), ("w3", "en el agro,", 0.4), ("w4", "en finanzas,", 0.4), ("w5", "en justicia.", 0.4),
+    ("gob1", "Y el mayor comprador de la región,", 0.45), ("gob2", "el gobierno,", 0), ("gob3", "ya está preparando su estrategia de IA.", 0),
+    ("b1", "¿Estás en la Bahía?", 0.4), ("b2", "Ven y mira cómo va la inteligencia artificial en América Latina.", 0),
+    ("pon", "Te vamos a contar las oportunidades que estamos viendo desde adentro, construyéndola.", 0.15),
+    ("fecha", "Nos vemos el jueves diez de diciembre,", 0.4),
+    ("sede", "en el Consulado de Colombia en San Francisco.", 0),
+    ("cta", "¡Regístrate en el enlace de la bio!", 0.05)],
+  "es_escrito": [   # v3–v7: guion escrito
     ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
     ("o1", "La demanda ya está.", 0.4), ("o2", "Las oportunidades también.", 0.05),
     ("w1", "Pymes.", 0.35), ("w2", "Salud.", 0.55), ("w3", "Agro.", 0.55), ("w4", "Finanzas.", 0.55), ("w5", "Justicia.", 0.55),
@@ -33,8 +45,8 @@ FRASES = {"es": [
     ("fecha", "Jueves diez de diciembre.", 0.9),
     ("sede", "Consulado de Colombia en San Francisco.", 0),
     ("cta", "Regístrate en el enlace de la bio.", 0.1)]}
-PALABRAS = {"es": dict(quince="quince", veces="veces")}
-TOPE = 0.3                          # la pausa natural entre frases no pasa de esto (lo demás es silencio que se recorta)
+PALABRAS = {"es": dict(quince="quince", veces="veces"), "es_escrito": dict(quince="quince", veces="veces")}
+TOPE = 0.4                          # la pausa natural entre frases no pasa de esto (lo demás es silencio que se recorta)
 COLA = 1.8                          # el cierre se queda quieto este tiempo después de la última palabra
 
 
@@ -42,7 +54,8 @@ def texto(lang): return " ".join(f[1] for f in FRASES[lang])
 
 
 def decir(lang, toma):
-    voz, aj, *tono = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{voz}|{aj}".encode()).hexdigest()[:8]
+    voz, aj, *tono = TOMAS[toma]; t = texto(lang); m = MODELO.get(toma, "eleven_multilingual_v2")
+    h = hashlib.md5((f"{t}|{voz}|{aj}" + ("" if m == "eleven_multilingual_v2" else f"|{m}")).encode()).hexdigest()[:8]
     if tono:                          # sube el tono N semitonos sin cambiar la velocidad: los tiempos de la toma base siguen valiendo
         base = toma.split("+")[0]; bm, bj = decir(lang, base); r = 2 ** (tono[0] / 12)
         mp3, js = A / f"voz_{lang}_{base}_{h}_t{tono[0]}.mp3", A / f"voz_{lang}_{base}_{h}_t{tono[0]}.json"
@@ -55,7 +68,7 @@ def decir(lang, toma):
     key = [l.split("=", 1)[1].strip() for l in (Path.home() / ".config/inplux/elevenlabs.env").read_text().splitlines() if l.startswith("ELEVENLABS_API_KEY=")][0]
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps", method="POST",
         headers={"xi-api-key": key, "content-type": "application/json"},
-        data=json.dumps({"text": t, "model_id": "eleven_multilingual_v2", "voice_settings": aj}).encode())
+        data=json.dumps({"text": t, "model_id": m, "language_code": "es", "voice_settings": aj}).encode())
     r = json.loads(urllib.request.urlopen(req, timeout=180).read())
     mp3.write_bytes(base64.b64decode(r["audio_base64"])); js.write_text(json.dumps(r["alignment"])); return mp3, js
 

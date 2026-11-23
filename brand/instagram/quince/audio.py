@@ -11,12 +11,15 @@ import numpy as np
 
 D = Path(__file__).parent; AUD, TMP = D / "audio", D / "tmp"; FX = D.parent / "construyeron/audio"; SR = 48000
 for p in (AUD, TMP): p.mkdir(exist_ok=True)
-MUSICA = ("Minimal dark electronic underscore for a technology brand film, instrumental, 100 BPM, steady from the first second. "
+MUSICA_V7 = ("Minimal dark electronic underscore for a technology brand film, instrumental, 100 BPM, steady from the first second. "
           "A soft pulsing sub bass on every beat, a quiet ticking hi-hat pattern, a warm sustained analog pad and sparse muted piano notes. "
           "Restrained and confident, slowly growing in brightness, no drops, no big drums, no melody lead, no vocals. Ends on a long sustained warm chord.")
 
 
-SEG = 31       # segundos de música: fijo, para que todas las tomas e idiomas usen la misma pista
+MUSICA = ("Uplifting modern electronic track for a technology event invitation reel, instrumental, 112 BPM, driving from the first second. "
+          "A tight punchy kick on every beat, crisp claps on two and four, a bouncy plucked synth arpeggio, a warm analog bass groove and bright airy pads. "
+          "Optimistic, energetic and confident, builds subtly and keeps full energy until the very last second, no fade out, no outro, no vocals, no lead melody competing with a voice-over.")
+SEG = 46       # segundos de música: fijo, para que todas las tomas e idiomas usen la misma pista
 
 
 def leer(ruta):
@@ -76,7 +79,7 @@ def mezcla(lang):
     m0 = TMP / f"mezcla0_{lang}.wav"; escribir(v + mus + fx, m0); out = AUD / f"mezcla_{lang}.wav"
     med = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(m0), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     i = float([z for z in med.splitlines() if z.strip().startswith("I:")][-1].split()[1])
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.70:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.62:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
     print(out, f"({i:.1f} LUFS antes del ajuste, toma {T['toma']})")
 
 

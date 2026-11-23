@@ -1,4 +1,21 @@
-# «15x» · reel de The State of the Art of AI in LATAM (v4)
+# «15x» · reel de The State of the Art of AI in LATAM (v8)
+
+## Voz v8 (23-nov): Carlos colombiano, eleven_v4, guion hablado
+
+La pantalla no cambia; la voz dice el guion en tono de conversación:
+
+> ¿Sabías que América Latina compra quince veces más IA de la que financia? La demanda ya está... y las oportunidades también.
+> En las pymes, en salud, en el agro, en finanzas, en justicia. Y el mayor comprador de la región, el gobierno, ya está preparando su estrategia de IA.
+> ¿Estás en la Bahía? Ven y mira cómo va la inteligencia artificial en América Latina.
+> Te vamos a contar las oportunidades que estamos viendo desde adentro, construyéndola.
+> Nos vemos el jueves diez de diciembre, en el Consulado de Colombia en San Francisco. ¡Regístrate en el enlace de la bio!
+
+Por qué: con eleven_multilingual_v2 la entonación variaba ~2,8 semitonos (sonaba plana, «robotizada»); con eleven_v4 varía ~5.
+La música pasa a 112 BPM con pulso (antes: cama oscura a 100 BPM). Subir el tono por proceso (v6) sonó robótico: descartado.
+
+---
+
+# Guion escrito (v4)
 
 Rehecho a partir de `INPLUX_15x_reel_v2_ES.mp4` (texto animado sobre negro, 17 s, sin voz). 1080 × 1920, 30 cuadros por segundo.
 Video real de fondo (a pantalla completa, tenue, en duotono tinta → teal), voz en off y texto que entra con cada palabra.
