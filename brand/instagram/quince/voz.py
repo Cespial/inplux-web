@@ -9,7 +9,7 @@ demasiado gruesa (tono mediano medido: 70 Hz), y desde v5 se usan voces más cla
 Una sola toma por lectura da una prosodia pareja. Cada frase se coloca tras una pausa corta (TOPE) y solo se añade silencio en los cambios de escena,
 y de ahí salen los tiempos de entrada de cada texto (cues) que usan escena.html y montar.py.
 """
-import base64, hashlib, json, sys, urllib.request
+import base64, hashlib, json, shutil, subprocess, sys, urllib.request
 from pathlib import Path
 
 D = Path(__file__).parent; A = D / "audio"; A.mkdir(exist_ok=True)
@@ -18,7 +18,9 @@ TOMAS = {"a": (PROFUNDA, dict(stability=0.42, similarity_boost=0.8, style=0.38, 
          "b": (PROFUNDA, dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.15)),     # v4: más sobria
          "juan": (JUAN, dict(stability=0.45, similarity_boost=0.8, style=0.32, use_speaker_boost=True, speed=1.08)),    # v5: joven, cercano
          "carlos": (CARLOS, dict(stability=0.5, similarity_boost=0.8, style=0.25, use_speaker_boost=True, speed=1.1))}  # v5: narrador sereno
-ELEGIDA = "juan"
+TOMAS["a+2"] = (*TOMAS["a"], 2)   # v6: la misma toma a, 2 semitonos más aguda (Cristian: «ligeramente menos gruesa»)
+TOMAS["a+3"] = (*TOMAS["a"], 3)   # v6: 3 semitonos
+ELEGIDA = "a+2"
 # (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
 FRASES = {"es": [
     ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
@@ -39,7 +41,14 @@ def texto(lang): return " ".join(f[1] for f in FRASES[lang])
 
 
 def decir(lang, toma):
-    voz, aj = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{voz}|{aj}".encode()).hexdigest()[:8]
+    voz, aj, *tono = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{voz}|{aj}".encode()).hexdigest()[:8]
+    if tono:                          # sube el tono N semitonos sin cambiar la velocidad: los tiempos de la toma base siguen valiendo
+        base = toma.split("+")[0]; bm, bj = decir(lang, base); r = 2 ** (tono[0] / 12)
+        mp3, js = A / f"voz_{lang}_{base}_{h}_t{tono[0]}.mp3", A / f"voz_{lang}_{base}_{h}_t{tono[0]}.json"
+        if not mp3.exists():
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", bm, "-af", f"asetrate=44100*{r},aresample=44100,atempo={1/r}", "-b:a", "192k", mp3], check=True)
+            shutil.copy(bj, js)
+        return mp3, js
     mp3, js = A / f"voz_{lang}_{toma}_{h}.mp3", A / f"voz_{lang}_{toma}_{h}.json"
     if mp3.exists() and js.exists(): return mp3, js
     key = [l.split("=", 1)[1].strip() for l in (Path.home() / ".config/inplux/elevenlabs.env").read_text().splitlines() if l.startswith("ELEVENLABS_API_KEY=")][0]
