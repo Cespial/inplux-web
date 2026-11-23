@@ -18,9 +18,10 @@ TOMAS = {"a": (PROFUNDA, dict(stability=0.42, similarity_boost=0.8, style=0.38, 
          "b": (PROFUNDA, dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.15)),     # v4: más sobria
          "juan": (JUAN, dict(stability=0.45, similarity_boost=0.8, style=0.32, use_speaker_boost=True, speed=1.08)),    # v5: joven, cercano
          "carlos": (CARLOS, dict(stability=0.5, similarity_boost=0.8, style=0.25, use_speaker_boost=True, speed=1.1))}  # v5: narrador sereno
+TOMAS["carlosco"] = ("Y4HwpMNrBWN5dFKi5Lw8", dict(stability=0.45, similarity_boost=0.8, style=0.35, use_speaker_boost=True, speed=1.1))   # v7: grave natural (77 Hz) y más brillante
 TOMAS["a+2"] = (*TOMAS["a"], 2)   # v6: la misma toma a, 2 semitonos más aguda (Cristian: «ligeramente menos gruesa»)
 TOMAS["a+3"] = (*TOMAS["a"], 3)   # v6: 3 semitonos
-ELEGIDA = "a+2"
+ELEGIDA = "carlosco"   # v6 (tono subido por proceso) sonó robótica: no usar a+2 / a+3
 # (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
 FRASES = {"es": [
     ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
