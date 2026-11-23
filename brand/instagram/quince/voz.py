@@ -1,7 +1,10 @@
-"""Voz en off del reel «15x» (ElevenLabs, «Masculina profunda», eleven_multilingual_v2) y tiempos del montaje.
+"""Voz en off del reel «15x» (ElevenLabs, eleven_multilingual_v2) y tiempos del montaje.
 
-    python3 voz.py es        # genera las tomas a y b → audio/voz_es_<toma>_<hash>.mp3 + .json  (caché por hash: no vuelve a gastar)
-    python3 voz.py es b      # elige la toma b y escribe tiempos_es.json (por defecto la a)
+    python3 voz.py es juan   # genera la toma «juan» → audio/voz_es_juan_<hash>.mp3 + .json y escribe tiempos_es.json  (caché por hash)
+    python3 voz.py es        # genera todas las tomas y escribe tiempos_es.json con la toma por defecto (ELEGIDA)
+
+Cada toma es una voz con sus ajustes. v3–v4 usaron «Masculina profunda» (tomas a y b); el 23-nov Cristian la encontró
+demasiado gruesa (tono mediano medido: 70 Hz), y desde v5 se usan voces más claras (Juan ~146 Hz, Carlos latino ~148 Hz).
 
 Una sola toma por lectura da una prosodia pareja. Cada frase se coloca tras una pausa corta (TOPE) y solo se añade silencio en los cambios de escena,
 y de ahí salen los tiempos de entrada de cada texto (cues) que usan escena.html y montar.py.
@@ -10,9 +13,12 @@ import base64, hashlib, json, sys, urllib.request
 from pathlib import Path
 
 D = Path(__file__).parent; A = D / "audio"; A.mkdir(exist_ok=True)
-VOZ = "mUi4Dcd9vce2s8KeASWs"       # «Masculina profunda»: la que Cristian eligió en Tres oficios v2
-TOMAS = {"a": dict(stability=0.42, similarity_boost=0.8, style=0.38, use_speaker_boost=True, speed=1.12),   # más intención
-         "b": dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.15)}    # más sobria
+PROFUNDA, JUAN, CARLOS = "mUi4Dcd9vce2s8KeASWs", "VvYiNBPylZtUh8Bf6u8l", "HS2CYGdwIZKfFA3zZ6Jp"
+TOMAS = {"a": (PROFUNDA, dict(stability=0.42, similarity_boost=0.8, style=0.38, use_speaker_boost=True, speed=1.12)),   # v4: más intención
+         "b": (PROFUNDA, dict(stability=0.6, similarity_boost=0.8, style=0.2, use_speaker_boost=True, speed=1.15)),     # v4: más sobria
+         "juan": (JUAN, dict(stability=0.45, similarity_boost=0.8, style=0.32, use_speaker_boost=True, speed=1.08)),    # v5: joven, cercano
+         "carlos": (CARLOS, dict(stability=0.5, similarity_boost=0.8, style=0.25, use_speaker_boost=True, speed=1.1))}  # v5: narrador sereno
+ELEGIDA = "juan"
 # (clave, texto, silencio que se AÑADE antes, además de la pausa natural de la lectura)
 FRASES = {"es": [
     ("gancho", "América Latina compra quince veces más IA de la que financia.", 0.45),
@@ -33,11 +39,11 @@ def texto(lang): return " ".join(f[1] for f in FRASES[lang])
 
 
 def decir(lang, toma):
-    aj = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{VOZ}|{aj}".encode()).hexdigest()[:8]
+    voz, aj = TOMAS[toma]; t = texto(lang); h = hashlib.md5(f"{t}|{voz}|{aj}".encode()).hexdigest()[:8]
     mp3, js = A / f"voz_{lang}_{toma}_{h}.mp3", A / f"voz_{lang}_{toma}_{h}.json"
     if mp3.exists() and js.exists(): return mp3, js
     key = [l.split("=", 1)[1].strip() for l in (Path.home() / ".config/inplux/elevenlabs.env").read_text().splitlines() if l.startswith("ELEVENLABS_API_KEY=")][0]
-    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOZ}/with-timestamps", method="POST",
+    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps", method="POST",
         headers={"xi-api-key": key, "content-type": "application/json"},
         data=json.dumps({"text": t, "model_id": "eleven_multilingual_v2", "voice_settings": aj}).encode())
     r = json.loads(urllib.request.urlopen(req, timeout=180).read())
@@ -79,7 +85,8 @@ def tiempos(lang, toma):
 
 if __name__ == "__main__":
     lang = sys.argv[1] if len(sys.argv) > 1 else "es"
-    for tm in TOMAS:
+    elegida = sys.argv[2] if len(sys.argv) > 2 else None
+    for tm in ([elegida] if elegida else TOMAS):
         r = tiempos(lang, tm); print(tm, r["voz"], "duración del reel:", r["cues"]["fin"], "s", flush=True)
-    elegida = sys.argv[2] if len(sys.argv) > 2 else "a"
+    elegida = elegida or ELEGIDA
     (D / f"tiempos_{lang}.json").write_text(json.dumps(tiempos(lang, elegida), ensure_ascii=False, indent=1)); print("tiempos →", f"tiempos_{lang}.json (toma {elegida})")

@@ -76,7 +76,7 @@ def mezcla(lang):
     m0 = TMP / f"mezcla0_{lang}.wav"; escribir(v + mus + fx, m0); out = AUD / f"mezcla_{lang}.wav"
     med = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(m0), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     i = float([z for z in med.splitlines() if z.strip().startswith("I:")][-1].split()[1])
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.78:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(m0), "-af", f"volume={-14.0 - i:.2f}dB,alimiter=limit=0.70:level=false:attack=3:release=60", "-ar", str(SR), str(out)], check=True)
     print(out, f"({i:.1f} LUFS antes del ajuste, toma {T['toma']})")
 
 
