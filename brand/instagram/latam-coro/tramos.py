@@ -20,7 +20,7 @@ def bajar():
     el = json.loads((D / "coro" / "elegibles.json").read_text()); por = defaultdict(list)
     for e in el: por[e["id"]].append(e)
     for vid, es in por.items():
-        falta = [e for e in es if not (TR / f"{vid}_{e['t']:07.2f}.mp4").exists()]
+        falta = [e for e in es if not (TR / f"{vid}_{e['t']:07.2f}.mp4").exists() and not (TR / f"{vid}_{max(0, e['t'] - ANTES):07.2f}.mp4").exists()]
         if not falta: continue
         args = []
         for e in falta: args += ["--download-sections", f"*{max(0, e['t'] - ANTES):.2f}-{e['t'] + DESPUES:.2f}"]
@@ -30,12 +30,7 @@ def bajar():
         print(vid, len(falta), "tramos", "OK" if r.returncode == 0 else r.stderr.strip().splitlines()[-1][:160], flush=True)
         if "not a bot" in r.stderr: print("BLOQUEO: se detiene"); return
         time.sleep(60)
-    # los archivos se nombran por el inicio del tramo: se renombran al segundo del momento
-    for e in el:
-        src = TR / f"{e['id']}_{max(0, e['t'] - ANTES):07.2f}.mp4"; dst = TR / f"{e['id']}_{e['t']:07.2f}.mp4"
-        if src.exists() and not dst.exists(): src.rename(dst)
-
-
+    # los archivos quedan con el segundo de INICIO del tramo (momento − 1,2 s); coro_real.py los reconoce
 
 
 def hoja():

@@ -27,3 +27,13 @@ Inscríbete en el enlace de la biografía.
 INPLUX × @consulcolsfo
 
 Fuente del 15×: ILIA 2026 (CENIA–CEPAL), p. 66.
+
+## Créditos de las voces reales (v4) — van en el texto del post y en la descripción del anuncio
+
+Clips bajo licencia Creative Commons Atribución (CC BY), recortados y en blanco y negro:
+
+- CAF – banco de desarrollo de América Latina y el Caribe, «Innovation in Latin America» — youtube.com/watch?v=Htp6P-QYJMY
+- DataArt, «BizTech Forward #11: Latin America's Tech Boom» — youtube.com/watch?v=KC8todIqwZ0
+- Global Startups, «The Future of Digital Innovation in Latin America» — youtube.com/watch?v=fxM9ZWkdaA0
+
+Las demás voces del coro son sintéticas. Las personas que aparecen no participan en el evento ni lo respaldan.

@@ -1,0 +1,65 @@
+[
+ {
+  "tramo": "FDWDUib4jHs_0004.00",
+  "id": "FDWDUib4jHs",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Opening Remarks LatAm Startups Conf 7.0",
+  "dur": 0.68,
+  "persona": 0.255
+ },
+ {
+  "tramo": "Htp6P-QYJMY_0015.87",
+  "id": "Htp6P-QYJMY",
+  "pat": "america latina",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "Innovation in Latin America",
+  "dur": 0.84,
+  "persona": 0.231
+ },
+ {
+  "tramo": "KC8todIqwZ0_0034.76",
+  "id": "KC8todIqwZ0",
+  "pat": "latam",
+  "canal": "DataArt | Data & AI Services",
+  "titulo": "BizTech Forward #11: Latin America’s Tech Boom",
+  "dur": 0.46,
+  "persona": 0.216
+ },
+ {
+  "tramo": "KC8todIqwZ0_0383.68",
+  "id": "KC8todIqwZ0",
+  "pat": "latam",
+  "canal": "DataArt | Data & AI Services",
+  "titulo": "BizTech Forward #11: Latin America’s Tech Boom",
+  "dur": 0.52,
+  "persona": 0.204
+ },
+ {
+  "tramo": "fxM9ZWkdaA0_0035.94",
+  "id": "fxM9ZWkdaA0",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "The Future of Digital Innovation in Latin America by Felipe Matos, VP ",
+  "dur": 0.42,
+  "persona": 0.205
+ },
+ {
+  "tramo": "juLINnx2sDk_0052.24",
+  "id": "juLINnx2sDk",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
+  "dur": 0.42,
+  "persona": 0.294
+ },
+ {
+  "tramo": "juLINnx2sDk_0225.76",
+  "id": "juLINnx2sDk",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
+  "dur": 0.46,
+  "persona": 0.281
+ }
+]

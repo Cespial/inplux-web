@@ -65,7 +65,8 @@ def palabras(k):
 
 
 # ---------- el coro ----------
-SEL = json.loads((D / "coro" / "seleccion.json").read_text())
+_REAL = D / "coro" / "seleccion_real.json"
+SEL = json.loads((_REAL if _REAL.exists() and "sintetico" not in sys.argv else D / "coro" / "seleccion.json").read_text())
 
 
 def golpes_coro():
@@ -162,13 +163,78 @@ def partir(ws, n):
 CIUDAD = ["medellin1", "bogota1", "cdmx1", "mercado", "calle1", "medellin3", "bogota2", "cdmx2", "calle2", "ciudad2", "medellin2", "ciudad1"]
 
 
+_RC = {}
+def cargar_real(tramo):
+    """Cuadros y máscaras del tramo, y el encuadre: la persona escalada para que de la coronilla al corte midan ~1150 px."""
+    if tramo in _RC: return _RC[tramo]
+    d = D / "coro" / "real" / tramo; fs = sorted((d / "f").glob("*.jpg")); ims = [cv2.imread(str(f)) for f in fs]
+    h, w = ims[0].shape[:2]; mks = []
+    for f in fs:
+        mk = cv2.imread(str(d / "m" / (f.stem + ".png")), 0); mks.append(cv2.resize(mk, (w, h)).astype(np.float32) / 255 if mk is not None else np.zeros((h, w), np.float32))
+    corte = int(h * 0.69)
+    fade = np.clip((corte - np.arange(h)) / (h * 0.06), 0, 1)[:, None]; mks = [mk * fade for mk in mks]
+    # si hay varias personas, se queda la que más mueve la cabeza (quien habla)
+    u8 = (np.max(np.stack(mks), 0) > 0.5).astype(np.uint8); n_c, lab, st, _ = cv2.connectedComponentsWithStats(u8)
+    comps = [c for c in range(1, n_c) if st[c, cv2.CC_STAT_AREA] > 0.15 * max(st[1:, cv2.CC_STAT_AREA].max(), 1)] if n_c > 1 else []
+    if len(comps) > 1:
+        g = [cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32) for im in ims]; mov = {}
+        for c in comps:
+            x, y, ww, hh = st[c, :4]; cab = (slice(y, y + int(hh * 0.4)), slice(x, x + ww))
+            mov[c] = float(np.mean([np.abs(g[i][cab] - g[i - 1][cab]).mean() for i in range(1, len(g))]))
+        quien = max(mov, key=mov.get); sel = (lab == quien).astype(np.float32)
+        sel = cv2.dilate(sel, np.ones((25, 25), np.uint8)); mks = [mk * sel for mk in mks]
+    u = np.max(np.stack(mks), 0) > 0.5; ys, xs = np.where(u)
+    if len(ys) < 500: enc, cx = None, w / 2
+    else:
+        y0, x0, x1 = ys.min(), np.percentile(xs, 2), np.percentile(xs, 98); alto = max(40, corte - y0)
+        esc = min(1000 / alto, 1150 / max(40, x1 - x0)); cx = (x0 + x1) / 2
+        enc = np.array([[esc, 0, W / 2 - cx * esc], [0, esc, H - 300 - corte * esc]], np.float32)
+    _RC[tramo] = (ims, mks, enc, cx, corte); return _RC[tramo]
+
+
+CREDITOS = json.loads((D / "coro" / "creditos.json").read_text()) if (D / "coro" / "creditos.json").exists() else {}
+
+
+def corto(canal, vid=""):
+    canal = CREDITOS.get(vid, canal)
+    return {"CAF -banco de desarrollo de Latam y el Caribe-": "CAF", "Banco Interamericano de Desarrollo": "BID"}.get(canal, canal.split("|")[0].split(":")[0].strip())
+
+
+def real(s, i, k, pal, encimado):
+    """Una voz real: su video corre sincronizado con su audio. Estilos papel, noche y foto, alternados."""
+    ims, mks, enc, cx, corte = cargar_real(s["tramo"]); n = min(len(ims) - 1, int(k * FPS) + 3)       # +3: los cuadros empiezan 0,1 s antes de la voz
+    nr = sum(1 for x in SEL[:i] if x.get("tramo")); estilo = ("noche", "papel")[nr % 2]      # sin «foto»: el fondo original trae logos y rótulos
+    if enc is None: estilo = "tarjeta"
+    tam = ajustar_texto(pal, 960, 300 if pal == "LATAM" else 190, 800); y_pal = 470
+    if estilo == "tarjeta":
+        im = lleno((8, 8, 8)); m.texto(im, pal, W / 2, H / 2, tam, 800, m.TEAL, 1.0)
+    elif estilo == "foto":
+        f = ims[n]; h, w = f.shape[:2]; ch = corte; cw = int(ch * 9 / 16); x0 = int(np.clip(cx - cw / 2, 0, w - cw))
+        im = cv2.resize(f[:ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_CUBIC); im = m.mono(im, 1.3); im = (im.astype(np.float32) * 0.8).astype(np.uint8)
+        m.texto(im, pal, W / 2, 1380, tam, 800, m.BLANCO, 1.0, "mm", 0, sombra=0.9)
+    else:
+        fr = cv2.warpAffine(ims[n], enc, (W, H)); mk = cv2.warpAffine(mks[n], enc, (W, H))
+        if estilo == "papel":
+            im = lleno(PAPEL); m.texto(im, pal, W / 2, y_pal, tam, 800, TINTA, 1.0)
+            p = m.mono(fr, 1.35).astype(np.float32); im = (im * (1 - mk[..., None]) + p * mk[..., None]).astype(np.uint8)
+        else:
+            base = (m.niveles(fr, 15, 235).astype(np.float32) * mk[..., None]).astype(np.uint8)
+            im = (m.trama(base, 9).astype(np.float32) * np.clip(mk * 1.5, 0, 1)[..., None]).astype(np.uint8)
+            m.texto(im, pal, W / 2, y_pal, tam, 800, m.TEAL, 1.0)
+    pie = f"{corto(s['canal'], s.get('id', ''))} · CC BY"; m.texto(im, pie, W / 2, 1585, 24, 500, (120, 120, 120) if estilo == "papel" else GRIS, 0.9, "mm", 0.08)
+    m.texto(im, f"{i + 1:02d}", 90, 360, 26, 600, (120, 120, 120) if estilo == "papel" else GRIS, 0.8, "lm", 0.1)
+    return flash(im, k, 0.04, 0 if estilo == "papel" else 50)
+
+
 def coro(t):
     """El coro: cada voz es un corte. Tarjeta negra, tarjeta blanca o ciudad en trama, con la palabra que dice esa voz."""
     i = max(j for j, g in enumerate(GOLPES) if g <= t) if t >= GOLPES[0] else 0
     if t >= CAIDA - 1.1:                      # el último segundo: todas a la vez, parpadeo de 1/8 s
         i = len(SEL) - 1 - int((t - (CAIDA - 1.1)) / 0.125) % len(SEL)
     s = SEL[i]; k = t - (GOLPES[i] if t < CAIDA - 1.1 else CAIDA - 1.1 + int((t - (CAIDA - 1.1)) / 0.125) * 0.125)
-    pal = PALABRA[s["pat"]]; estilo = i % 3 if t < CAIDA - 1.1 else (i % 2) * 2
+    pal = PALABRA[s["pat"]]
+    if s.get("tramo"): return real(s, i, k, pal, t >= CAIDA - 1.1)
+    estilo = i % 3 if t < CAIDA - 1.1 else (i % 2) * 2
     if estilo == 0:   im = lleno((8, 8, 8)); col = m.TEAL if pal == "LATAM" else m.BLANCO
     elif estilo == 1: im = lleno(PAPEL); col = TINTA
     else:
@@ -319,7 +385,7 @@ def audio():
     # coro: cada voz a nivel parejo, abierta un poco a izquierda o derecha; el último segundo, todas encimadas y en crescendo
     cv = np.zeros((2, n), np.float32)
     for i, s in enumerate(SEL):
-        y = leer(D / "coro" / "clips" / f"{s['clip']}.wav"); y = y * (0.2 / rms(y))
+        y = leer(D / "coro" / "real" / s["tramo"] / "voz.wav" if s.get("tramo") else D / "coro" / "clips" / f"{s['clip']}.wav"); y = y * (0.2 / rms(y))
         pan = ((i % 5) - 2) * 0.18; y[0] *= 1 - max(0, pan); y[1] *= 1 + min(0, pan)
         for t0, g in ((GOLPES[i], 1.0), (CAIDA - 1.1 + (len(SEL) - 1 - i) % 8 * 0.125, 0.55 + 0.45 * ((len(SEL) - 1 - i) % 8) / 7)):
             p = int(t0 * sr); cv[:, p:p + y.shape[1]] += g * y[:, :max(0, n - p)]
