@@ -6,3 +6,5 @@ out/
 audio/
 __pycache__/
 *.log
+mascaras
+subs/
