@@ -203,11 +203,20 @@ def corto(canal, vid=""):
 def real(s, i, k, pal, encimado):
     """Una voz real: su video corre sincronizado con su audio. Estilos papel, noche y foto, alternados."""
     ims, mks, enc, cx, corte = cargar_real(s["tramo"]); n = min(len(ims) - 1, int(k * FPS) + 3)       # +3: los cuadros empiezan 0,1 s antes de la voz
-    nr = sum(1 for x in SEL[:i] if x.get("tramo")); estilo = ("noche", "papel")[nr % 2]      # sin «foto»: el fondo original trae logos y rótulos
-    if enc is None: estilo = "tarjeta"
+    nr = sum(1 for x in SEL[:i] if x.get("tramo")); estilo = ("noche", "papel")[nr % 2] if "recorte" in sys.argv else "original"
+    if enc is None and estilo != "original": estilo = "tarjeta"
     tam = ajustar_texto(pal, 960, 300 if pal == "LATAM" else 190, 800); y_pal = 470
     if estilo == "tarjeta":
         im = lleno((8, 8, 8)); m.texto(im, pal, W / 2, H / 2, tam, 800, m.TEAL, 1.0)
+    elif estilo == "original":            # el cuadro completo tal cual se ve en YouTube: color, fondo, rótulos y logos reales
+        f = ims[n]; h, w = f.shape[:2]; fh = int(h * W / w)          # el cuadro completo, sin recortar
+        g = cv2.resize(f, (W, fh), interpolation=cv2.INTER_AREA)
+        g = cv2.convertScaleAbs(g, alpha=1.05, beta=-6)
+        im = lleno((8, 8, 8)); y0 = (H - fh) // 2 + 120; im[y0:y0 + fh] = g
+        m.texto(im, pal, W / 2, y0 - 190, tam, 800, m.TEAL if pal == "LATAM" else m.BLANCO, 1.0)
+        pie = f"{corto(s['canal'], s.get('id', ''))} · CC BY"; m.texto(im, pie, W / 2, y0 + fh + 50, 24, 500, GRIS, 0.9, "mm", 0.08)
+        m.texto(im, f"{i + 1:02d}", 90, 360, 26, 600, GRIS, 0.8, "lm", 0.1)
+        return flash(im, k, 0.04, 50)
     elif estilo == "foto":
         f = ims[n]; h, w = f.shape[:2]; ch = corte; cw = int(ch * 9 / 16); x0 = int(np.clip(cx - cw / 2, 0, w - cw))
         im = cv2.resize(f[:ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_CUBIC); im = m.mono(im, 1.3); im = (im.astype(np.float32) * 0.8).astype(np.uint8)

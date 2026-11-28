@@ -16,11 +16,13 @@
   "dur": 0.73
  },
  {
-  "clip": "el_02_sarah",
+  "tramo": "juLINnx2sDk_0052.24",
+  "id": "juLINnx2sDk",
   "pat": "latam",
-  "voz": "sarah",
-  "frase": "It's Latam.",
-  "dur": 0.49
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
+  "dur": 0.42,
+  "persona": 0.294
  },
  {
   "clip": "el_03_andrea",
@@ -69,18 +71,20 @@
   "dur": 0.92
  },
  {
+  "tramo": "KC8todIqwZ0_0383.68",
+  "id": "KC8todIqwZ0",
+  "pat": "latam",
+  "canal": "DataArt | Data & AI Services",
+  "titulo": "BizTech Forward #11: Latin America’s Tech Boom",
+  "dur": 0.52,
+  "persona": 0.204
+ },
+ {
   "clip": "el_09_juan",
   "pat": "latam",
   "voz": "juan",
   "frase": "Es Latam.",
   "dur": 0.43
- },
- {
-  "clip": "el_00_brian",
-  "pat": "latam",
-  "voz": "brian",
-  "frase": "The future is Latam.",
-  "dur": 0.45
  },
  {
   "clip": "el_11_dipemo",
@@ -90,19 +94,19 @@
   "dur": 0.98
  },
  {
-  "clip": "el_06_jessica",
+  "clip": "el_02_sarah",
   "pat": "latam",
-  "voz": "jessica",
-  "frase": "Watch Latam.",
-  "dur": 0.42
+  "voz": "sarah",
+  "frase": "It's Latam.",
+  "dur": 0.49
  },
  {
-  "tramo": "KC8todIqwZ0_0383.68",
-  "id": "KC8todIqwZ0",
+  "tramo": "juLINnx2sDk_0225.76",
+  "id": "juLINnx2sDk",
   "pat": "latam",
-  "canal": "DataArt | Data & AI Services",
-  "titulo": "BizTech Forward #11: Latin America’s Tech Boom",
-  "dur": 0.52,
-  "persona": 0.204
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
+  "dur": 0.46,
+  "persona": 0.281
  }
 ]

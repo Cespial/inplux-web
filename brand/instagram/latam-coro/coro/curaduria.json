@@ -1,11 +1,9 @@
 {
  "excluir": [
-  "FDWDUib4jHs_0004.00",
-  "juLINnx2sDk_0052.24",
-  "juLINnx2sDk_0225.76"
+  "FDWDUib4jHs_0004.00"
  ],
  "motivo": {
-  "FDWDUib4jHs_0004.00": "apertura con banderas: posible funcionaria",
-  "juLINnx2sDk": "logo JSA TV en el micrófono"
- }
+  "FDWDUib4jHs_0004.00": "apertura con banderas: posible funcionaria"
+ },
+ "nota": "v5: cuadro completo con fondo, rótulos y logos reales, por decisión de Cristian (28-nov)"
 }
