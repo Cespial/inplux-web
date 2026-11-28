@@ -1,0 +1,128 @@
+[
+ {
+  "clip": "el_00_brian",
+  "pat": "latam",
+  "voz": "brian",
+  "frase": "The future is Latam.",
+  "dur": 0.45
+ },
+ {
+  "clip": "el_01_sebastian",
+  "pat": "latinoamerica",
+  "voz": "sebastian",
+  "frase": "El futuro es Latinoamérica.",
+  "dur": 0.73
+ },
+ {
+  "clip": "el_02_sarah",
+  "pat": "latam",
+  "voz": "sarah",
+  "frase": "It's Latam.",
+  "dur": 0.49
+ },
+ {
+  "clip": "el_03_andrea",
+  "pat": "america latina",
+  "voz": "andrea",
+  "frase": "Es América Latina.",
+  "dur": 0.96
+ },
+ {
+  "clip": "el_04_george",
+  "pat": "latin america",
+  "voz": "george",
+  "frase": "The answer is Latin America.",
+  "dur": 0.81
+ },
+ {
+  "clip": "el_05_carlos",
+  "pat": "latam",
+  "voz": "carlos",
+  "frase": "El futuro es Latam.",
+  "dur": 0.35
+ },
+ {
+  "clip": "el_06_jessica",
+  "pat": "latam",
+  "voz": "jessica",
+  "frase": "Watch Latam.",
+  "dur": 0.42
+ },
+ {
+  "clip": "el_07_sofia",
+  "pat": "latinoamerica",
+  "voz": "sofia",
+  "frase": "Viene de Latinoamérica.",
+  "dur": 0.92
+ },
+ {
+  "clip": "el_08_charlie",
+  "pat": "latam",
+  "voz": "charlie",
+  "frase": "Next stop, Latam.",
+  "dur": 0.54
+ },
+ {
+  "clip": "el_09_juan",
+  "pat": "latam",
+  "voz": "juan",
+  "frase": "Es Latam.",
+  "dur": 0.43
+ },
+ {
+  "clip": "el_10_lily",
+  "pat": "latin america",
+  "voz": "lily",
+  "frase": "It's Latin America.",
+  "dur": 0.95
+ },
+ {
+  "clip": "el_11_dipemo",
+  "pat": "america latina",
+  "voz": "dipemo",
+  "frase": "Desde América Latina.",
+  "dur": 0.98
+ },
+ {
+  "clip": "el_12_liam",
+  "pat": "latam",
+  "voz": "liam",
+  "frase": "Latam!",
+  "dur": 0.48
+ },
+ {
+  "clip": "el_13_femenina",
+  "pat": "latam",
+  "voz": "femenina",
+  "frase": "Es Latam.",
+  "dur": 0.46
+ },
+ {
+  "clip": "el_14_daniel",
+  "pat": "latam",
+  "voz": "daniel",
+  "frase": "It's Latam.",
+  "dur": 0.56
+ },
+ {
+  "clip": "el_15_carlos_la",
+  "pat": "latam",
+  "voz": "carlos_la",
+  "frase": "Latam.",
+  "dur": 0.65
+ },
+ {
+  "clip": "el_16_alice",
+  "pat": "latam",
+  "voz": "alice",
+  "frase": "Latam.",
+  "dur": 0.62
+ },
+ {
+  "clip": "el_17_bill",
+  "pat": "latam",
+  "voz": "bill",
+  "frase": "Latam.",
+  "dur": 0.8
+ }
+]
