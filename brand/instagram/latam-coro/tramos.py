@@ -29,7 +29,7 @@ def bajar():
                             f"https://www.youtube.com/watch?v={vid}"], capture_output=True, text=True)
         print(vid, len(falta), "tramos", "OK" if r.returncode == 0 else r.stderr.strip().splitlines()[-1][:160], flush=True)
         if "not a bot" in r.stderr: print("BLOQUEO: se detiene"); return
-        time.sleep(60)
+        time.sleep(90)
     # los archivos quedan con el segundo de INICIO del tramo (momento − 1,2 s); coro_real.py los reconoce
 
 

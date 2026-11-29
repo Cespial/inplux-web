@@ -1,5 +1,95 @@
 [
  {
+  "tramo": "2MB54kfFdIc_0064.65",
+  "id": "2MB54kfFdIc",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Venture Capital en América Latina - Claudio Barahona",
+  "dur": 0.46,
+  "persona": 0.087
+ },
+ {
+  "tramo": "97qIk4hRPt4_0001.28",
+  "id": "97qIk4hRPt4",
+  "pat": "latinoamerica",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "#AIExperience: Challenges for the advance of AI in the justice sector ",
+  "dur": 0.78,
+  "persona": 0.287
+ },
+ {
+  "tramo": "9g3fzhbVyQI_0077.12",
+  "id": "9g3fzhbVyQI",
+  "pat": "latin america",
+  "canal": "Global Startups",
+  "titulo": "How Competitive is the Latin American Startup Ecosystem?",
+  "dur": 0.7,
+  "persona": 0.173
+ },
+ {
+  "tramo": "AgGU14DJBuA_0021.20",
+  "id": "AgGU14DJBuA",
+  "pat": "latin america",
+  "canal": "Global Startups",
+  "titulo": "Spotlighting Latin America's Startup Boom",
+  "dur": 0.71,
+  "persona": 0.122
+ },
+ {
+  "tramo": "CYFVdZo_el4_0003.08",
+  "id": "CYFVdZo_el4",
+  "pat": "america latina",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "#AIExperience: Strategy to accelerate the implementation of the AI ​​p",
+  "dur": 0.9,
+  "persona": 0.325
+ },
+ {
+  "tramo": "D0wABHYJBqI_0167.16",
+  "id": "D0wABHYJBqI",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "The Heartbeat of Connectivity: Exploring KIO’s Vision for LATAM at PTC",
+  "dur": 0.46,
+  "persona": 0.211
+ },
+ {
+  "tramo": "D0wABHYJBqI_0192.96",
+  "id": "D0wABHYJBqI",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "The Heartbeat of Connectivity: Exploring KIO’s Vision for LATAM at PTC",
+  "dur": 0.46,
+  "persona": 0.226
+ },
+ {
+  "tramo": "DvbwsI1gTSE_0026.72",
+  "id": "DvbwsI1gTSE",
+  "pat": "latin america",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "Transformar el Crecimiento: Cómo la IA y la Economía Digital están Red",
+  "dur": 0.86,
+  "persona": 0.598
+ },
+ {
+  "tramo": "EgP9x694SdY_0166.76",
+  "id": "EgP9x694SdY",
+  "pat": "latinoamerica",
+  "canal": "NT593 Negocios & Tecnología , powered by OmniaSB",
+  "titulo": "AI-powered cookies in Guayaquil: a disruptive LATAM",
+  "dur": 0.8,
+  "persona": 0.08
+ },
+ {
+  "tramo": "Ern59M65gdg_0021.24",
+  "id": "Ern59M65gdg",
+  "pat": "latin america",
+  "canal": "SiliconANGLE theCUBE",
+  "titulo": "Jaime Valles, AWS Latin America | AWS re:Invent 2021",
+  "dur": 0.72,
+  "persona": 0.214
+ },
+ {
   "tramo": "FDWDUib4jHs_0004.00",
   "id": "FDWDUib4jHs",
   "pat": "latam",
@@ -9,6 +99,51 @@
   "persona": 0.255
  },
  {
+  "tramo": "FG-CrSTvwkc_0056.20",
+  "id": "FG-CrSTvwkc",
+  "pat": "latinoamerica",
+  "canal": "Reiníciate4.0",
+  "titulo": "Latin America has its own ChatGPT, but there's something nobody's tell",
+  "dur": 0.84,
+  "persona": 0.454
+ },
+ {
+  "tramo": "G_yMzImbRnw_0182.80",
+  "id": "G_yMzImbRnw",
+  "pat": "latinoamerica",
+  "canal": "NA",
+  "titulo": "Impacto esperado del Fondo de Capital para Emprendimientos Innovadores",
+  "dur": 0.76,
+  "persona": 0.072
+ },
+ {
+  "tramo": "Gg85W5cdG3c_0174.60",
+  "id": "Gg85W5cdG3c",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "¿Cuál es la diferencia entre invertir directamente o a través de fondo",
+  "dur": 0.9,
+  "persona": 0.0
+ },
+ {
+  "tramo": "H9FjmuXc37E_0128.32",
+  "id": "H9FjmuXc37E",
+  "pat": "latinoamerica",
+  "canal": "Canal Abierto",
+  "titulo": "Lucía Camacho: Artificial intelligence, surveillance and digital right",
+  "dur": 0.76,
+  "persona": 0.348
+ },
+ {
+  "tramo": "HbwScrLum9I_0062.52",
+  "id": "HbwScrLum9I",
+  "pat": "latinoamerica",
+  "canal": "NA",
+  "titulo": "Alejandra Botero, Manager of Investments and Financial Development, CA",
+  "dur": 0.61,
+  "persona": 0.23
+ },
+ {
   "tramo": "Htp6P-QYJMY_0015.87",
   "id": "Htp6P-QYJMY",
   "pat": "america latina",
@@ -16,6 +151,15 @@
   "titulo": "Innovation in Latin America",
   "dur": 0.84,
   "persona": 0.231
+ },
+ {
+  "tramo": "IQ0kcdMd5NY_0018.70",
+  "id": "IQ0kcdMd5NY",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "ExperiencIA:  Datos e inteligencia artificial en el sector público (te",
+  "dur": 0.94,
+  "persona": 0.148
  },
  {
   "tramo": "KC8todIqwZ0_0034.76",
@@ -36,6 +180,168 @@
   "persona": 0.204
  },
  {
+  "tramo": "Ks-sPWnwHQc_0182.96",
+  "id": "Ks-sPWnwHQc",
+  "pat": "latin america",
+  "canal": "NA",
+  "titulo": "LatAm Startups 2020. We're Making A Difference!",
+  "dur": 0.66,
+  "persona": 0.234
+ },
+ {
+  "tramo": "LAvyvoHhgWk_0018.16",
+  "id": "LAvyvoHhgWk",
+  "pat": "latin america",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "#AIExperience: Data and Artificial Intelligence in the Public Sector.",
+  "dur": 0.74,
+  "persona": 0.108
+ },
+ {
+  "tramo": "PAIumwiYf3c_0033.00",
+  "id": "PAIumwiYf3c",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "Presentation of the book Artificial Intelligence and Public Policy",
+  "dur": 0.86,
+  "persona": 0.367
+ },
+ {
+  "tramo": "RGHspxLPaPg_0053.96",
+  "id": "RGHspxLPaPg",
+  "pat": "latin america",
+  "canal": "NA",
+  "titulo": "LatAm Hub Toronto - First Cohort",
+  "dur": 0.59,
+  "persona": 0.0
+ },
+ {
+  "tramo": "RYVgWlg5DV8_0006.56",
+  "id": "RYVgWlg5DV8",
+  "pat": "america latina",
+  "canal": "UBA Investigación",
+  "titulo": "Alternativa: Inteligencia artificial y empleo: qué piden los avisos la",
+  "dur": 0.94,
+  "persona": 0.297
+ },
+ {
+  "tramo": "SGx5HgJmGlU_0012.63",
+  "id": "SGx5HgJmGlU",
+  "pat": "latinoamerica",
+  "canal": "NA",
+  "titulo": "Roble Ventures y el Human enablement: En busca del progreso humano",
+  "dur": 0.63,
+  "persona": 0.142
+ },
+ {
+  "tramo": "Tsj8-RjtwNA_1265.52",
+  "id": "Tsj8-RjtwNA",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Information Session - Programs LatAm Startups (August 2023)",
+  "dur": 0.48,
+  "persona": 0.015
+ },
+ {
+  "tramo": "UMWT3xB3FlQ_0024.32",
+  "id": "UMWT3xB3FlQ",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "Inteligencia Artificial Generativa: fundamentos para la función públic",
+  "dur": 0.96,
+  "persona": 0.0
+ },
+ {
+  "tramo": "UfzdRLt-rxc_0101.28",
+  "id": "UfzdRLt-rxc",
+  "pat": "america latina",
+  "canal": "Banco Interamericano de Desarrollo",
+  "titulo": "¿Cómo está usando América Latina y el Caribe la IA para transformar la",
+  "dur": 0.97,
+  "persona": 0.308
+ },
+ {
+  "tramo": "UyFYqSHpdE8_0019.92",
+  "id": "UyFYqSHpdE8",
+  "pat": "america latina",
+  "canal": "Gaucho Stream",
+  "titulo": "La Revolución de la Inteligencia Artificial en Latinoamérica",
+  "dur": 0.99,
+  "persona": 0.13
+ },
+ {
+  "tramo": "WPQUI0HwV-I_0012.24",
+  "id": "WPQUI0HwV-I",
+  "pat": "america latina",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "Diálogos Mutis de Biodiversidad | Palabras Amir Lebdioui desde Real Ja",
+  "dur": 0.81,
+  "persona": 0.271
+ },
+ {
+  "tramo": "_LIhWO4FqYk_0012.09",
+  "id": "_LIhWO4FqYk",
+  "pat": "latinoamerica",
+  "canal": "NA",
+  "titulo": "FinTech Collective invierte en servicios financieros en Latam",
+  "dur": 0.59,
+  "persona": 0.094
+ },
+ {
+  "tramo": "_eeg2XYcKpg_1168.14",
+  "id": "_eeg2XYcKpg",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Panel: Co-Investment Opportunities Canada-LATAM",
+  "dur": 0.52,
+  "persona": 0.034
+ },
+ {
+  "tramo": "_eeg2XYcKpg_1234.38",
+  "id": "_eeg2XYcKpg",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Panel: Co-Investment Opportunities Canada-LATAM",
+  "dur": 0.51,
+  "persona": 0.133
+ },
+ {
+  "tramo": "bU-X5zIFdjw_0007.55",
+  "id": "bU-X5zIFdjw",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "Evento ExperiencIA: Datos e inteligencia artificial en el sector públi",
+  "dur": 0.84,
+  "persona": 0.029
+ },
+ {
+  "tramo": "cbGjOwzUdCA_0009.36",
+  "id": "cbGjOwzUdCA",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "Argentina lidera el uso de inteligencia artificial en América Latina!",
+  "dur": 0.94,
+  "persona": 0.0
+ },
+ {
+  "tramo": "eNjVp5lduJ4_0282.56",
+  "id": "eNjVp5lduJ4",
+  "pat": "latin america",
+  "canal": "Global Startups",
+  "titulo": "Building a Diverse Startup Ecosystem",
+  "dur": 0.67,
+  "persona": 0.009
+ },
+ {
+  "tramo": "f7au688NCsM_1226.16",
+  "id": "f7au688NCsM",
+  "pat": "latinoamerica",
+  "canal": "NT593 Negocios & Tecnología , powered by OmniaSB",
+  "titulo": "DESCUBRE Ingeniería, Tecnología, LATAM: Secretos del Éxito",
+  "dur": 0.63,
+  "persona": 0.194
+ },
+ {
   "tramo": "fxM9ZWkdaA0_0035.94",
   "id": "fxM9ZWkdaA0",
   "pat": "latam",
@@ -43,6 +349,33 @@
   "titulo": "The Future of Digital Innovation in Latin America by Felipe Matos, VP ",
   "dur": 0.42,
   "persona": 0.205
+ },
+ {
+  "tramo": "ixFf4Rpo3CI_0049.36",
+  "id": "ixFf4Rpo3CI",
+  "pat": "latin america",
+  "canal": "Latin America IP SME Helpdesk",
+  "titulo": "IP and the Relevance of AI in Latin America",
+  "dur": 0.68,
+  "persona": 0.31
+ },
+ {
+  "tramo": "jbNDv8vEQtQ_0804.00",
+  "id": "jbNDv8vEQtQ",
+  "pat": "latinoamerica",
+  "canal": "NA",
+  "titulo": "Santiago Carbonell: Startups Latam 2023",
+  "dur": 0.73,
+  "persona": 0.0
+ },
+ {
+  "tramo": "jf9rw1HyukM_0035.56",
+  "id": "jf9rw1HyukM",
+  "pat": "latin america",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "Foro Económico Internacional | Rachel Adams - Fundadora CEO del Centro",
+  "dur": 0.84,
+  "persona": 0.0
  },
  {
   "tramo": "juLINnx2sDk_0052.24",
@@ -61,5 +394,59 @@
   "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
   "dur": 0.46,
   "persona": 0.281
+ },
+ {
+  "tramo": "kDYEnU6xcJw_0024.76",
+  "id": "kDYEnU6xcJw",
+  "pat": "latinoamerica",
+  "canal": "LicenciArte",
+  "titulo": "2. Capacidades y Oportunidades de LATAM_Tech Transfer desde LATAM para",
+  "dur": 0.89,
+  "persona": 0.137
+ },
+ {
+  "tramo": "kHd2pzxOzvc_0132.68",
+  "id": "kHd2pzxOzvc",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Gabriel del Campo, VP of Data Center at Cirion, on Supporting Digital ",
+  "dur": 0.52,
+  "persona": 0.224
+ },
+ {
+  "tramo": "kvVnFQbpF4o_0153.12",
+  "id": "kvVnFQbpF4o",
+  "pat": "latin america",
+  "canal": "Global Startups",
+  "titulo": "Mexico in the Spotlight Conversation with leaders of the Tech Ecosyste",
+  "dur": 0.78,
+  "persona": 0.224
+ },
+ {
+  "tramo": "mza4dmoQw3s_0186.80",
+  "id": "mza4dmoQw3s",
+  "pat": "america latina",
+  "canal": "Informaciones de nivel",
+  "titulo": "Artificial Intelligence as a Support for Medicine in Latin America",
+  "dur": 0.96,
+  "persona": 0.168
+ },
+ {
+  "tramo": "o_19AVsDEvI_0034.92",
+  "id": "o_19AVsDEvI",
+  "pat": "latinoamerica",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "AI is redefining how our societies make decisions.",
+  "dur": 0.73,
+  "persona": 0.433
+ },
+ {
+  "tramo": "qK8yKRiYbmw_0128.48",
+  "id": "qK8yKRiYbmw",
+  "pat": "latin america",
+  "canal": "Global Startups",
+  "titulo": "LatAm Startups Information Session (September)",
+  "dur": 0.8,
+  "persona": 0.016
  }
 ]

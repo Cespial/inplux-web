@@ -9,27 +9,22 @@
   "persona": 0.216
  },
  {
-  "clip": "el_01_sebastian",
-  "pat": "latinoamerica",
-  "voz": "sebastian",
-  "frase": "El futuro es Latinoamérica.",
-  "dur": 0.73
+  "tramo": "Ks-sPWnwHQc_0182.96",
+  "id": "Ks-sPWnwHQc",
+  "pat": "latin america",
+  "canal": "NA",
+  "titulo": "LatAm Startups 2020. We're Making A Difference!",
+  "dur": 0.66,
+  "persona": 0.234
  },
  {
-  "tramo": "juLINnx2sDk_0052.24",
-  "id": "juLINnx2sDk",
+  "tramo": "D0wABHYJBqI_0167.16",
+  "id": "D0wABHYJBqI",
   "pat": "latam",
   "canal": "JSA TV: Tech & Telecom News",
-  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
-  "dur": 0.42,
-  "persona": 0.294
- },
- {
-  "clip": "el_03_andrea",
-  "pat": "america latina",
-  "voz": "andrea",
-  "frase": "Es América Latina.",
-  "dur": 0.96
+  "titulo": "The Heartbeat of Connectivity: Exploring KIO’s Vision for LATAM at PTC",
+  "dur": 0.46,
+  "persona": 0.211
  },
  {
   "tramo": "Htp6P-QYJMY_0015.87",
@@ -41,13 +36,6 @@
   "persona": 0.231
  },
  {
-  "clip": "el_05_carlos",
-  "pat": "latam",
-  "voz": "carlos",
-  "frase": "El futuro es Latam.",
-  "dur": 0.35
- },
- {
   "tramo": "fxM9ZWkdaA0_0035.94",
   "id": "fxM9ZWkdaA0",
   "pat": "latam",
@@ -57,18 +45,76 @@
   "persona": 0.205
  },
  {
-  "clip": "el_04_george",
-  "pat": "latin america",
-  "voz": "george",
-  "frase": "The answer is Latin America.",
-  "dur": 0.81
+  "tramo": "H9FjmuXc37E_0128.32",
+  "id": "H9FjmuXc37E",
+  "pat": "latinoamerica",
+  "canal": "Canal Abierto",
+  "titulo": "Lucía Camacho: Artificial intelligence, surveillance and digital right",
+  "dur": 0.76,
+  "persona": 0.348
  },
  {
-  "clip": "el_07_sofia",
+  "tramo": "_eeg2XYcKpg_1234.38",
+  "id": "_eeg2XYcKpg",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "Panel: Co-Investment Opportunities Canada-LATAM",
+  "dur": 0.51,
+  "persona": 0.133
+ },
+ {
+  "tramo": "HbwScrLum9I_0062.52",
+  "id": "HbwScrLum9I",
   "pat": "latinoamerica",
-  "voz": "sofia",
-  "frase": "Viene de Latinoamérica.",
-  "dur": 0.92
+  "canal": "NA",
+  "titulo": "Alejandra Botero, Manager of Investments and Financial Development, CA",
+  "dur": 0.61,
+  "persona": 0.23
+ },
+ {
+  "tramo": "juLINnx2sDk_0052.24",
+  "id": "juLINnx2sDk",
+  "pat": "latam",
+  "canal": "JSA TV: Tech & Telecom News",
+  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
+  "dur": 0.42,
+  "persona": 0.294
+ },
+ {
+  "tramo": "RYVgWlg5DV8_0006.56",
+  "id": "RYVgWlg5DV8",
+  "pat": "america latina",
+  "canal": "UBA Investigación",
+  "titulo": "Alternativa: Inteligencia artificial y empleo: qué piden los avisos la",
+  "dur": 0.94,
+  "persona": 0.297
+ },
+ {
+  "tramo": "ixFf4Rpo3CI_0049.36",
+  "id": "ixFf4Rpo3CI",
+  "pat": "latin america",
+  "canal": "Latin America IP SME Helpdesk",
+  "titulo": "IP and the Relevance of AI in Latin America",
+  "dur": 0.68,
+  "persona": 0.31
+ },
+ {
+  "tramo": "PAIumwiYf3c_0033.00",
+  "id": "PAIumwiYf3c",
+  "pat": "america latina",
+  "canal": "NA",
+  "titulo": "Presentation of the book Artificial Intelligence and Public Policy",
+  "dur": 0.86,
+  "persona": 0.367
+ },
+ {
+  "tramo": "WPQUI0HwV-I_0012.24",
+  "id": "WPQUI0HwV-I",
+  "pat": "america latina",
+  "canal": "CAF -banco de desarrollo de Latam y el Caribe-",
+  "titulo": "Diálogos Mutis de Biodiversidad | Palabras Amir Lebdioui desde Real Ja",
+  "dur": 0.81,
+  "persona": 0.271
  },
  {
   "tramo": "KC8todIqwZ0_0383.68",
@@ -78,35 +124,5 @@
   "titulo": "BizTech Forward #11: Latin America’s Tech Boom",
   "dur": 0.52,
   "persona": 0.204
- },
- {
-  "clip": "el_09_juan",
-  "pat": "latam",
-  "voz": "juan",
-  "frase": "Es Latam.",
-  "dur": 0.43
- },
- {
-  "clip": "el_11_dipemo",
-  "pat": "america latina",
-  "voz": "dipemo",
-  "frase": "Desde América Latina.",
-  "dur": 0.98
- },
- {
-  "clip": "el_02_sarah",
-  "pat": "latam",
-  "voz": "sarah",
-  "frase": "It's Latam.",
-  "dur": 0.49
- },
- {
-  "tramo": "juLINnx2sDk_0225.76",
-  "id": "juLINnx2sDk",
-  "pat": "latam",
-  "canal": "JSA TV: Tech & Telecom News",
-  "titulo": "Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, ",
-  "dur": 0.46,
-  "persona": 0.281
  }
 ]

@@ -1,9 +1,21 @@
 {
  "excluir": [
-  "FDWDUib4jHs_0004.00"
+  "FDWDUib4jHs_0004.00",
+  "IQ0kcdMd5NY_0018.70",
+  "Tsj8-RjtwNA_1265.52",
+  "UMWT3xB3FlQ_0024.32",
+  "cbGjOwzUdCA_0009.36",
+  "UyFYqSHpdE8_0019.92",
+  "2MB54kfFdIc_0064.65"
  ],
  "motivo": {
-  "FDWDUib4jHs_0004.00": "apertura con banderas: posible funcionaria"
+  "FDWDUib4jHs_0004.00": "apertura con banderas: posible funcionaria",
+  "IQ0kcdMd5NY_0018.70": "gráfica con logo, sin persona hablando",
+  "Tsj8-RjtwNA_1265.52": "pantalla de sitio web",
+  "UMWT3xB3FlQ_0024.32": "mapa animado, voz en off",
+  "cbGjOwzUdCA_0009.36": "gráfica CEPAL, voz en off",
+  "UyFYqSHpdE8_0019.92": "transmisión con pantalla compartida",
+  "2MB54kfFdIc_0064.65": "logos de gobierno: posible funcionaria"
  },
  "nota": "v5: cuadro completo con fondo, rótulos y logos reales, por decisión de Cristian (28-nov)"
 }
