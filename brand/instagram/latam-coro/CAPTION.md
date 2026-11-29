@@ -28,12 +28,11 @@ INPLUX × @consulcolsfo
 
 Fuente del 15×: ILIA 2026 (CENIA–CEPAL), p. 66.
 
-## Créditos de las voces reales (v8) — van en el texto del post y en la descripción del anuncio
+## Créditos de las voces reales (v9) — van en el texto del post y en la descripción del anuncio
 
 Todas las voces del gancho, del coro de LATAM y del coro de IA son clips reales bajo licencia Creative Commons Atribución (CC BY):
 
 - Global Startups — youtube.com/watch?v=fxM9ZWkdaA0
-- Eventos UTPL — youtube.com/watch?v=b1B90llg0Rs
 - DataArt — youtube.com/watch?v=KC8todIqwZ0
 - LatAm Startups — youtube.com/watch?v=Ks-sPWnwHQc
 - JSA TV — youtube.com/watch?v=D0wABHYJBqI
