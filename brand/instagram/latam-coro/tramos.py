@@ -16,8 +16,10 @@ D = Path(__file__).parent; TR = D / "fuentes" / "tramos"; TR.mkdir(parents=True,
 ANTES, DESPUES = 1.2, 2.0
 
 
-def bajar():
-    el = json.loads((D / "coro" / "elegibles.json").read_text()); por = defaultdict(list)
+def bajar(lista="elegibles.json", carpeta="tramos"):
+    global TR
+    TR = D / "fuentes" / carpeta; TR.mkdir(parents=True, exist_ok=True)
+    el = json.loads((D / "coro" / lista).read_text()); por = defaultdict(list)
     for e in el: por[e["id"]].append(e)
     for vid, es in por.items():
         falta = [e for e in es if not (TR / f"{vid}_{e['t']:07.2f}.mp4").exists() and not (TR / f"{vid}_{max(0, e['t'] - ANTES):07.2f}.mp4").exists()]
@@ -25,11 +27,11 @@ def bajar():
         args = []
         for e in falta: args += ["--download-sections", f"*{max(0, e['t'] - ANTES):.2f}-{e['t'] + DESPUES:.2f}"]
         r = subprocess.run(["yt-dlp", "--no-update", "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]", "--merge-output-format", "mp4",
-                            "--force-keyframes-at-cuts", "-o", str(TR / f"{vid}_%(section_start)07.2f.%(ext)s"), *args,
+                            "--force-keyframes-at-cuts", "--socket-timeout", "30", "-o", str(TR / f"{vid}_%(section_start)07.2f.%(ext)s"), *args,
                             f"https://www.youtube.com/watch?v={vid}"], capture_output=True, text=True)
         print(vid, len(falta), "tramos", "OK" if r.returncode == 0 else r.stderr.strip().splitlines()[-1][:160], flush=True)
         if "not a bot" in r.stderr: print("BLOQUEO: se detiene"); return
-        time.sleep(90)
+        time.sleep(45)
     # los archivos quedan con el segundo de INICIO del tramo (momento − 1,2 s); coro_real.py los reconoce
 
 
@@ -50,4 +52,4 @@ def hoja():
 
 
 if __name__ == "__main__":
-    {"bajar": bajar, "hoja": hoja}[sys.argv[1]]()
+    {"bajar": bajar, "hoja": hoja}[sys.argv[1]](*sys.argv[2:])

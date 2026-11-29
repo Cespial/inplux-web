@@ -1,5 +1,14 @@
 [
  {
+  "tramo": "fxM9ZWkdaA0_0035.94",
+  "id": "fxM9ZWkdaA0",
+  "pat": "latam",
+  "canal": "NA",
+  "titulo": "The Future of Digital Innovation in Latin America by Felipe Matos, VP ",
+  "dur": 0.42,
+  "persona": 0.205
+ },
+ {
   "tramo": "KC8todIqwZ0_0034.76",
   "id": "KC8todIqwZ0",
   "pat": "latam",
@@ -34,15 +43,6 @@
   "titulo": "Innovation in Latin America",
   "dur": 0.84,
   "persona": 0.231
- },
- {
-  "tramo": "fxM9ZWkdaA0_0035.94",
-  "id": "fxM9ZWkdaA0",
-  "pat": "latam",
-  "canal": "NA",
-  "titulo": "The Future of Digital Innovation in Latin America by Felipe Matos, VP ",
-  "dur": 0.42,
-  "persona": 0.205
  },
  {
   "tramo": "H9FjmuXc37E_0128.32",

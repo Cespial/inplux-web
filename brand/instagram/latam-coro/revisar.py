@@ -8,7 +8,7 @@ import cv2, numpy as np
 
 D = Path(__file__).parent; rs = json.loads((D / "coro" / "real.json").read_text()); cw, ch = 320, 180; filas = []
 for r in rs:
-    d = D / "coro" / "real" / r["tramo"]; fs = sorted((d / "f").glob("*.jpg"))
+    d = D / "coro" / ("real_ia" if "ia" in __import__("sys").argv else "real") / r["tramo"]; fs = sorted((d / "f").glob("*.jpg"))
     if not fs: continue
     f = fs[len(fs) // 2]; im = cv2.imread(str(f)); mk = cv2.imread(str(d / "m" / (f.stem + ".png")), 0)
     mk = cv2.resize(mk, (im.shape[1], im.shape[0])).astype(np.float32)[..., None] / 255 if mk is not None else np.zeros(im.shape[:2] + (1,), np.float32)

@@ -9,15 +9,20 @@ import json, re, shutil, subprocess, unicodedata
 from pathlib import Path
 import numpy as np, cv2
 
-D = Path(__file__).parent; TR = D / "fuentes" / "tramos"; RE = D / "coro" / "real"; RE.mkdir(parents=True, exist_ok=True)
+import sys
+D = Path(__file__).parent; IA = "ia" in sys.argv[1:]; SUF = "_ia" if IA else ""
+TR = D / "fuentes" / f"tramos{SUF}"; RE = D / "coro" / f"real{SUF}"; RE.mkdir(parents=True, exist_ok=True)
 MOD = Path.home() / "whisper-modelos/ggml-large-v3-turbo-q5_0.bin"; SR = 48000; FPS = 30
 EL = {}
-for e in json.loads((D / "coro" / "elegibles.json").read_text()):
+for e in json.loads((D / "coro" / f"elegibles{SUF}.json").read_text()):
     EL[f"{e['id']}_{e['t']:07.2f}"] = e; EL[f"{e['id']}_{max(0, e['t'] - 1.2):07.2f}"] = e     # antes y después del renombre
 EL["Htp6P-QYJMY_0015.87"] = {"id": "Htp6P-QYJMY", "t": 15.87, "pat": "america latina", "canal": "CAF -banco de desarrollo de Latam y el Caribe-", "titulo": "Innovation in Latin America"}
 plano = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower())
-PRIMERA = {"latam": "latam", "latinoamerica": "latinoamerica", "latin america": "latin", "america latina": "america"}
-ULTIMA = {"latam": "latam", "latinoamerica": "latinoamerica", "latin america": "america", "america latina": "latina"}
+PRIMERA = {"latam": "latam", "latinoamerica": "latinoamerica", "latin america": "latin", "america latina": "america",
+           "ai": "ai", "artificial intelligence": "artificial", "inteligencia artificial": "inteligencia"}
+ULTIMA = {"latam": "latam", "latinoamerica": "latinoamerica", "latin america": "america", "america latina": "latina",
+          "ai": "ai", "artificial intelligence": "intelligence", "inteligencia artificial": "artificial"}
+DOS = ("latin america", "america latina", "artificial intelligence", "inteligencia artificial")
 
 
 def sh(*a, **k): return subprocess.run([str(x) for x in a], check=True, capture_output=True, **k)
@@ -40,14 +45,17 @@ def alinear(items):
 
 def palabra(ws, pat):
     """(inicio, fin) de la palabra más cercana a 1,2 s en la alineación."""
-    n = 2 if pat in ("latin america", "america latina") else 1; mejor = None
+    n = 2 if pat in DOS else 1; mejor = None
     for k, (w, a, b) in enumerate(ws):
-        if not w.startswith(PRIMERA[pat]): continue
+        if not (w == "ai" if pat == "ai" else w.startswith(PRIMERA[pat])): continue
         if n == 2 and not (k + 1 < len(ws) and ws[k + 1][0].startswith(ULTIMA[pat])): continue
         fin = ws[k + n - 1][2]; previa = ws[k - 1][2] if k > 0 else 0.0; sig = ws[k + n][1] if k + n < len(ws) else fin + 0.2
         ini = max(a - 0.03, previa + 0.01); fin = min(fin + 0.07, sig - 0.005)
         if mejor is None or abs(a - 1.2) < abs(mejor[0] - 1.2): mejor = (ini, fin)
     return mejor
+
+
+def pat_corto(e): return e["pat"] == "ai"
 
 
 def leer(mp4):
@@ -80,7 +88,7 @@ def main():
         p = palabra(ws, e["pat"]) if isinstance(ws, list) else None
         if not p: print(mp4.stem, "sin palabra"); continue
         x = leer(mp4); a, b = ajustar(x, *p)
-        if not 0.25 < b - a < 1.8: print(mp4.stem, "duración rara", b - a); continue
+        if not (0.15 if pat_corto(e) else 0.25) < b - a < 1.8: print(mp4.stem, "duración rara", b - a); continue
         shutil.rmtree(dst, ignore_errors=True); (dst / "f").mkdir(parents=True)
         sh("ffmpeg", "-v", "error", "-y", "-ss", f"{max(0, a - 0.1):.3f}", "-t", f"{b - a + 0.25:.3f}", "-i", mp4, "-vf", f"fps={FPS}", "-q:v", "2", dst / "f" / "f_%03d.jpg")
         sh(D / "mascaras", dst / "f", dst / "m")
@@ -90,7 +98,7 @@ def main():
         ms = [cv2.imread(str(f), 0) for f in sorted((dst / "m").glob("*.png"))]; fr = float(np.mean([(m > 128).mean() for m in ms])) if ms else 0
         d = {"tramo": it["clave"], "id": e["id"], "pat": e["pat"], "canal": e["canal"], "titulo": e["titulo"], "dur": round(b - a, 2), "persona": round(fr, 3)}
         info.write_text(json.dumps(d, ensure_ascii=False)); res.append(d); print(it["clave"], d["pat"], d["dur"], "persona", d["persona"], flush=True)
-    (D / "coro" / "real.json").write_text(json.dumps(res, ensure_ascii=False, indent=1)); print(len(res), "tramos listos")
+    (D / "coro" / f"real{SUF}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1)); print(len(res), "tramos listos")
 
 
 if __name__ == "__main__":

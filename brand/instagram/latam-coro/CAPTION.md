@@ -28,22 +28,30 @@ INPLUX × @consulcolsfo
 
 Fuente del 15×: ILIA 2026 (CENIA–CEPAL), p. 66.
 
-## Créditos de las voces reales (v6) — van en el texto del post y en la descripción del anuncio
+## Créditos de las voces reales (v7) — van en el texto del post y en la descripción del anuncio
 
-Las 14 voces del coro son clips reales bajo licencia Creative Commons Atribución (CC BY), con su cuadro original:
+Todas las voces del gancho, del coro de LATAM y del coro de IA son clips reales bajo licencia Creative Commons Atribución (CC BY):
 
-- DataArt, «BizTech Forward #11: Latin America’s Tech Boom» — youtube.com/watch?v=KC8todIqwZ0
-- LatAm Startups, «LatAm Startups 2020. We're Making A Difference!» — youtube.com/watch?v=Ks-sPWnwHQc
-- JSA TV, «The Heartbeat of Connectivity: Exploring KIO’s Vision for LATAM at PTC» — youtube.com/watch?v=D0wABHYJBqI
-- CAF – banco de desarrollo de América Latina y el Caribe, «Innovation in Latin America» — youtube.com/watch?v=Htp6P-QYJMY
-- Global Startups, «The Future of Digital Innovation in Latin America by Felipe Matos, VP » — youtube.com/watch?v=fxM9ZWkdaA0
-- Canal Abierto, «Lucía Camacho: Artificial intelligence, surveillance and digital right» — youtube.com/watch?v=H9FjmuXc37E
-- Global Startups, «Panel: Co-Investment Opportunities Canada-LATAM» — youtube.com/watch?v=_eeg2XYcKpg
-- CAF, «Alejandra Botero, Manager of Investments and Financial Development, CA» — youtube.com/watch?v=HbwScrLum9I
-- JSA TV: Tech & Telecom News, «Powering LatAm’s AI Future: KIO CEO Octavio Camarena Talks Querétaro, » — youtube.com/watch?v=juLINnx2sDk
-- UBA Investigación, «Alternativa: Inteligencia artificial y empleo: qué piden los avisos la» — youtube.com/watch?v=RYVgWlg5DV8
-- Latin America IP SME Helpdesk, «IP and the Relevance of AI in Latin America» — youtube.com/watch?v=ixFf4Rpo3CI
-- Multimedio UNLaR, «Presentation of the book Artificial Intelligence and Public Policy» — youtube.com/watch?v=PAIumwiYf3c
-- CAF, «Diálogos Mutis de Biodiversidad | Palabras Amir Lebdioui desde Real Ja» — youtube.com/watch?v=WPQUI0HwV-I
+- Global Startups — youtube.com/watch?v=fxM9ZWkdaA0
+- Eventos UTPL — youtube.com/watch?v=b1B90llg0Rs
+- DataArt — youtube.com/watch?v=KC8todIqwZ0
+- LatAm Startups — youtube.com/watch?v=Ks-sPWnwHQc
+- JSA TV — youtube.com/watch?v=D0wABHYJBqI
+- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=Htp6P-QYJMY
+- Canal Abierto — youtube.com/watch?v=H9FjmuXc37E
+- Global Startups — youtube.com/watch?v=_eeg2XYcKpg
+- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=HbwScrLum9I
+- JSA TV: Tech & Telecom News — youtube.com/watch?v=juLINnx2sDk
+- UBA Investigación — youtube.com/watch?v=RYVgWlg5DV8
+- Latin America IP SME Helpdesk — youtube.com/watch?v=ixFf4Rpo3CI
+- Multimedio UNLaR — youtube.com/watch?v=PAIumwiYf3c
+- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=WPQUI0HwV-I
+- Global Startups — youtube.com/watch?v=QwZL_7JBDQ0
+- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=jf9rw1HyukM
+- Degroof Petercam — youtube.com/watch?v=UxXhsHmXzeU
+- Global Startups — youtube.com/watch?v=kvVnFQbpF4o
+- Banco Interamericano de Desarrollo — youtube.com/watch?v=q8xl2ntw5yw
+- JSA TV — youtube.com/watch?v=kHd2pzxOzvc
+- Banco Interamericano de Desarrollo — youtube.com/watch?v=f1_jyV0l4zI
 
 Las personas que aparecen no participan en el evento ni lo respaldan.
