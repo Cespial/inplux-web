@@ -209,10 +209,11 @@ def real(s, i, k, pal, encimado):
     if estilo == "tarjeta":
         im = lleno((8, 8, 8)); m.texto(im, pal, W / 2, H / 2, tam, 800, m.TEAL, 1.0)
     elif estilo == "original":            # el cuadro completo tal cual se ve en YouTube: color, fondo, rótulos y logos reales
-        f = ims[n]; h, w = f.shape[:2]; fh = int(h * W / w)          # el cuadro completo, sin recortar
-        g = cv2.resize(f, (W, fh), interpolation=cv2.INTER_AREA)
+        f = ims[n]; h, w = f.shape[:2]; fw = W; fh = int(h * W / w)          # el cuadro completo, sin recortar
+        if fh > 1000: fh = 1000; fw = int(w * fh / h)                          # video vertical: cabe entero, con bordes negros
+        g = cv2.resize(f, (fw, fh), interpolation=cv2.INTER_AREA)
         g = cv2.convertScaleAbs(g, alpha=1.05, beta=-6)
-        im = lleno((8, 8, 8)); y0 = (H - fh) // 2 + 120; im[y0:y0 + fh] = g
+        im = lleno((8, 8, 8)); y0 = (H - fh) // 2 + 120; x0 = (W - fw) // 2; im[y0:y0 + fh, x0:x0 + fw] = g
         m.texto(im, pal, W / 2, y0 - 190, tam, 800, m.TEAL if pal == "LATAM" else m.BLANCO, 1.0)
         pie = f"{corto(s['canal'], s.get('id', ''))} · CC BY"; m.texto(im, pie, W / 2, y0 + fh + 50, 24, 500, GRIS, 0.9, "mm", 0.08)
         m.texto(im, f"{i + 1:02d}", 90, 360, 26, 600, GRIS, 0.8, "lm", 0.1)
