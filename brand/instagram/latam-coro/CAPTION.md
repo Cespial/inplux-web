@@ -28,7 +28,7 @@ INPLUX × @consulcolsfo
 
 Fuente del 15×: ILIA 2026 (CENIA–CEPAL), p. 66.
 
-## Créditos de las voces reales (v7) — van en el texto del post y en la descripción del anuncio
+## Créditos de las voces reales (v8) — van en el texto del post y en la descripción del anuncio
 
 Todas las voces del gancho, del coro de LATAM y del coro de IA son clips reales bajo licencia Creative Commons Atribución (CC BY):
 
@@ -53,5 +53,7 @@ Todas las voces del gancho, del coro de LATAM y del coro de IA son clips reales 
 - Banco Interamericano de Desarrollo — youtube.com/watch?v=q8xl2ntw5yw
 - JSA TV — youtube.com/watch?v=kHd2pzxOzvc
 - Banco Interamericano de Desarrollo — youtube.com/watch?v=f1_jyV0l4zI
+- Global Startups (panel en Collision, «…but made in Latin America. Watch this space for Latin America») — youtube.com/watch?v=AgGU14DJBuA
+- NT593 Negocios & Tecnología («Ecuador consume ingeniería, consume tecnología») — youtube.com/watch?v=f7au688NCsM
 
 Las personas que aparecen no participan en el evento ni lo respaldan.

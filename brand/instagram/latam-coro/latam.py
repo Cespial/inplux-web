@@ -40,18 +40,19 @@ VOZ = json.loads(sorted((D / "audio").glob(f"voz_{IDIOMA}_*.json"))[-1].read_tex
 FR = {f["k"]: f for f in VOZ["frases"]}
 # segundo de la pieza en que entra cada frase; G = golpe final de la música (entra el Golden Gate); FIN = duración
 T = {
-    "en": dict(pregunta=0.25, futuro=2.75, coro=4.0, compra=10.55, construye=14.35, ia=16.0, hecha=18.6, ponentes=22.1, G=24.6, fecha=24.85, ven=27.2, FIN=31.6),
-    "es": dict(pregunta=0.2, futuro=4.25, coro=5.25, compra=10.5, construye=15.0, ia=17.5, hecha=20.1, ponentes=24.1, G=26.6, fecha=26.85, ven=29.8, FIN=33.6),
+    "en": dict(pregunta=0.75, futuro=3.25, coro=4.5, compra=11.0, construye=14.5, ia=16.5, hecha=19.0, ponentes=22.5, G=25.0, fecha=25.25, ven=27.5, FIN=32.0),
+    "es": dict(pregunta=0.7, futuro=4.75, coro=6.0, compra=11.0, construye=14.5, ia=18.0, hecha=20.5, ponentes=24.5, G=27.0, fecha=27.25, ven=30.25, FIN=34.0),
 }[IDIOMA]
-CAIDA = 10.0
-SILENCIO = 0.24          # golpe de silencio total justo antes de la caída
+FRIO = 0.5              # apertura en frío: cuatro caras diciendo «LATAM» antes de la pregunta
+CAIDA = 10.5            # la caída de la música (pulso fuerte); todos los cortes caen en la rejilla de 0,5 / 0,25 / 0,125 s
+SILENCIO = 0.25          # golpe de silencio total justo antes de la caída
 TX = {
     "en": dict(compra_a="Latin America buys", compra_b="more AI than it funds.", fuente15="ILIA 2026 · CENIA–CEPAL, p. 66",
-               hecha_a="Built in Latin America.", hecha_b="For Latin America.", fecha_a="December 10", fecha_b="San Francisco",
+               hecha_a="Made in Latin America.", hecha_b="Watch this space.", cita="“Ecuador consumes engineering, consumes technology.”", fecha_a="December 10", fecha_b="San Francisco",
                cuando="Thursday, Dec 10 · 7:00 PM", donde="Consulate General of Colombia", calle="111 Pine St, San Francisco", cta="RSVP at the link",
                construye="So it started building its own.", roles=("RESEARCHER · EAFIT", "CTO · INPLUX", "CEO · INPLUX")),
     "es": dict(compra_a="América Latina compra", compra_b="más IA de la que financia.", fuente15="ILIA 2026 · CENIA–CEPAL, p. 66",
-               hecha_a="Hecha en América Latina.", hecha_b="Para América Latina.", fecha_a="10 de diciembre", fecha_b="San Francisco",
+               hecha_a="Hecha en América Latina.", hecha_b="Atentos a América Latina.", cita="«Ecuador consume ingeniería, consume tecnología»", fecha_a="10 de diciembre", fecha_b="San Francisco",
                cuando="Jueves 10 de dic. · 7:00 p. m.", donde="Consulado General de Colombia", calle="111 Pine St, San Francisco", cta="Inscríbete en el enlace",
                construye="Así que empezó a construir la suya.", roles=("INVESTIGADOR · EAFIT", "CTO · INPLUX", "CEO · INPLUX")),
 }[IDIOMA]
@@ -59,7 +60,7 @@ PALABRA = {"latam": "LATAM", "latin america": "Latin America", "latinoamerica": 
            "ai": "AI", "artificial intelligence": "Artificial Intelligence", "inteligencia artificial": "Inteligencia Artificial"}
 _SIA = D / "coro" / f"seleccion_ia_{IDIOMA}.json"
 SELIA = json.loads(_SIA.read_text()) if _SIA.exists() else []
-TARJETA_IA = 0.55                     # «LATAM + AI» al final del coro de IA
+TARJETA_IA = 0.5                     # «LATAM + AI» al final del coro de IA
 
 
 def palabras(k):
@@ -74,13 +75,26 @@ _REAL = D / "coro" / "seleccion_real.json"
 SEL = json.loads((_REAL if _REAL.exists() and "sintetico" not in sys.argv else D / "coro" / "seleccion.json").read_text())
 
 
-def golpes_coro():
-    """Entrada de cada voz: cortes que se aceleran desde T['coro'] hasta la caída; el último segundo, todas encimadas."""
-    n = len(SEL); t0, t1 = T["coro"], CAIDA - 1.1
-    # intervalos decrecientes en progresión geométrica que suman t1 - t0
-    r = 0.82; base = (t1 - t0) * (1 - r) / (1 - r ** max(1, n - 1)); ts, t = [], t0
+ENCIMA = 1.0            # último tramo antes de la caída: todas las voces encimadas, parpadeo de 1/8
+
+
+def rejilla(n, t0, t1, finos=4):
+    """n entradas entre t0 y t1, todas en el pulso: primero cada 1/2, luego cada 1/4 y las últimas cada 1/8 de segundo."""
+    for c in range(finos, n + 1):
+        for b in range(0, n - c + 1):
+            a = n - c - b
+            if abs(0.5 * a + 0.25 * b + 0.125 * c - (t1 - t0)) < 1e-6:
+                iv = [0.5] * a + [0.25] * b + [0.125] * c; ts, t = [], t0
+                for x in iv: ts.append(round(t, 3)); t += x
+                return ts
+    r = 0.82; base = (t1 - t0) * (1 - r) / (1 - r ** n); ts, t = [], t0       # sin solución exacta: curva continua
     for i in range(n): ts.append(round(t, 3)); t += base * r ** i
     return ts
+
+
+def golpes_coro():
+    """Entrada de cada voz del coro, en el pulso de la música, desde T['coro'] hasta el tramo encimado."""
+    return rejilla(len(SEL), T["coro"], CAIDA - ENCIMA)
 
 
 GOLPES = golpes_coro()
@@ -90,10 +104,8 @@ def golpes_ia():
     """Coro de IA: entradas que se aceleran desde T['ia'] hasta la tarjeta «LATAM + AI»."""
     n = len(SELIA); t0, t1 = T["ia"], T["hecha"] - TARJETA_IA
     if not n: return []
-    primera = SELIA[0]["dur"] + 0.06; ts0 = [t0]; t0 += primera; n -= 1
-    r = 0.82; base = (t1 - t0) * (1 - r) / (1 - r ** n); ts, t = ts0, t0
-    for i in range(n): ts.append(round(t, 3)); t += base * r ** i
-    return ts
+    fin1 = math.ceil((t0 + SELIA[0]["dur"] + 0.02) * 8) / 8          # la frase completa, y el siguiente golpe en el octavo que sigue
+    return [t0] + rejilla(n - 1, fin1, t1, finos=2)
 
 
 GOLPES_IA = golpes_ia()
@@ -146,6 +158,17 @@ def globo(t, luz=1.0, radio=560, lon=(-80, -62)):
     global _GLOBO
     if _GLOBO is None: _GLOBO = m.Globo(C / "archivo" / "nasa_blackmarble_2016_3km.jpg", ancho=4096)
     k = min(1.0, t / 4.0); return _GLOBO.cuadro(mix(lon[0], lon[1], k), -14, radio * mix(1.0, 1.08, ease(k)), W / 2, H / 2 + 60, luz=1.25 * luz)
+
+
+_RJ = {r["tramo"]: r for r in json.loads((D / "coro" / "real.json").read_text())}
+FRIO_SEL = [_RJ[t] for t in ("KC8todIqwZ0_0034.76", "D0wABHYJBqI_0167.16", "kHd2pzxOzvc_0132.68", "juLINnx2sDk_0052.24") if t in _RJ]
+
+
+def frio(t):
+    """0 → 0,5 s: cuatro caras reales diciendo «LATAM», una cada 1/8 de segundo; destello y entra la Tierra."""
+    i = min(len(FRIO_SEL) - 1, int(t / 0.125)); s = FRIO_SEL[i]; k = t - i * 0.125
+    ims, mks, enc, cx, corte = cargar_real(s["tramo"]); n = min(len(ims) - 1, int(k * FPS) + 4)
+    return lleno_real(s, None, k, "LATAM", ims[n], cx, bb=_BB.get(("real", s["tramo"])))
 
 
 def apertura(t):
@@ -275,6 +298,49 @@ def real(s, i, k, pal, encimado):
     return flash(im, k, 0.04, 0 if estilo == "papel" else 50)
 
 
+_VC = {}; _VF = {}
+def video(ruta, seg, cx=None, alto=0.80):
+    """Un cuadro de un video real, recortado 9:16 hacia cx (o al centro), escalado a pantalla completa y con la corrección común."""
+    ruta = str(ruta)
+    if ruta not in _VC: _VC[ruta] = cv2.VideoCapture(ruta)
+    cap = _VC[ruta]; fps = cap.get(cv2.CAP_PROP_FPS) or 30; nf = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); j = int(np.clip(seg * fps, 0, nf - 1))
+    clave = (ruta, j, cx, alto)
+    if clave not in _VF:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, j); ok, f = cap.read()
+        if not ok: f = np.zeros((1080, 1920, 3), np.uint8)
+        h, w = f.shape[:2]; ch = int(h * alto); cw = int(ch * W / H); c = w / 2 if cx is None else cx * w
+        x0 = int(np.clip(c - cw / 2, 0, w - cw)); im = cv2.resize(f[:ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_CUBIC)
+        if len(_VF) > 400: _VF.clear()
+        _VF[clave] = im
+    return _VF[clave]
+
+
+def latigo(im, e, signo=1):
+    """Barrido de cámara: desplazamiento lateral con desenfoque de movimiento (e = 0 quieto, 1 máximo)."""
+    if e <= 0.01: return im
+    dx = signo * W * 0.38 * e; k = max(3, int(90 * e)) | 1
+    im = cv2.warpAffine(im, np.float32([[1, 0, dx], [0, 1, 0]]), (W, H), borderMode=cv2.BORDER_REFLECT)
+    return cv2.blur(im, (k, 1))
+
+
+_CURVA = None
+def grado(im, n=0, grano=5.0):
+    """Corrección común: curva en S, sombras hacia el verde azulado y luces cálidas, saturación contenida, viñeta y grano."""
+    global _CURVA
+    if _CURVA is None:
+        x = np.arange(256) / 255.0
+        sc = np.clip(0.5 + (x - 0.5) * 1.12 + 0.06 * np.tanh((x - 0.5) * 4) , 0, 1)
+        b = np.clip(sc + 0.025 * (1 - x) ** 2, 0, 1); g = np.clip(sc + 0.012 * (1 - x) ** 2, 0, 1); r = np.clip(sc + 0.03 * x ** 2 - 0.012 * (1 - x) ** 2, 0, 1)
+        _CURVA = [(c * 255).astype(np.uint8) for c in (b, g, r)]
+        yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.75)) ** 2)
+        globals()["_VIN"] = np.clip(1.15 - 0.55 * d ** 2, 0.55, 1.0)[..., None].astype(np.float32)
+    if im.shape[:2] != (H, W): return im
+    out = np.dstack([cv2.LUT(im[..., c], _CURVA[c]) for c in range(3)]).astype(np.float32)
+    gr = out.mean(2, keepdims=True); out = gr + (out - gr) * 0.9
+    out = np.clip(out * _VIN, 0, 255).astype(np.uint8)
+    return m.grano(out, n, grano) if grano else out
+
+
 def lleno_real(s, i, k, pal, f, cx, y_pal=1330, bb=None):
     """La persona a pantalla completa con su fondo real: recorte 9:16 hacia quien habla, empuje de cámara al entrar."""
     h, w = f.shape[:2]
@@ -285,7 +351,7 @@ def lleno_real(s, i, k, pal, f, cx, y_pal=1330, bb=None):
             ch = int(min(ch, max(1.5 * (bb[1] - bb[0]), 0.45 * h))); y0 = int(np.clip(bb[0] - 0.12 * ch, 0, h - ch))
         cw = int(ch * W / H); x0 = int(np.clip(cx - cw / 2, 0, w - cw))
     im = cv2.resize(f[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_CUBIC)
-    im = acercar(im, 1.10 - 0.10 * sal(k / 0.3)); im = cv2.convertScaleAbs(im, alpha=1.06, beta=-8)
+    im = acercar(im, 1.10 - 0.10 * sal(k / 0.3)); im = grado(im, int(k * 1000) % 97)
     sombra = np.clip((np.arange(H) - H * 0.52) / (H * 0.3), 0, 1)[:, None, None] * 0.7; im = (im * (1 - sombra)).astype(np.uint8)
     tam = ajustar_texto(pal or "x", 980, 300 if pal in ("LATAM", "AI", "IA") else 170, 800)
     if pal: m.texto(im, pal, W / 2, y_pal, int(tam * (1 + 0.06 * (1 - sal(k / 0.15)))), 800, m.TEAL if pal in ("LATAM", "AI", "IA") else m.BLANCO, 1.0, "mm", 0, sombra=0.7)
@@ -298,12 +364,12 @@ def coro(t):
     """El coro: cada voz es un corte. Tarjeta negra, tarjeta blanca o ciudad en trama, con la palabra que dice esa voz."""
     if t >= CAIDA - SILENCIO: return lleno((0, 0, 0))
     i = max(j for j, g in enumerate(GOLPES) if g <= t) if t >= GOLPES[0] else 0
-    if t >= CAIDA - 1.1:                      # el último segundo: todas a la vez, parpadeo de 1/8 s
-        i = len(SEL) - 1 - int((t - (CAIDA - 1.1)) / 0.125) % len(SEL)
-    s = SEL[i]; k = t - (GOLPES[i] if t < CAIDA - 1.1 else CAIDA - 1.1 + int((t - (CAIDA - 1.1)) / 0.125) * 0.125)
+    if t >= CAIDA - ENCIMA:                      # el último segundo: todas a la vez, parpadeo de 1/8 s
+        i = len(SEL) - 1 - int((t - (CAIDA - ENCIMA)) / 0.125) % len(SEL)
+    s = SEL[i]; k = t - (GOLPES[i] if t < CAIDA - ENCIMA else CAIDA - ENCIMA + int((t - (CAIDA - ENCIMA)) / 0.125) * 0.125)
     pal = PALABRA[s["pat"]]
-    if s.get("tramo"): return real(s, i, k, pal, t >= CAIDA - 1.1)
-    estilo = i % 3 if t < CAIDA - 1.1 else (i % 2) * 2
+    if s.get("tramo"): return real(s, i, k, pal, t >= CAIDA - ENCIMA)
+    estilo = i % 3 if t < CAIDA - ENCIMA else (i % 2) * 2
     if estilo == 0:   im = lleno((8, 8, 8)); col = m.TEAL if pal == "LATAM" else m.BLANCO
     elif estilo == 1: im = lleno(PAPEL); col = TINTA
     else:
@@ -330,16 +396,21 @@ def caida(t):
     """10,0 s: destello y LATAM enorme en teal sobre la Tierra en trama."""
     k = t - CAIDA; g = globo(4.0 + k, 0.9, 640); im = (m.trama(g, 10).astype(np.float32) * 0.5).astype(np.uint8)
     tam = ajustar_texto("LATAM", 1000, 360, 800); m.texto(im, "LATAM", W / 2, H / 2, int(tam * (1.12 - 0.12 * sal(k / 0.4))), 800, m.TEAL, 1.0)
-    im = acercar(im, 1 + 0.03 * k); return flash(im, k, 0.12, 200)
+    em = sal((t - (T["compra"] - 0.22)) / 0.22)          # los últimos 0,22 s: la cámara atraviesa la palabra
+    im = acercar(im, 1 + 0.03 * k + 5.0 * em ** 2.2); return flash(im, k, 0.12, 200)
 
 
 def compra(t):
     """15×: Latin America buys 15× more AI than it funds (ILIA 2026, p. 66)."""
-    k = t - T["compra"]; im = lleno(PAPEL)
-    m.texto(im, TX["compra_a"], W / 2, 640, ajustar_texto(TX["compra_a"], 900, 84, 600), 600, TINTA, sal(k / 0.2))
-    v = 15 * ease((k - 0.6) / 1.4); m.texto(im, f"{v:.0f}×", W / 2, 920, 420, 800, (130, 140, 10), sal((k - 0.5) / 0.15))
-    m.texto(im, TX["compra_b"], W / 2, 1220, ajustar_texto(TX["compra_b"], 900, 84, 600), 600, TINTA, sal((k - 1.7) / 0.25))
-    m.texto(im, TX["fuente15"], W / 2, 1520, 26, 500, (130, 130, 130), sal((k - 1.9) / 0.3), "mm", 0.06)
+    k = t - T["compra"]; dur = T["construye"] - T["compra"]
+    im = video(D / "fuentes" / "tramos" / "o_19AVsDEvI_0033.72.mp4", 0.2 + k * 0.85, 0.55, 0.68)
+    im = grado(acercar(im, 1.12 - 0.06 * k / dur), int(t * FPS)); im = (im.astype(np.float32) * 0.42).astype(np.uint8)
+    m.texto(im, TX["compra_a"], W / 2, 640, ajustar_texto(TX["compra_a"], 900, 84, 600), 600, m.BLANCO, sal(k / 0.2), "mm", 0, sombra=0.6)
+    v = 15 * ease((k - 0.6) / 1.4); m.texto(im, f"{v:.0f}×", W / 2, 920, 420, 800, m.TEAL, sal((k - 0.5) / 0.15), "mm", 0, sombra=0.5)
+    m.texto(im, TX["compra_b"], W / 2, 1220, ajustar_texto(TX["compra_b"], 900, 84, 600), 600, m.BLANCO, sal((k - 1.7) / 0.25), "mm", 0, sombra=0.6)
+    m.texto(im, TX["cita"], W / 2, 1400, ajustar_texto(TX["cita"], 900, 36, 500), 500, (225, 225, 225), sal((k - 0.2) / 0.3), "mm", 0, sombra=0.8)
+    m.texto(im, "NT593 Negocios & Tecnología · CC BY", W / 2, 1450, 22, 500, (170, 170, 170), sal((k - 0.2) / 0.3), "mm", 0.08)
+    m.texto(im, TX["fuente15"], W / 2, 1560, 24, 500, (170, 170, 170), sal((k - 1.9) / 0.3), "mm", 0.06)
     return im
 
 
@@ -354,6 +425,10 @@ def construye(t):
     return flash(im, u, 0.05, 50)
 
 
+_TR = D / "fuentes" / "tramos"
+RAFAGA_REAL = [("soldar1", 2.0, None), (_TR / "FG-CrSTvwkc_0055.00.mp4", 0.6, 0.45), ("codigo1", 2.0, None), (_TR / "Ks-sPWnwHQc_0181.76.mp4", 1.0, 0.5),
+               ("chispas1", 2.0, None), (_TR / "9g3fzhbVyQI_0075.92.mp4", 1.0, 0.45), ("servidor", 2.0, None), (_TR / "_eeg2XYcKpg_1166.94.mp4", 1.0, 0.5),
+               ("teclado1", 2.0, None), (_TR / "DvbwsI1gTSE_0025.52.mp4", 1.0, 0.4)]
 RAFAGA = [("medellin1", "umbral"), ("soldar1", "mono"), ("codigo1", "trama"), ("bogota1", "umbral"), ("teclado1", "mono"), ("mercado", "trama"),
           ("cdmx1", "umbral"), ("chispas1", "mono"), ("servidor", "trama"), ("calle1", "umbral"), ("soldar3", "mono"), ("medellin3", "trama"),
           ("pizarra", "umbral"), ("impresora2", "mono"), ("bogota2", "trama"), ("codigo3", "umbral")]
@@ -361,11 +436,16 @@ RAFAGA = [("medellin1", "umbral"), ("soldar1", "mono"), ("codigo1", "trama"), ("
 
 def hecha(t):
     """Ráfaga de manos y ciudades de la región; «Built in Latin America.» / «For Latin America.»."""
-    k = t - T["hecha"]; dur = T["ponentes"] - T["hecha"]; d = dur / len(RAFAGA); i = min(len(RAFAGA) - 1, int(k / d)); u = k - i * d
-    nom, tr = RAFAGA[i]; im = clip(nom, 2 + u); im = m.niveles(im, *m.medir_niveles(im))
-    im = {"umbral": m.umbral, "mono": m.mono, "trama": lambda x: m.trama(x, 12)}[tr](im); im = acercar(im, 1 + 0.06 * (1 - sal(u / 0.12)))
-    im = (im.astype(np.float32) * 0.45).astype(np.uint8)
-    fa = FR["hecha"]; mitad = T["hecha"] + (fa["f"] - fa["i"]) * 0.5
+    k = t - T["hecha"]
+    if k < 1.0:                               # «…but made in Latin America»: el panelista en el escenario
+        im = video(D / "fuentes" / "frases" / "AgGU14DJBuA.mp4", 2.6 + k, 0.45, 0.78); u = k
+        im = grado(acercar(im, 1.08 - 0.06 * k), int(t * FPS)); im = (im.astype(np.float32) * 0.8).astype(np.uint8)
+        m.texto(im, "Collision · Global Startups · CC BY", W / 2, 1585, 22, 500, (220, 220, 220), 0.85, "mm", 0.08, sombra=0.8)
+    else:                                     # ráfaga al cuarto de pulso: gente real construyendo en la región, a color
+        i = int((k - 1.0) / 0.25) % len(RAFAGA_REAL); u = (k - 1.0) % 0.25; fu, seg, cx = RAFAGA_REAL[i]
+        im = video(fu, seg + u, cx) if isinstance(fu, Path) else m.color(clip(fu, seg + u), 1.1, 1.0)
+        im = grado(acercar(im, 1 + 0.06 * (1 - sal(u / 0.12))), int(t * FPS)); im = (im.astype(np.float32) * 0.62).astype(np.uint8)
+    mitad = T["hecha"] + 1.5
     m.texto(im, TX["hecha_a"], W / 2, 860, ajustar_texto(TX["hecha_a"], 940, 84, 700), 700, m.BLANCO, sal(k / 0.15), "mm", 0, sombra=0.8)
     m.texto(im, TX["hecha_b"], W / 2, 1000, ajustar_texto(TX["hecha_b"], 940, 84, 700), 700, m.TEAL, sal((t - mitad) / 0.15), "mm", 0, sombra=0.8)
     return im
@@ -415,12 +495,20 @@ def cierre(t):
     m.texto(im, TX["cta"], cx, 1270, 50, 700, m.TEAL, sal((k - 1.8) / 0.4))
     pl = mt.placa_consulado(150); a = sal((k - 2.0) / 0.4); ph, pw = pl.shape[:2]; x0, y0 = int(cx - pw / 2), 1420
     mk = pl[..., 3:4] * a; im[y0:y0 + ph, x0:x0 + pw] = (im[y0:y0 + ph, x0:x0 + pw] * (1 - mk) + pl[..., :3] * mk).astype(np.uint8)
-    salida = sal((t - (T["FIN"] - 0.6)) / 0.6)              # funde al primer cuadro (la Tierra): el bucle de Instagram no se nota
-    return (im.astype(np.float32) * (1 - salida) + globo(0).astype(np.float32) * salida).astype(np.uint8)
+    salida = sal((t - (T["FIN"] - 0.35)) / 0.35)            # a negro: el bucle de Instagram vuelve en seco a las caras del arranque, en el pulso
+    return (im.astype(np.float32) * (1 - salida)).astype(np.uint8)
 
 
 def cuadro(n):
-    t = n / FPS
+    t = n / FPS; im = cuadro_base(t)
+    for b in (T["construye"], T["ia"], T["ponentes"]):          # barridos en los cambios grandes de escena
+        if b - 0.1 <= t < b: im = latigo(im, sal((t - (b - 0.1)) / 0.1), -1)
+        elif b <= t < b + 0.12: im = latigo(im, 1 - sal((t - b) / 0.12), -1)
+    return im
+
+
+def cuadro_base(t):
+    if t < FRIO: return frio(t)
     if t < T["coro"]: return apertura(t)
     if t < CAIDA: return coro(t)
     if t < T["compra"]: return caida(t)
@@ -442,12 +530,17 @@ def leer(ruta, sr=48000):
 def rms(z): return float(np.sqrt((z[z != 0] ** 2).mean())) if (z != 0).any() else 1.0
 
 
+REALES = {"compra": (D / "fuentes" / "frases" / "f7au688NCsM.mp4", 2.02, 5.15, -0.1),        # «consume ingeniería, consume tecnología»
+          "hecha": (D / "fuentes" / "frases" / "AgGU14DJBuA.mp4", 2.55, 6.2, -0.07)}        # «…but made in Latin America. Watch this space for Latin America»
+
+
 def audio():
     import librosa
     sr = 48000; FIN = T["FIN"]; n = int(FIN * sr); G = T["G"]
     x = leer(sorted(AUD.glob("musica_a_*.mp3"))[-1]); f = int(0.03 * sr)
     # musica_a: 120 BPM, golpes en x,09 s; caída en 18,09 s y golpe final en 38,08 s. Pieza: caída en 10,0 y golpe en G.
-    cortes = [(8.09, 28.09, None), (38.09 - (G - 20.0), 38.09, None), (38.09, 41.6, FIN - G)]
+    L1 = CAIDA + 10.0                       # primer tramo: de 18,09 − CAIDA a 28,09 (la caída de la pista queda en CAIDA)
+    cortes = [(18.09 - CAIDA, 28.09, None), (38.09 - (G - L1), 38.09, None), (38.09, 41.6, FIN - G)]
     mus = np.zeros((2, 0), np.float32)
     for a, b, d in cortes:
         tr = x[:, int(a * sr):int(b * sr) + f]
@@ -456,10 +549,15 @@ def audio():
         if mus.shape[1]: r = np.linspace(0, 1, f, dtype=np.float32); mus[:, -f:] = mus[:, -f:] * (1 - r) + tr[:, :f] * r; tr = tr[:, f:]
         mus = np.concatenate([mus, tr], 1)
     mus = np.pad(mus, ((0, 0), (0, max(0, n - mus.shape[1]))))[:, :n]
-    tt = np.arange(n) / sr; env = np.interp(tt, [0, 0.3, T["coro"], 9.9, 10.0, FIN - 1.5, FIN], [0.0, 0.55, 0.6, 0.9, 1.0, 1.0, 0.0]).astype(np.float32)
+    tt = np.arange(n) / sr; env = np.interp(tt, [0, 0.15, T["coro"], CAIDA - 0.1, CAIDA, FIN - 1.5, FIN], [0.35, 0.55, 0.6, 0.9, 1.0, 1.0, 0.0]).astype(np.float32)
     # voz en off
     v = np.zeros((2, n), np.float32); vz = leer(sorted((D / "audio").glob(f"voz_{IDIOMA}_*.mp3"))[-1]); baja = np.zeros(n, np.float32)
     for q in VOZ["frases"]:
+        if q["k"] in REALES:
+            ruta, a0, b0, desfase = REALES[q["k"]]; g = leer(ruta)[:, int(a0 * sr):int(b0 * sr)].copy(); r = int(0.02 * sr)
+            g[:, :r] *= np.linspace(0, 1, r, dtype=np.float32); g[:, -r:] *= np.linspace(1, 0, r, dtype=np.float32); g *= 0.22 / rms(g)
+            p = int((T[q["k"]] + desfase) * sr); v[:, p:p + g.shape[1]] += g[:, :max(0, n - p)]
+            baja[max(0, p - int(0.1 * sr)):p + g.shape[1] + int(0.15 * sr)] = 1.0; continue
         if q["k"] == "futuro" and GI:
             g = leer(GANCHO / "voz.wav"); g *= 0.24 / rms(g); p = int(T["futuro"] * sr); v[:, p:p + g.shape[1]] += g[:, :max(0, n - p)]
             baja[max(0, p - int(0.1 * sr)):p + g.shape[1] + int(0.15 * sr)] = 1.0; continue
@@ -472,17 +570,21 @@ def audio():
     for i, s in enumerate(SEL):
         y = leer(D / "coro" / "real" / s["tramo"] / "voz.wav" if s.get("tramo") else D / "coro" / "clips" / f"{s['clip']}.wav"); y = y * (0.2 / rms(y))
         pan = ((i % 5) - 2) * 0.18; y[0] *= 1 - max(0, pan); y[1] *= 1 + min(0, pan)
-        for t0, g in ((GOLPES[i], 1.0), (CAIDA - 1.1 + (len(SEL) - 1 - i) % 8 * 0.125, 0.55 + 0.45 * ((len(SEL) - 1 - i) % 8) / 7)):
+        for t0, g in ((GOLPES[i], 1.0), (CAIDA - ENCIMA + (len(SEL) - 1 - i) % 6 * 0.125, 0.55 + 0.45 * ((len(SEL) - 1 - i) % 6) / 5)):
             p = int(t0 * sr); cv[:, p:p + y.shape[1]] += g * y[:, :max(0, n - p)]
+    for i, s in enumerate(FRIO_SEL):
+        y = leer(D / "coro" / "real" / s["tramo"] / "voz.wav"); y = y * (0.2 / rms(y)) * (0.7 + 0.1 * i); p = int(i * 0.125 * sr)
+        cv[:, p:p + y.shape[1]] += y[:, :max(0, n - p)]
     for i, s in enumerate(SELIA):
         y = leer(D / "coro" / "real_ia" / s["tramo"] / "voz.wav"); y = y * (0.22 / rms(y)); pan = ((i % 5) - 2) * 0.15
         y[0] *= 1 - max(0, pan); y[1] *= 1 + min(0, pan); p = int(GOLPES_IA[i] * sr); cv[:, p:p + y.shape[1]] += y[:, :max(0, n - p)]
     if SELIA: baja[int(T["ia"] * sr):int(T["hecha"] * sr)] = 0.6
     baja[int(T["coro"] * sr):int(CAIDA * sr)] = np.maximum(baja[int(T["coro"] * sr):int(CAIDA * sr)], 0.6)
     k = int(0.12 * sr); baja = np.convolve(baja, np.ones(k, np.float32) / k, mode="same")
-    mus = mus * env * (1 - 0.55 * baja); mus *= 0.15 / rms(mus[:, int(10 * sr):int(G * sr)])
+    mus = mus * env * (1 - 0.55 * baja); mus *= 0.15 / rms(mus[:, int(CAIDA * sr):int(G * sr)])
     fx = np.zeros((2, n), np.float32)
-    efectos = [("pulso", 0.0, 0.5), ("pulso", 1.0, 0.55), ("pulso", 2.0, 0.6), ("clic", T["futuro"] - 0.15, 0.5), ("golpe", T["coro"] - 0.03, 0.5),
+    efectos = [("golpe", 0.0, 0.6), ("pulso", FRIO, 0.5), ("pulso", FRIO + 1.0, 0.55), ("pulso", FRIO + 2.0, 0.6),
+               ("barrido", T["construye"] - 0.12, 0.3), ("barrido", T["ia"] - 0.12, 0.3), ("barrido", T["ponentes"] - 0.12, 0.3), ("clic", T["futuro"] - 0.15, 0.5), ("golpe", T["coro"] - 0.03, 0.5),
                ("subida", CAIDA - 2.0, 0.7), ("golpe", CAIDA - 0.03, 1.0), ("tecleo", T["construye"], 0.35), ("golpe", T["ia"] - 0.03, 0.5), ("golpe", T["hecha"] - TARJETA_IA - 0.03, 0.85),
                ("barrido", T["hecha"] - 0.3, 0.45),
                ("clic", T["ponentes"], 0.5), ("subida", G - 2.0, 0.45), ("golpe", G - 0.03, 0.9), ("barrido", T["ven"] - 0.3, 0.35)]
