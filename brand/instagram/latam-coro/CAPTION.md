@@ -28,31 +28,38 @@ INPLUX × @consulcolsfo
 
 Fuente del 15×: ILIA 2026 (CENIA–CEPAL), p. 66.
 
-## Créditos de las voces reales (v9) — van en el texto del post y en la descripción del anuncio
+## Créditos (v10) — van en el texto del post y en el anuncio; el texto listo para pegar está en COPY-para-publicar.txt
 
-Todas las voces del gancho, del coro de LATAM y del coro de IA son clips reales bajo licencia Creative Commons Atribución (CC BY):
+Clips reales con licencia CC BY 3.0 (verificada en cada página de YouTube el 29-nov-2026; canal = el dueño del video).
 
-- Global Startups — youtube.com/watch?v=fxM9ZWkdaA0
-- DataArt — youtube.com/watch?v=KC8todIqwZ0
-- LatAm Startups — youtube.com/watch?v=Ks-sPWnwHQc
-- JSA TV — youtube.com/watch?v=D0wABHYJBqI
-- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=Htp6P-QYJMY
-- Canal Abierto — youtube.com/watch?v=H9FjmuXc37E
-- Global Startups — youtube.com/watch?v=_eeg2XYcKpg
-- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=HbwScrLum9I
-- JSA TV: Tech & Telecom News — youtube.com/watch?v=juLINnx2sDk
-- UBA Investigación — youtube.com/watch?v=RYVgWlg5DV8
-- Latin America IP SME Helpdesk — youtube.com/watch?v=ixFf4Rpo3CI
-- Multimedio UNLaR — youtube.com/watch?v=PAIumwiYf3c
-- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=WPQUI0HwV-I
-- Global Startups — youtube.com/watch?v=QwZL_7JBDQ0
-- CAF – banco de desarrollo de América Latina y el Caribe — youtube.com/watch?v=jf9rw1HyukM
-- Degroof Petercam — youtube.com/watch?v=UxXhsHmXzeU
-- Global Startups — youtube.com/watch?v=kvVnFQbpF4o
-- Banco Interamericano de Desarrollo — youtube.com/watch?v=q8xl2ntw5yw
-- JSA TV — youtube.com/watch?v=kHd2pzxOzvc
-- Banco Interamericano de Desarrollo — youtube.com/watch?v=f1_jyV0l4zI
-- Global Startups (panel en Collision, «…but made in Latin America. Watch this space for Latin America») — youtube.com/watch?v=AgGU14DJBuA
-- NT593 Negocios & Tecnología («Ecuador consume ingeniería, consume tecnología») — youtube.com/watch?v=f7au688NCsM
+### Versión en inglés
+Global Startups: youtu.be/fxM9ZWkdaA0 · youtu.be/Ks-sPWnwHQc · youtu.be/_eeg2XYcKpg · youtu.be/QwZL_7JBDQ0 · youtu.be/kvVnFQbpF4o · youtu.be/AgGU14DJBuA · youtu.be/9g3fzhbVyQI
+CAF -banco de desarrollo de Latam y el Caribe-: youtu.be/Htp6P-QYJMY · youtu.be/HbwScrLum9I · youtu.be/WPQUI0HwV-I · youtu.be/jf9rw1HyukM · youtu.be/DvbwsI1gTSE
+Banco Interamericano de Desarrollo: youtu.be/q8xl2ntw5yw
+JSA TV: Tech & Telecom News: youtu.be/D0wABHYJBqI · youtu.be/juLINnx2sDk · youtu.be/kHd2pzxOzvc
+DataArt: youtu.be/KC8todIqwZ0
+Canal Abierto: youtu.be/H9FjmuXc37E
+UBA Investigación: youtu.be/RYVgWlg5DV8
+Latin America IP SME Helpdesk: youtu.be/ixFf4Rpo3CI
+Multimedio UNLaR: youtu.be/PAIumwiYf3c
+Degroof Petercam: youtu.be/UxXhsHmXzeU
+NT593 Negocios & Tecnología: youtu.be/f7au688NCsM
+Reiníciate4.0: youtu.be/FG-CrSTvwkc
+
+### Versión en español
+Global Startups: youtu.be/fxM9ZWkdaA0 · youtu.be/Ks-sPWnwHQc · youtu.be/_eeg2XYcKpg · youtu.be/kvVnFQbpF4o · youtu.be/AgGU14DJBuA · youtu.be/9g3fzhbVyQI
+CAF -banco de desarrollo de Latam y el Caribe-: youtu.be/Htp6P-QYJMY · youtu.be/HbwScrLum9I · youtu.be/WPQUI0HwV-I · youtu.be/jf9rw1HyukM · youtu.be/DvbwsI1gTSE
+Banco Interamericano de Desarrollo: youtu.be/q8xl2ntw5yw · youtu.be/f1_jyV0l4zI
+JSA TV: Tech & Telecom News: youtu.be/D0wABHYJBqI · youtu.be/juLINnx2sDk · youtu.be/kHd2pzxOzvc
+DataArt: youtu.be/KC8todIqwZ0
+Canal Abierto: youtu.be/H9FjmuXc37E
+UBA Investigación: youtu.be/RYVgWlg5DV8
+Latin America IP SME Helpdesk: youtu.be/ixFf4Rpo3CI
+Multimedio UNLaR: youtu.be/PAIumwiYf3c
+Degroof Petercam: youtu.be/UxXhsHmXzeU
+NT593 Negocios & Tecnología: youtu.be/f7au688NCsM
+Reiníciate4.0: youtu.be/FG-CrSTvwkc
+
+Tomas de archivo: Pexels (sin atribución obligatoria). La Tierra de noche: NASA Earth Observatory, Black Marble 2016 (dominio público).
 
 Las personas que aparecen no participan en el evento ni lo respaldan.

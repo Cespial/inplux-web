@@ -475,21 +475,113 @@ def compra(t):
     return im
 
 
+_CO = D / "fuentes" / "construye"
+# de la materia prima a la máquina y al código: (toma, segundo de inicio, velocidad, centro del recorte 9:16)
+TOMAS_C = [(_CO / "fundicion1.mp4", 2.0, 0.5, 0.42), (_CO / "fundicion2.mp4", 3.0, 0.6, 0.5),
+           (_CO / "soldadura.mp4", 1.0, 1.0, 0.62), (_CO / "robot1_lento.mp4", 2.5, 1.0, 0.62), (N / "chispas3.mp4", 2.0, 1.0, 0.5),
+           (N / "soldar3.mp4", 2.0, 1.0, 0.5), (_CO / "robot2_lento.mp4", 7.0, 1.0, 0.45), (N / "impresora2.mp4", 2.0, 1.0, 0.5),
+           (N / "codigo3.mp4", 2.0, 1.0, 0.3), (N / "cables.mp4", 2.0, 1.0, 0.5), (_CO / "laser2.mp4", 11.0, 1.0, 0.5),
+           (N / "soldar2.mp4", 2.0, 1.0, 0.5), (_CO / "fundicion1.mp4", 8.0, 1.0, 0.6), (N / "impresora1.mp4", 2.0, 1.0, 0.5),
+           (N / "codigo2.mp4", 2.0, 1.0, 0.4), (N / "soldar4.mp4", 2.0, 1.0, 0.5)]
+
+
+def cortes_c():
+    """Dos tomas lentas de medio compás; luego a 1/8 hasta el último segundo y a 1/16 hasta el coro de IA."""
+    t0, t1 = T["construye"], T["ia"]; cs = [t0, t0 + 0.5]; t = t0 + 1.0
+    while t < t1 - 1.0 - 1e-6: cs.append(t); t += 0.25
+    while t < t1 - 1e-6: cs.append(t); t += 0.125
+    return cs
+
+
+CORTES_C = cortes_c()
+
+
+def palabras_c():
+    """Palabras de la frase con su segundo real (alineación forzada de la voz): línea 0 pequeña, 1 hueca, 2 sólida en teal."""
+    ali = json.loads((D / "coro" / "construye_ali.json").read_text())[IDIOMA]; b = T["construye"] - 0.04 - 0.03
+    dist = {"en": [("So", 0), ("it", 0), ("started", 0), ("BUILDING", 1), ("ITS", 2), ("OWN.", 2)],
+            "es": [("Así", 0), ("que", 0), ("empezó", 0), ("a", 0), ("CONSTRUIR", 1), ("LA", 2), ("SUYA.", 2)]}[IDIOMA]
+    return [(w, b + x[1], ln) for (w, ln), x in zip(dist, ali)]
+
+
+PAL_C = palabras_c()
+GOLPES_C = [(tw, 0.18 if j == 0 else 0.1 if j == 1 else 0.2) for j, (_, tw, ln) in enumerate([p for p in PAL_C if p[2] > 0])]
+
+
+_BANDA_C = np.exp(-((np.arange(H, dtype=np.float32) - 930) / 330) ** 2)[:, None, None]
+
+
+_MK = {}
+def mascara(txt, x, y, tam, peso):
+    """Máscara de pantalla completa (0–1) con el texto centrado en (x, y)."""
+    k = (txt, int(x), int(y), tam, peso)
+    if k not in _MK:
+        if len(_MK) > 80: _MK.clear()
+        a, _ = m.parche(txt, tam, peso); h, w = a.shape; mk = np.zeros((H, W), np.float32)
+        x0, y0 = int(round(x - w / 2)), int(round(y - h / 2)); xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+        if xb > xa and yb > ya: mk[ya:yb, xa:xb] = a[ya - y0:yb - y0, xa - x0:xb - x0]
+        _MK[k] = mk
+    return _MK[k]
+
+
 def construye(t):
-    """Pantallas reales de Gobia, Kelsen y Tribai, con la frase encima."""
-    k = t - T["construye"]; dur = T["ia"] - T["construye"]; n = 3; i = min(n - 1, int(k / (dur / n))); u = k - i * dur / n
-    nom = ["gobia", "kelsen", "tribai"][i]; im = pantalla(nom, 2 + u * 8); im = acercar(im, 1.12 - 0.06 * sal(u / (dur / n)))
-    im = (im.astype(np.float32) * 0.8).astype(np.uint8)
-    m.texto(im, nom.upper(), 90, 360, 30, 700, m.TEAL, 1.0, "lm", 0.2)
-    lineas = partir(TX["construye"].split(), 18); y = 1380
-    for ln in lineas: m.texto(im, " ".join(ln), W / 2, y, 70, 650, m.BLANCO, sal(k / 0.15), "mm", 0, sombra=0.8); y += 84
-    return flash(im, u, 0.05, 50)
+    """«So it started building its own»: metal fundido, chispas, robots, placas y código; la frase se apila como bloques."""
+    i = max(j for j, c in enumerate(CORTES_C) if t >= c - 1e-6); u = t - CORTES_C[i]; lento = i < 2
+    ruta, s0, vel, cx = TOMAS_C[i % len(TOMAS_C)]
+    base = video(ruta, s0 + u * vel, cx, 1.0)
+    base = grado(acercar(base, 1.12 - 0.1 * u if lento else 1 + 0.07 * (1 - sal(u / 0.1))), int(t * FPS)).astype(np.float32)
+    im = base * (0.66 if lento else 0.5) * (1 - 0.38 * _BANDA_C)          # el metal sigue caliente; se oscurece sobre todo la franja del texto
+    # tamaños y posiciones de las tres líneas
+    lineas = [[p for p in PAL_C if p[2] == ln] for ln in range(3)]
+    txt = [" ".join(w for w, _, _ in l) for l in lineas]
+    tam = [ajustar_texto(txt[0], 900, 112, 650), ajustar_texto(txt[1], 1000, 300, 800), ajustar_texto(txt[2], 1000, 300, 800)]
+    y1 = 905; ys = [y1 - tam[1] * 0.62 - tam[0] * 0.55, y1, y1 + tam[1] * 0.5 + tam[2] * 0.55]
+    crece = 1 + 0.035 * max(0.0, t - (T["ia"] - 0.5)) / 0.5            # el bloque se acerca justo antes del coro de IA
+    # línea 1 hueca: la toma se ve a través de las letras, encendida
+    mk = np.zeros((H, W), np.float32)
+    for ln in (1, 2):
+        a_lin, _ = m.parche(txt[ln], tam[ln], 800); x = W / 2 - a_lin.shape[1] / 2 + 4
+        for w, tw, _ in lineas[ln]:
+            aw, _ = m.parche(w + " ", tam[ln], 800); a = sal((t - tw) / 0.09); cxw = x + m.parche(w, tam[ln], 800)[0].shape[1] / 2 - 4
+            if a > 0:
+                s = int(tam[ln] * crece * (1 + 0.3 * (1 - a) ** 2)); yy = ys[ln] - 70 * (1 - a) ** 2
+                xx = W / 2 + (cxw - W / 2) * crece; yy = H / 2 + (yy - H / 2) * crece
+                if ln == 1: mk = np.maximum(mk, mascara(w, xx, yy, s, 800) * a)
+                else:
+                    sombra = cv2.GaussianBlur(mascara(w, xx, yy + 6, s, 800), (0, 0), 14)[..., None] * 0.75 * a
+                    im = im * (1 - sombra)
+            x += aw.shape[1] - 8
+    if mk.any():
+        relleno = np.clip(base * 1.4 + 40, 0, 255) * 0.6 + 255 * 0.4
+        brillo = cv2.GaussianBlur(mk, (0, 0), 22)[..., None]; m3 = mk[..., None]
+        im = im * (1 - m3) + relleno * m3 + np.clip(base * 1.3, 0, 255) * brillo * 0.45
+    im = np.clip(im, 0, 255).astype(np.uint8)
+    for ln in (0, 2):                                                       # línea 0 pequeña, palabra por palabra; línea 2 sólida en teal
+        a_lin, _ = m.parche(txt[ln], tam[ln], 650 if ln == 0 else 800); x = W / 2 - a_lin.shape[1] / 2 + 4
+        for w, tw, _ in lineas[ln]:
+            peso = 650 if ln == 0 else 800; aw, _ = m.parche(w + " ", tam[ln], peso); a = sal((t - tw) / (0.08 if ln == 0 else 0.09))
+            if a > 0:
+                if ln == 0: m.texto(im, w, x, ys[0] + 10 * (1 - a), tam[0], peso, m.BLANCO, a, "lm", 0, sombra=0.8)
+                else:
+                    cxw = x + m.parche(w, tam[ln], peso)[0].shape[1] / 2 - 4; s = int(tam[ln] * crece * (1 + 0.3 * (1 - a) ** 2))
+                    m.texto(im, w, W / 2 + (cxw - W / 2) * crece, H / 2 + (ys[2] - 70 * (1 - a) ** 2 - H / 2) * crece, s, peso, m.TEAL, a, "mm", 0)
+            x += aw.shape[1] - 8
+    # temblor y destello en cada palabra grande que aterriza; destello corto en cada corte rápido
+    dx = dy = 0.0; fl = 0.0
+    for tw, _ in GOLPES_C:
+        d = t - tw - 0.06
+        if 0 <= d < 0.16: e = 1 - d / 0.16; dx += 12 * e * math.sin(d * 95); dy += 9 * e * math.cos(d * 77)
+        if 0 <= d < 0.05: fl = max(fl, 55 * (1 - d / 0.05))
+    if i == 0 and u < 0.08: fl = max(fl, 140 * (1 - u / 0.08))
+    elif not lento and u < 0.03: fl = max(fl, 25)
+    if dx or dy: im = cv2.warpAffine(im, np.float32([[1, 0, dx], [0, 1, dy]]), (W, H), borderMode=cv2.BORDER_REFLECT)
+    return np.clip(im.astype(np.float32) + fl, 0, 255).astype(np.uint8) if fl else im
 
 
 _TR = D / "fuentes" / "tramos"
-RAFAGA_REAL = [("soldar1", 2.0, None), (_TR / "FG-CrSTvwkc_0055.00.mp4", 0.6, 0.45), ("codigo1", 2.0, None), (_TR / "Ks-sPWnwHQc_0181.76.mp4", 1.0, 0.5),
-               ("chispas1", 2.0, None), (_TR / "9g3fzhbVyQI_0075.92.mp4", 1.0, 0.45), ("servidor", 2.0, None), (_TR / "_eeg2XYcKpg_1166.94.mp4", 1.0, 0.5),
-               ("teclado1", 2.0, None), (_TR / "DvbwsI1gTSE_0025.52.mp4", 1.0, 0.4)]
+RAFAGA_REAL = [("ciudad1", 2.0, None), (_TR / "FG-CrSTvwkc_0055.00.mp4", 0.6, 0.45), ("calle2", 2.0, None), (_TR / "Ks-sPWnwHQc_0181.76.mp4", 1.0, 0.5),
+               ("medellin2", 2.0, None), (_TR / "9g3fzhbVyQI_0075.92.mp4", 1.0, 0.45), ("mercado", 2.0, None), (_TR / "_eeg2XYcKpg_1166.94.mp4", 1.0, 0.5),
+               ("cdmx2", 2.0, None), (_TR / "DvbwsI1gTSE_0025.52.mp4", 1.0, 0.4)]
 RAFAGA = [("medellin1", "umbral"), ("soldar1", "mono"), ("codigo1", "trama"), ("bogota1", "umbral"), ("teclado1", "mono"), ("mercado", "trama"),
           ("cdmx1", "umbral"), ("chispas1", "mono"), ("servidor", "trama"), ("calle1", "umbral"), ("soldar3", "mono"), ("medellin3", "trama"),
           ("pizarra", "umbral"), ("impresora2", "mono"), ("bogota2", "trama"), ("codigo3", "umbral")]
@@ -502,7 +594,7 @@ def hecha(t):
         im = video(D / "fuentes" / "frases" / "AgGU14DJBuA.mp4", 2.6 + k, 0.45, 0.78); u = k
         im = grado(acercar(im, 1.08 - 0.06 * k), int(t * FPS)); im = (im.astype(np.float32) * 0.8).astype(np.uint8)
         m.texto(im, "Collision · Global Startups · CC BY", W / 2, 1585, 22, 500, (220, 220, 220), 0.85, "mm", 0.08, sombra=0.8)
-    else:                                     # ráfaga al cuarto de pulso: gente real construyendo en la región, a color
+    else:                                     # ráfaga al cuarto de pulso: voces reales de la región y sus ciudades (las máquinas ya salieron en «construye»)
         i = int((k - 1.0) / 0.25) % len(RAFAGA_REAL); u = (k - 1.0) % 0.25; fu, seg, cx = RAFAGA_REAL[i]
         im = video(fu, seg + u, cx) if isinstance(fu, Path) else m.color(clip(fu, seg + u), 1.1, 1.0)
         im = grado(acercar(im, 1 + 0.06 * (1 - sal(u / 0.12))), int(t * FPS)); im = (im.astype(np.float32) * 0.62).astype(np.uint8)
@@ -540,7 +632,7 @@ def ponentes(t):
     k = t - T["ponentes"]; dur = T["G"] - T["ponentes"]; uno = dur * 0.27; im = lleno((0, 0, 0))
     if k < 3 * uno:
         i = int(k / uno); u = k - i * uno; n, nom = PON[i]; a = sal(u / 0.1)
-        mt.pegar(im, mt.retrato(n, 1000, 7), W / 2, 400, a)
+        mt.pegar(im, mt.retrato(n, 1000, 7), W / 2, 400, 1.0)            # el retrato entra de golpe con el destello: sin cuadros grises
         m.texto(im, nom, W / 2, 1450, 80, 650, m.BLANCO, a); m.texto(im, TX["roles"][i], W / 2, 1530, 32, 600, m.TEAL, a, "mm", 0.2)
         return flash(im, u, 0.06, 70)
     u = k - 3 * uno
@@ -583,7 +675,7 @@ def cierre(t):
 
 def cuadro(n):
     t = n / FPS; im = cuadro_base(t)
-    for b in (T["construye"], T["ia"]):                         # barridos en los cambios grandes de escena
+    for b in (T["ia"],):                                        # barrido al coro de IA (a «construye» se entra con corte seco y destello)
         if b - 0.1 <= t < b: im = latigo(im, sal((t - (b - 0.1)) / 0.1), -1)
         elif b <= t < b + 0.12: im = latigo(im, 1 - sal((t - b) / 0.12), -1)
     return im
@@ -640,6 +732,26 @@ def diseno_sonoro(sr, n, lat):
     return oleada, boom, braam
 
 
+def yunque(sr, n):
+    """«Construye»: un golpe metálico de yunque en cada palabra grande que aterriza y un chisporroteo bajo el metal fundido."""
+    from scipy.signal import butter, sosfilt
+    out = np.zeros((2, n), np.float32); rng = np.random.default_rng(7); d = int(1.6 * sr); tt = np.arange(d) / sr
+    for j, (tw, g) in enumerate(GOLPES_C):
+        f0 = 150.0 * (1.0, 1.12, 0.94)[j % 3]
+        s = sum(a * np.sin(2 * np.pi * f0 * r * tt + rng.uniform(0, 6.28)) * np.exp(-tt / dec)
+                for r, a, dec in ((1.0, 1.0, 0.7), (2.76, 0.7, 0.45), (5.40, 0.45, 0.3), (8.93, 0.3, 0.18), (13.34, 0.18, 0.1)))
+        cuerpo = np.sin(2 * np.pi * np.cumsum(45 + 70 * np.exp(-tt / 0.04)) / sr) * np.exp(-tt / 0.22)
+        ruido = rng.standard_normal(d) * np.exp(-tt / 0.01)
+        y = np.tanh(1.8 * (0.5 * s + 0.9 * cuerpo + 0.5 * ruido)).astype(np.float32); y *= g / rms(y[:int(0.4 * sr)])
+        p = int((tw + 0.06) * sr); m_ = min(d, n - p)
+        if m_ > 0: out[0, p:p + m_] += y[:m_] * (1.0 - 0.15 * (j % 2)); out[1, p:p + m_] += y[:m_] * (0.85 + 0.15 * (j % 2))
+    d = int(1.0 * sr); x = (rng.random(d) < 0.006) * rng.standard_normal(d) * rng.uniform(0.3, 1.0, d)
+    x = sosfilt(butter(4, 3000, "highpass", fs=sr, output="sos"), x).astype(np.float32)
+    x *= np.interp(np.arange(d) / sr, [0, 0.05, 0.7, 1.0], [0, 1, 0.6, 0]).astype(np.float32); x *= 0.025 / rms(x)
+    p = int(T["construye"] * sr); out[0, p:p + d] += x; out[1, p:p + d] += np.roll(x, 37)
+    return out
+
+
 def audio():
     import librosa
     sr = 48000; FIN = T["FIN"]; n = int(FIN * sr); G = T["G"]
@@ -690,8 +802,8 @@ def audio():
     mus = mus * env * (1 - 0.55 * baja); mus *= 0.15 / rms(mus[:, int(CAIDA * sr):int(G * sr)])
     fx = np.zeros((2, n), np.float32)
     efectos = [("pulso", FRIO, 0.5), ("pulso", FRIO + 1.0, 0.55), ("pulso", FRIO + 2.0, 0.6),
-               ("barrido", T["construye"] - 0.12, 0.3), ("barrido", T["ia"] - 0.12, 0.3), ("barrido", T["compra"] - 0.25, 0.45), ("clic", T["futuro"] - 0.15, 0.5), ("golpe", T["coro"] - 0.03, 0.5),
-               ("subida", CAIDA - 2.0, 0.7), ("golpe", CAIDA - 0.03, 1.0), ("tecleo", T["construye"], 0.35), ("golpe", T["ia"] - 0.03, 0.5), ("golpe", T["hecha"] - TARJETA_IA - 0.03, 0.85),
+               ("golpe", T["construye"] - 0.03, 0.6), ("barrido", T["ia"] - 0.12, 0.3), ("barrido", T["compra"] - 0.25, 0.45), ("clic", T["futuro"] - 0.15, 0.5), ("golpe", T["coro"] - 0.03, 0.5),
+               ("subida", CAIDA - 2.0, 0.7), ("golpe", CAIDA - 0.03, 1.0), ("golpe", T["ia"] - 0.03, 0.5), ("golpe", T["hecha"] - TARJETA_IA - 0.03, 0.85),
                ("barrido", T["hecha"] - 0.3, 0.45),
                ("clic", T["ponentes"], 0.5), ("subida", G - 2.0, 0.45), ("golpe", G - 0.03, 0.9), ("barrido", T["ven"] - 0.3, 0.35)]
     efectos += [("clic", t0, 0.3) for _, t0 in TROZOS_P[1:]]        # un clic seco en cada tarjeta de la pregunta
@@ -714,7 +826,7 @@ def audio():
             q = p + int(dt * sr); z = y if j == 0 else y * np.array([[1.0 - 0.3 * (j % 2)], [0.7 + 0.3 * (j % 2)]], np.float32)
             eco[:, q:q + z.shape[1]] += gn * z[:, :max(0, n - q)]
     oleada, boom, braam = diseno_sonoro(sr, n, lat)
-    mezcla = (v + mus + fx + cv * 0.9 + oleada) * gate + golpe_caida + eco * 0.9 + boom + braam
+    mezcla = (v + mus + fx + cv * 0.9 + oleada) * gate + golpe_caida + eco * 0.9 + boom + braam + yunque(sr, n)
     crudo = TMP / f"mezcla0_{IDIOMA}.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "2", "-i", "-", str(crudo)], input=mezcla.T.tobytes(), check=True)
     med = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(crudo), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
