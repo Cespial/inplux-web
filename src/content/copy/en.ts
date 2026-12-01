@@ -268,6 +268,7 @@ export const homeCopyEn: HomeCopy = {
     relationExperience: "Experience",
     clientNotes: {
       "/brand/clients/sonda.png": "Technology partner",
+      "/brand/clients/universidad-de-medellin.png": "Academic R&D partner",
       "/brand/clients/alcaldia-buritica.png": "Territorial public management",
       "/brand/clients/alcaldia-yali.png": "Territorial public management",
       "/brand/clients/alcaldia-santo-domingo.png": "Territorial public management",

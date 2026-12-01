@@ -19,7 +19,9 @@ export type ClientGroup = (typeof clientGroups)[number];
 /**
  * Las alianzas (partnerships): van en una fila fija encima de las cintas, sin
  * movimiento. No pertenecen a ningún grupo de cinta. SONDA autorizó mencionarla
- * como aliado y usar su logo (Cristian, 12-nov-2026).
+ * como aliado y usar su logo (Cristian, 12-nov-2026). La Universidad de
+ * Medellín entra por el memorando de cooperación en I+D+i (Cristian,
+ * 1-dic-2026); el archivo es su versión oficial en línea blanca.
  */
 export const partnerLogos = [
   {
@@ -28,6 +30,13 @@ export const partnerLogos = [
     width: 600,
     height: 114,
     renderWidth: 150,
+  },
+  {
+    src: "/brand/clients/universidad-de-medellin.png",
+    name: "Universidad de Medellín",
+    width: 281,
+    height: 78,
+    renderWidth: 170,
   },
 ] as const;
 
