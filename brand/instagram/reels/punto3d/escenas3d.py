@@ -156,9 +156,15 @@ def papel():
     return m
 
 
-def papel_impreso():
-    """Hoja de encima: renglones grises como de documento (bandas en coordenadas de objeto)."""
+def cartulina():
+    """Cartulina negra: las cifras del gancho son pilas de documentos en tinta (contraste de la referencia)."""
+    return principled("Cartulina", lin("#161514"), rug=0.48, coat=0.15)
+
+
+def papel_impreso(base="#fbfaf6", tinta="#b9b3a9"):
+    """Hoja de encima: renglones como de documento (bandas en coordenadas de objeto)."""
     m = papel(); m.name = "PapelImpreso"; nt = m.node_tree; p = nt.nodes["Principled BSDF"]
+    p.inputs["Subsurface Weight"].default_value = 0.0
     co = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(co.outputs["Object"], sep.inputs[0])
     mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 60
@@ -173,7 +179,7 @@ def papel_impreso():
     nt.links.new(nz.outputs["Fac"], gt.inputs[0])
     y = nt.nodes.new("ShaderNodeMath"); y.operation = "MULTIPLY"; nt.links.new(lt.outputs[0], y.inputs[0]); nt.links.new(gt.outputs[0], y.inputs[1])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
-    mix.inputs[6].default_value = (*lin("#fbfaf6"), 1); mix.inputs[7].default_value = (*lin("#b9b3a9"), 1)
+    mix.inputs[6].default_value = (*lin(base), 1); mix.inputs[7].default_value = (*lin(tinta), 1)
     nt.links.new(y.outputs[0], mix.inputs[0]); nt.links.new(mix.outputs[2], p.inputs["Base Color"])
     return m
 
@@ -200,26 +206,27 @@ def pila_de_hojas(malla_base, n, grosor, hueco, desorden, mat, mat_tapa, semilla
 # ------------------------------------------------------------------ cuadros de estilo
 def estilo_gancho():
     """«5.447»: cada cifra es una pila de hojas; la esfera es el separador de miles y descansa en el suelo."""
-    sc = limpiar(fondo=lin("#d8d1c5"), fuerza_mundo=0.25)
-    suelo(principled("SueloPiedra", lin("#cfc7ba"), rug=0.8))
+    sc = limpiar(fondo=lin("#e9e3d9"), fuerza_mundo=0.2)
+    suelo(principled("SueloMarfil", lin("#e6dfd3"), rug=0.85))
     tam = 1.0; n, gr, hu = 26, 0.0062, 0.0021
     cinco, c5 = texto_malla("5", tam, "Cinco"); resto, c4 = texto_malla("447", tam, "Resto")
     hueco = 0.27 * tam
     ancho = (c5[1] - c5[0]) + hueco + (c4[1] - c4[0])
     x0 = -ancho / 2
     cinco.location = (x0 - c5[0], -0.35, 0); resto.location = (x0 + (c5[1] - c5[0]) + hueco - c4[0], -0.35, 0)
-    p, pt = papel(), papel_impreso()
+    p, pt = cartulina(), papel_impreso("#161514", "#4a4743")
     pila_de_hojas(cinco, n, gr, hu, 0.0035, p, pt, 3)
     pila_de_hojas(resto, n, gr, hu, 0.0035, p, pt, 7)
     r = 0.085
     sep_x = x0 + (c5[1] - c5[0]) + hueco / 2
     esfera("Punto", (sep_x, -0.35 + r * 0.9, r), r, esfera_teal(0.25))
     # luz: softbox grande arriba-izquierda-atrás (sombras hacia cámara-derecha) + relleno frío + filo
-    area("Softbox", (-2.4, 2.4, 3.2), (0, 0, 0), 420, (3.2, 2.2), (1.0, 0.97, 0.92))
-    area("Relleno", (2.6, -2.4, 1.6), (0, 0, 0.1), 22, (2.5, 2.5), (0.92, 0.95, 1.0))
-    area("Filo", (0.6, 3.2, 0.7), (0, 0, 0.1), 220, (4.0, 0.3))
+    # clave más chica y más baja: sombra definida y larga hacia la derecha-abajo
+    area("Clave", (-3.0, 2.2, 3.0), (0, -0.2, 0), 380, (1.4, 1.0), (1.0, 0.97, 0.92))
+    area("Relleno", (2.6, -2.4, 1.6), (0, 0, 0.1), 14, (2.5, 2.5), (0.92, 0.95, 1.0))
+    area("Filo", (0.6, 3.2, 0.7), (0, 0, 0.1), 160, (4.0, 0.3))
     # cifras en el tercio alto: el pie queda libre para «documentos»
-    camara(sc, (-0.1, -0.85, 0.05), tilt=46, azim=0, alto_vis=4.15, lente=70, fstop=2.8, foco=(sep_x, -0.3, r))
+    camara(sc, (-0.06, -0.62, 0.05), tilt=32, azim=0, alto_vis=4.3, lente=70, fstop=2.8, foco=(sep_x, -0.3, r))
     rendir(sc, D / "out/estilo_gancho")
 
 
@@ -291,7 +298,7 @@ def estilo_tribai():
 def estilo_trama():
     """6.420 esferas en rejilla; su radio sale del brillo de la galería de bustos. Luz rasante con sombras largas."""
     sc = limpiar(fondo=(0, 0, 0), fuerza_mundo=0.0)
-    suelo(principled("SueloNegro", lin("#070707"), rug=0.75))
+    suelo(principled("SueloNegro", (0.0, 0.0, 0.0), rug=1.0))
     img = bpy.data.images.load(str(GALERIA)); iw, ih = img.size
     import numpy as np
     buf = np.empty(iw * ih * 4, dtype=np.float32); img.pixels.foreach_get(buf)       # rápido (no pixels[:])
@@ -304,11 +311,12 @@ def estilo_trama():
     u, v = ((x - ex) / esc).astype(int), ((y - ey) / esc).astype(int)
     dentro = (u >= 0) & (u < iw) & (v >= 0) & (v < ih)
     b = np.zeros_like(x); b[dentro] = px[v[dentro], u[dentro]]
-    b = np.clip((b - .05) / .95, 0, 1) ** 0.85 * (1 - np.clip((y - 6.7) / 1.3, 0, 1))    # pie oscuro para el texto (desde 1.200 px de 1.920)
+    b = np.clip((b - .06) / .94, 0, 1) ** 1.1 * (1 - np.clip((y - 6.7) / 1.3, 0, 1))    # pie oscuro para el texto (desde 1.200 px de 1.920)
     r = np.where(b > .04, cel * 0.49 * np.sqrt(b), cel * 0.055)
     X, Y = (x - cols * cel / 2).ravel(), (-(y - filas * cel / 2)).ravel(); r = r.ravel()
     k = int(np.argmin((x.ravel() - 4.3) ** 2 + (y.ravel() - 7.0) ** 2)); prot = (X[k], Y[k])
-    X, Y, r = np.delete(X, k), np.delete(Y, k), np.delete(r, k)
+    fondo_pt = (r.reshape(-1) <= cel * 0.056)
+    X, Y, r, fondo_pt = np.delete(X, k), np.delete(Y, k), np.delete(r, k), np.delete(fondo_pt, k)
     # una esfera plantilla repetida con numpy: vértices escalados y desplazados, caras con índice corrido
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=1.0)
     tv = np.array([vv.co[:] for vv in bm.verts], dtype=np.float32)
@@ -324,12 +332,14 @@ def estilo_trama():
     inicios = (np.concatenate([[0], np.cumsum(np.tile(largos, n))[:-1]])).astype(np.int32)
     me.polygons.foreach_set("loop_start", inicios)
     me.update(calc_edges=True); me.validate()
+    me.polygons.foreach_set("material_index", np.repeat(fondo_pt.astype(np.int32), len(tf)))
     ob = bpy.data.objects.new("Trama", me); bpy.context.collection.objects.link(ob)
-    ob.data.materials.append(principled("Marfil", IVORY, rug=0.35, coat=0.4))
+    ob.data.materials.append(principled("Blanco", lin("#fbf9f5"), rug=0.3, coat=0.4, emis=0.12, emis_color=lin("#fbf9f5")))
+    ob.data.materials.append(principled("FondoPunto", lin("#1d1c1b"), rug=0.7))
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
     esfera("Punto", (prot[0], prot[1], cel * 0.55), cel * 0.55, esfera_teal(4.0))
-    sol("Rasante", 18, -58, 5.5, angulo=1.0, color=(1.0, 0.96, 0.9))
-    area("Cenital", (0, 0, 12), (0, 0, 0), 420, (12, 18), (0.85, 0.9, 1.0))
+    sol("Rasante", 18, -58, 7.0, angulo=1.0, color=(1.0, 0.96, 0.9))
+    area("Cenital", (0, 0, 12), (0, 0, 0), 300, (12, 18), (0.85, 0.9, 1.0))
     camara(sc, (0, 0, 0), tilt=14, azim=-4, alto_vis=filas * cel * 0.98, lente=85, fstop=6.0, foco=(0, 1.0, 0))
     rendir(sc, D / "out/estilo_trama")
 
