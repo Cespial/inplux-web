@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>INPLUX · El punto v3</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+body.preview canvas{height:100vh;width:auto;margin:0 auto}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* Reel «El punto» v3 · INPLUX. 31,2 s, 120 BPM (un tiempo = 0,5 s), 30 fps.
+   Gráfica plana como la referencia: cada objeto se vuelve el siguiente y el punto teal nunca sale de cuadro.
+   render(t) dibuja un instante en el lienzo de trabajo; cuadro(t) promedia subcuadros (desenfoque de movimiento).
+   Cifras y estados: src/content/work.ts (Laudos 2.660 + 2.787 = 5.447; panel publicado de Tribai). */
+const W = 1080, H = 1920, DUR = 31.2, B = 0.5, FPS = 30;
+const IV = '#f6f2ec', INK = '#0c0c0b', TEAL = '#00d7ca', MUT = '#77726b', MUT_D = '#a39d94',
+      LINE_D = '#2b2a26', CARD = '#151513', CARD2 = '#1f1e1b', TRACK_L = '#dcd6cc';
+const out = document.getElementById('c'), ox = out.getContext('2d');
+const work = document.createElement('canvas'); work.width = W; work.height = H;
+const x = work.getContext('2d');
+const capa = document.createElement('canvas'); capa.width = W; capa.height = H;
+const cx2 = capa.getContext('2d');
+
+/* ---------------------------------------------------------------- utilidades */
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = k => 1 - Math.pow(1 - k, 3), ei = k => k * k * k;
+const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const back = (k, c = 1.9) => k <= 0 ? 0 : 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2);
+const pulso = t => Math.exp(-((t % B + B) % B) * 9);
+const F = (w, s) => `${w} ${s}px "Rethink Sans"`;
+const P = (px, py) => ({ x: px, y: py });
+const plerp = (a, b, k) => P(lerp(a.x, b.x, k), lerp(a.y, b.y, k));
+function wd(s, w, sz, ls = 0) { x.font = F(w, sz); x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.letterSpacing = '0px'; return m; }
+function txt(s, px, py, sz, w, col, a = 1, align = 'left', ls = 0, c = x) {
+  if (a <= 0.003) return; c.save(); c.globalAlpha *= cl(a); c.font = F(w, sz); c.fillStyle = col;
+  c.textAlign = align; c.textBaseline = 'alphabetic'; c.letterSpacing = ls + 'px'; c.fillText(s, px, py); c.restore();
+}
+/* letra por letra: sube y aparece con retardo; opcionalmente sale */
+function rise(s, px, py, sz, w, col, t0, t, { st = .03, d = .28, dy = 80, a = 1, ls = 0, out = null } = {}) {
+  let cxp = px;
+  for (let i = 0; i < s.length; i++) {
+    const cw = wd(s.slice(0, i + 1), w, sz, ls) - wd(s.slice(0, i), w, sz, ls);
+    const k = eo(seg(t, t0 + i * st, t0 + i * st + d)); let al = k * a, oy = (1 - k) * dy;
+    if (out !== null) { const ko = ei(seg(t, out + i * .015, out + i * .015 + .2)); al *= 1 - ko; oy -= ko * 70; }
+    txt(s[i], cxp, py + oy, sz, w, col, al, 'left', ls); cxp += cw;
+  }
+}
+function rr(px, py, w, h, r, c = x) { c.beginPath(); c.roundRect(px, py, w, h, r); }
+/* el punto: aplastamiento (sx, sy), giro y brillo */
+function punto(p, r, { col = TEAL, sx = 1, sy = 1, ang = 0, glow = 0, a = 1 } = {}) {
+  if (!p || r <= 0 || a <= 0) return; x.save(); x.globalAlpha *= a; x.translate(p.x, p.y); x.rotate(ang); x.scale(sx, sy);
+  if (glow > 0) { x.shadowColor = 'rgba(0,215,202,.7)'; x.shadowBlur = r * glow; }
+  x.fillStyle = col; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill(); x.restore();
+}
+/* anillo de impacto: fino, se abre y se apaga */
+function anillo(p, t, t0, r0, r1, col = TEAL, dur = .45, grosor = 2.5) {
+  const k = seg(t, t0, t0 + dur); if (k <= 0 || k >= 1) return;
+  x.save(); x.globalAlpha = (1 - k) * .8; x.strokeStyle = col; x.lineWidth = grosor * (1 - k * .6);
+  x.beginPath(); x.arc(p.x, p.y, lerp(r0, r1, eo(k)), 0, Math.PI * 2); x.stroke(); x.restore();
+}
+/* física del aterrizaje: devuelve {sx, sy} (aplasta y rebota) */
+function impacto(t, t0, fuerza = .5) {
+  if (t < t0) return { sx: 1, sy: 1 };
+  const u = t - t0, A = fuerza * Math.exp(-u * 10) * Math.cos(u * 30);
+  return { sx: 1 + A * .8, sy: 1 - A };
+}
+/* salto parabólico con estiramiento en vuelo */
+function salto(a, b, k, h = 140) {
+  const e = eio(k), p = P(lerp(a.x, b.x, e), lerp(a.y, b.y, e) - h * 4 * k * (1 - k));
+  const v = Math.sin(Math.PI * k); return { p, sx: 1 - .18 * v, sy: 1 + .3 * v };
+}
+/* caída con gravedad: de a a b entre t0 y t1, estirada al final */
+function caida(a, b, t, t0, t1) {
+  const k = seg(t, t0, t1), e = k * k;
+  return { p: P(lerp(a.x, b.x, k), lerp(a.y, b.y, e)), sx: 1 - .2 * e, sy: 1 + .5 * e };
+}
+/* gotas que salpican al caer */
+function salpica(p, t, t0, n = 7, r = 7, col = TEAL, alto = 90) {
+  const u = t - t0; if (u <= 0 || u > .5) return;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * (.1 + .8 * i / (n - 1)), v = 260 + 120 * ((i * 37) % 5) / 4;
+    const q = P(p.x + Math.cos(a) * v * u, p.y + Math.sin(a) * v * u * (alto / 90) + 900 * u * u);
+    punto(q, r * (1 - u / .5), { col });
+  }
+}
+
+/* ---------------------------------------------------------------- recursos y medidas */
+let TRAMA = null, PART = null, TIL = {};
+const CEL = 18, COLS = Math.ceil(W / CEL), FILAS = Math.ceil(H / CEL);
+/* la tilde de la i en Rethink Sans: centro y radio medidos sobre el glifo (por peso), en unidades del tamaño */
+function medirTilde(w) {
+  const c = document.createElement('canvas'); c.width = 400; c.height = 400; const g = c.getContext('2d');
+  g.font = F(w, 300); g.fillStyle = '#000'; g.fillText('i', 50, 330);
+  const d1 = g.getImageData(0, 0, 400, 400).data; g.clearRect(0, 0, 400, 400); g.fillText('ı', 50, 330);
+  const d2 = g.getImageData(0, 0, 400, 400).data;
+  let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, techo = 400;
+  for (let j = 0; j < 400 && techo === 400; j++) for (let i = 0; i < 400; i++) if (d2[(j * 400 + i) * 4 + 3] > 128) { techo = j; break; }
+  for (let j = 0; j < techo - 2; j++) for (let i = 0; i < 400; i++) {
+    const k = (j * 400 + i) * 4 + 3; if (d1[k] > 128) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+  }
+  return { dx: ((x0 + x1) / 2 - 50) / 300, dy: ((y0 + y1) / 2 - 330) / 300, r: Math.max(x1 - x0, y1 - y0) / 2 / 300 };
+}
+/* posición de la tilde de la letra n-ésima (0-index) de s, que debe ser «ı» */
+function tilde(s, n, px, py, sz, w, ls = 0) {
+  const T = TIL[w]; return { p: P(px + wd(s.slice(0, n), w, sz, ls) + T.dx * sz, py + T.dy * sz), r: T.r * sz };
+}
+async function cargar() {
+  const f = new FontFace('Rethink Sans', 'url(RethinkSans.woff2)', { weight: '400 800' });
+  document.fonts.add(await f.load());
+  for (const w of [400, 500, 600, 700, 800]) await document.fonts.load(F(w, 40));
+  for (const w of [500, 600, 700, 800]) TIL[w] = medirTilde(w);
+  const img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
+  const est = await img('galeria.jpg');
+  const o = document.createElement('canvas'); o.width = COLS; o.height = FILAS;
+  const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, COLS, FILAS);
+  const ew = 2100, eh = ew * est.height / est.width, ex = 640 - 1417 * ew / 1968, ey = 560 - 800 * eh / 2464;
+  g.filter = 'contrast(1.2)'; g.drawImage(est, ex / CEL, ey / CEL, ew / CEL, eh / CEL);
+  const d = g.getImageData(0, 0, COLS, FILAS).data;
+  TRAMA = new Float32Array(COLS * FILAS);
+  for (let j = 0; j < FILAS; j++) for (let i = 0; i < COLS; i++) {
+    let b = d[(j * COLS + i) * 4] / 255; b *= 1 - eio(seg(j * CEL, 1260, 1500));
+    TRAMA[j * COLS + i] = Math.pow(cl((b - .06) / .94), 1.05);
+  }
+  prepararSaludo(); prepararCuenta();
+  window.listo = true;
+}
+
+/* ================================================================ 1 · GANCHO (0–2,45) */
+const G = { sz: 340, w: 700, ls: -14, cy: 960 };
+function gLayout() {
+  if (G.x0) return G;
+  G.w5 = wd('5', G.w, G.sz, G.ls); G.w4 = wd('447', G.w, G.sz, G.ls); G.gap = G.sz * .3;
+  G.x0 = (W - (G.w5 + G.gap + G.w4)) / 2; G.r = G.sz * .085;
+  G.sep = P(G.x0 + G.w5 + G.gap / 2, G.cy - G.r * 1.05);
+  return G;
+}
+/* las cifras son pilas de hojas: tinta con renglones claros; al golpe las hojas se corren */
+function cifrasHojas(t, golpe) {
+  const L = gLayout();
+  cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
+  txt('5', L.x0, L.cy, L.sz, L.w, INK, 1, 'left', L.ls, cx2);
+  txt('447', L.x0 + L.w5 + L.gap, L.cy, L.sz, L.w, INK, 1, 'left', L.ls, cx2);
+  cx2.globalCompositeOperation = 'source-atop'; cx2.fillStyle = IV;
+  const u = t - golpe, top = L.cy - L.sz * .76;
+  for (let i = 0, yy = top; yy < L.cy + 4; i++, yy += 12) {
+    const dx = u > 0 ? Math.sin(i * 1.9 + u * 38) * 9 * Math.exp(-u * 5) * (1 - i / 30) : 0;
+    cx2.fillRect(0 + dx, yy, W, 2.2);
+  }
+  cx2.globalCompositeOperation = 'source-over';
+  const kb = u > 0 ? 1 + .025 * Math.exp(-u * 8) * Math.cos(u * 30) : 1;
+  x.save(); x.translate(W / 2, L.cy - L.sz * .35); x.scale(kb, kb); x.translate(-W / 2, -(L.cy - L.sz * .35));
+  x.drawImage(capa, 0, 0); x.restore();
+}
+function gancho(t) {
+  const L = gLayout(), golpe = 1.0;
+  x.fillStyle = IV; x.fillRect(0, 0, W, H);
+  // zambullida en el punto (1,75–2,2) y salida desde adentro (2,2–2,45)
+  const kz = ei(seg(t, 1.75, 2.2)), s = Math.exp(Math.log(90) * kz);
+  x.save(); x.translate(L.sep.x, L.sep.y); x.scale(s, s); x.translate(-L.sep.x, -L.sep.y);
+  cifrasHojas(t, golpe);
+  txt('documentos', W / 2, L.cy + 190, 100, 700, INK, 1, 'center', -2);
+  txt('leídos para responder una pregunta', W / 2, L.cy + 262, 42, 500, MUT, 1, 'center');
+  // el punto: cuelga, cae (1,0), aplasta, salpica, late
+  let d, p, r = L.r;
+  const arriba = P(L.sep.x, 330);
+  if (t < .55) { d = { p: P(arriba.x, arriba.y + 8 * Math.sin(t * 7)), sx: 1, sy: 1 }; }
+  else if (t < golpe) d = caida(P(arriba.x, arriba.y + 8 * Math.sin(.55 * 7)), L.sep, t, .55, golpe);
+  else { const im = impacto(t, golpe, .55); d = { p: L.sep, ...im }; r *= 1 + .07 * pulso(t) * (t > 1.4); }
+  // al aplastar, que apoye en la línea base
+  p = P(d.p.x, d.p.y + r * (1 - d.sy));
+  anillo(L.sep, t, golpe, r, r * 4.5); salpica(L.sep, t, golpe);
+  punto(p, r, { sx: d.sx, sy: d.sy });
+  x.restore();
+  if (t >= 2.2) { // salida: el teal llena la pantalla y se recoge en el punto del saludo
+    const k2 = eo(seg(t, 2.2, 2.45)), r2 = lerp(1300, 30, k2);
+    x.fillStyle = IV; x.fillRect(0, 0, W, H); punto(SAL.a, r2);
+  }
+}
+
+/* ================================================================ 2 · SALUDO (2,2–5,0) */
+const SAL = { a: P(540, 700) };
+function salLayout() {
+  if (SAL.c) return SAL;
+  SAL.sz = 260; SAL.w = 700; SAL.ls = -8;
+  SAL.wh = wd('Hola', 700, 260, -8); SAL.c = (W - SAL.wh - 60) / 2; SAL.cy = 1060;
+  // cabeza de la coma, relativa al origen del bloque «Hola,» (tamaño 260)
+  SAL.coma = P(SAL.wh + 34, -26); SAL.rc = 22;
+  // bloque final a la izquierda, tamaño 150
+  SAL.k = 150 / 260; SAL.fin = P(130, 820);
+  const wi = wd('INPLUX', 700, 150, -4);
+  SAL.per = P(130 + wi + 26, 1160 - 20);
+  return SAL;
+}
+function bloqueHola(t) {   // transformación del bloque «Hola,»: del centro grande al renglón de arriba
+  const L = salLayout(), k = eio(seg(t, 3.35, 3.75));
+  return { o: P(lerp(L.c, L.fin.x, k), lerp(L.cy, L.fin.y, k)), s: lerp(1, L.k, k) };
+}
+function prepararSaludo() {   // partículas: los tres renglones finales muestreados cada 5 px
+  const L = salLayout(), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  txt('Hola', 130, 820, 150, 700, INK, 1, 'left', -4.6, g); txt('somos', 130, 990, 150, 700, INK, 1, 'left', -4, g);
+  txt('INPLUX', 130, 1160, 150, 700, INK, 1, 'left', -4, g);
+  const d = g.getImageData(0, 0, W, H).data; PART = [];
+  let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  for (let j = 600; j < 1220; j += 5) for (let i = 100; i < 760; i += 5) if (d[(j * W + i) * 4 + 3] > 120)
+    PART.push({ x: i, y: j, vx: 500 + 900 * rnd(), vy: -260 + 520 * rnd(), d: (i - 100) / 660 * .16 + .05 * rnd() });
+}
+function saludo(t) {
+  const L = salLayout();
+  x.fillStyle = IV; x.fillRect(0, 0, W, H);
+  const b = bloqueHola(t), comaW = P(b.o.x + L.coma.x * b.s, b.o.y + L.coma.y * b.s);
+  const desintegra = t >= 4.62;
+  if (!desintegra) {
+    // «Hola» sube letra a letra antes de que el punto aterrice
+    x.save(); x.translate(b.o.x, b.o.y); x.scale(b.s, b.s);
+    const im = impacto(t, 2.9, .25);
+    x.translate(L.wh / 2, 0); x.scale(1, 2 - im.sy * 1 + 0 * im.sx); x.translate(-L.wh / 2, 0);
+    rise('Hola', 0, 0, L.sz, L.w, INK, 2.5, t, { st: .04, d: .22, dy: 120, ls: L.ls });
+    x.restore();
+    // cola de la coma: nace del punto tras el golpe
+    const kc = eo(seg(t, 2.95, 3.12));
+    if (kc > 0) {
+      x.save(); x.translate(comaW.x, comaW.y); x.scale(b.s, b.s); x.fillStyle = INK; x.beginPath();
+      x.moveTo(-L.rc * .2, L.rc * .55); x.quadraticCurveTo(L.rc * 1.05, L.rc * 1.2 * kc, -L.rc * .55, L.rc * 2.6 * kc);
+      x.lineTo(-L.rc * .95, L.rc * 2.3 * kc); x.quadraticCurveTo(L.rc * .25, L.rc * 1.1 * kc, -L.rc * .75, L.rc * .5);
+      x.fill(); x.restore();
+    }
+    // «somos» e «INPLUX» se escriben
+    if (t > 3.55) rise('somos', 130, 990, 150, 700, INK, 3.58, t, { st: .035, d: .2, dy: 70, ls: -4 });
+    if (t > 3.85) rise('INPLUX', 130, 1160, 150, 700, INK, 3.9, t, { st: .035, d: .2, dy: 70, ls: -4 });
+    // la coma conserva una cabeza de tinta cuando el punto se va
+    if (t > 4.3) punto(comaW, L.rc * b.s, { col: INK });
+  } else {
+    for (const q of PART) {
+      const u = Math.max(0, t - 4.62 - q.d), a = 1 - cl(u / .3);
+      if (a <= 0) continue;
+      x.globalAlpha = a; x.fillStyle = INK;
+      x.fillRect(q.x + q.vx * u * u * 2.2, q.y + q.vy * u * u * 2.2 + Math.sin(q.y * .05 + u * 20) * 6 * u, 4.2, 4.2);
+    }
+    x.globalAlpha = 1;
+  }
+  // el punto
+  let d;
+  if (t < 2.45) d = { p: L.a, sx: 1, sy: 1, r: 30 };
+  else if (t < 2.9) { const c = caida(L.a, comaW, t, 2.45, 2.9); d = { ...c, r: lerp(30, L.rc, seg(t, 2.6, 2.9)) }; }
+  else if (t < 4.3) { const im = impacto(t, 2.9, .5); d = { p: comaW, ...im, r: L.rc * b.s }; }
+  else if (t < 4.55) { const sj = salto(comaW, L.per, seg(t, 4.3, 4.55), 160); d = { ...sj, r: L.rc * L.k }; }
+  else { const im = impacto(t, 4.55, .45); d = { p: L.per, ...im, r: L.rc * L.k }; }
+  if (t >= 4.85) { const sj = salto(L.per, CAB.tilde0(), seg(t, 4.85, 5.3), 220); d = { ...sj, r: lerp(L.rc * L.k, CAB.rt(), seg(t, 4.85, 5.3)) }; }
+  anillo(comaW, t, 2.9, L.rc, L.rc * 5); anillo(L.per, t, 4.55, 13, 60);
+  punto(P(d.p.x, d.p.y + d.r * (1 - d.sy)), d.r, { sx: d.sx, sy: d.sy });
+}
+
+/* ================================================================ cabecera «Construımos ___» */
+const PAL = [['productos', 'Siete productos propios'], ['asistentes', 'Respuestas con fuente verificada'], ['buscadores', 'Búsqueda con criterio']];
+const CAB = {
+  /* transformación grande ↔ esquina; grande en 5,0–6,5 y 14,2–15,6 */
+  tr(t) {
+    let k = eio(seg(t, 6.5, 6.9));
+    if (t > 13.9) k = 1 - eio(seg(t, 14.0, 14.4)) + eio(seg(t, 15.55, 15.95));
+    return { s: lerp(1, .46, k), ox: lerp(110, 90, k), oy: lerp(0, -560, k), k };
+  },
+  tildeLocal() { return tilde('Construımos', 6, 110, 860, 104, 500, -1); },
+  aPantalla(t, p) { const r = this.tr(t); return P(r.ox + (p.x - 110) * r.s, 860 + r.oy + (p.y - 860) * r.s); },
+  tilde0() { return this.aPantalla(5.3, this.tildeLocal().p); },
+  rt() { return this.tildeLocal().r; },
+};
+function cabecera(t, col, mut, conPunto) {
+  const r = CAB.tr(t), a = 1 - seg(t, 19.85, 20.0);
+  x.save(); x.globalAlpha = a; x.translate(r.ox, 860 + r.oy); x.scale(r.s, r.s); x.translate(-110, -860);
+  rise('Construımos', 110, 860, 104, 500, col, 5.05, t, { st: .02, d: .26, dy: 60, ls: -1 });
+  if (!conPunto && t > 5.3) { const tl = CAB.tildeLocal(); x.fillStyle = col; x.beginPath(); x.arc(tl.p.x, tl.p.y, tl.r, 0, 7); x.fill(); }
+  const cambios = [10.62, 14.25];
+  const idx = t < cambios[0] ? 0 : t < cambios[1] ? 1 : 2, t0 = idx === 0 ? 5.15 : cambios[idx - 1];
+  x.save(); x.beginPath(); x.rect(0, 890, 2400, 260); x.clip();
+  if (idx > 0) { const kp = eio(seg(t, t0, t0 + .28)); txt(PAL[idx - 1][0], 110, 1040 - kp * 190, 172, 700, col, 1 - kp, 'left', -5); }
+  if (idx === 0) rise(PAL[0][0], 110, 1040, 172, 700, col, 5.15, t, { st: .03, d: .22, dy: 160, ls: -5 });
+  else { const kn = eio(seg(t, t0 + .05, t0 + .33)); txt(PAL[idx][0], 110, 1040 + (1 - kn) * 200, 172, 700, col, kn, 'left', -5); }
+  x.restore();
+  txt(PAL[idx][1], 114, 1110, 56, 500, mut, seg(t, t0 + .2, t0 + .45) * r.k, 'left');
+  x.restore();
+}
+
+/* ================================================================ 4 · MARCAS (6,5–10,3) */
+const M0 = 6.75, MP = .5;
+const MARCAS = [
+  { n: 'Tribai', sec: 'Tributación', est: 'producto público' },
+  { n: 'Gobia', sec: 'Gestión pública', est: 'piloto activo' },
+  { n: 'Laudos', sec: 'Arbitraje', est: 'beta abierta' },
+  { n: 'Kelsen', sec: 'Derecho', est: 'explorador público' },
+  { n: 'Porkia', sec: 'Porcicultura', est: 'beta cerrada' },
+  { n: 'MiMotoYa', sec: 'Movilidad', est: 'en desarrollo' },
+  { n: 'INPLUX', sec: 'Desarrollo propio', est: 'inplux.co' },
+];
+const MC = P(540, 1000), MSZ = 200;
+/* cada marca dibuja su palabra y devuelve dónde va el punto (y su radio); t local para el gesto */
+function marca(i, u, col, dibuja = true) {
+  const sz = i === 5 ? 168 : MSZ, w = 700, ls = -6;
+  const ctr = s => MC.x - wd(s, w, sz, ls) / 2;
+  const T = (s, px) => dibuja && txt(s, px, MC.y, sz, w, col, 1, 'left', ls);
+  const o = (s, px) => { const a = px + wd(s, w, sz, ls); const wo = wd('o', w, sz, ls); return { x0: a, wo, c: P(a + wo / 2, MC.y - sz * .255), ro: wo * .44 }; };
+  const anilloO = (c, ro, gro) => { if (!dibuja) return; x.save(); x.strokeStyle = col; x.lineWidth = gro; x.beginPath(); x.arc(c.x, c.y, ro, 0, 7); x.stroke(); x.restore(); };
+  const tl = (s, n, px) => tilde(s, n, px, MC.y, sz, w, ls);
+  const tinta = q => dibuja && punto(q.p, q.r, { col });
+  switch (i) {
+    case 0: { const s = 'trıbaı', px = ctr(s); T(s, px); tinta(tl(s, 2, px)); const q = tl(s, 5, px); return { p: q.p, r: q.r * 1.15 }; }
+    case 1: { // la o es un pin de ubicación
+      const s = 'gobıa', px = ctr(s), q = o('g', px); T('g', px); T('bıa', q.x0 + q.wo); tinta(tl(s, 3, px));
+      if (dibuja) { x.save(); x.fillStyle = col; x.beginPath(); x.arc(q.c.x, q.c.y - sz * .05, q.ro * 1.05, Math.PI * .8, Math.PI * 2.2);
+        x.lineTo(q.c.x, MC.y + sz * .1); x.closePath(); x.fill(); x.restore(); }
+      return { p: P(q.c.x, q.c.y - sz * .05), r: q.ro * .46 };
+    }
+    case 2: { // la o es una lupa
+      const s = 'laudos', px = ctr(s), q = o('laud', px); T('laud', px); T('s', q.x0 + q.wo + sz * .02);
+      anilloO(q.c, q.ro * .92, sz * .085);
+      if (dibuja) { x.save(); x.strokeStyle = col; x.lineCap = 'round'; x.lineWidth = sz * .085; x.beginPath();
+        const a = Math.PI * .25; x.moveTo(q.c.x + Math.cos(a) * q.ro * 1.05, q.c.y + Math.sin(a) * q.ro * 1.05);
+        x.lineTo(q.c.x + Math.cos(a) * q.ro * 1.75, q.c.y + Math.sin(a) * q.ro * 1.75); x.stroke(); x.restore(); }
+      return { p: q.c, r: q.ro * .42 };
+    }
+    case 3: { // fiel de balanza sobre la palabra: se nivela al llegar el punto
+      const s = 'kelsen', px = ctr(s), ww = wd(s, w, sz, ls); T(s, px);
+      const ang = .16 * Math.exp(-u * 6) * Math.cos(u * 14) * (u > 0 ? 1 : 0) + (u <= 0 ? .16 : 0);
+      const piv = P(MC.x, MC.y - sz * 1.02);
+      if (dibuja) {
+        x.save(); x.fillStyle = col; x.strokeStyle = col; x.lineWidth = sz * .045; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(piv.x - sz * .09, piv.y + sz * .2); x.lineTo(piv.x + sz * .09, piv.y + sz * .2); x.lineTo(piv.x, piv.y); x.closePath(); x.fill();
+        x.translate(piv.x, piv.y); x.rotate(ang); x.beginPath(); x.moveTo(-ww * .42, 0); x.lineTo(ww * .42, 0); x.stroke();
+        for (const sgn of [-1, 1]) { x.save(); x.translate(sgn * ww * .42, 0); x.rotate(-ang); x.lineWidth = sz * .02;
+          x.beginPath(); x.moveTo(0, 0); x.lineTo(-sz * .1, sz * .2); x.moveTo(0, 0); x.lineTo(sz * .1, sz * .2); x.stroke();
+          x.beginPath(); x.arc(0, sz * .2, sz * .11, 0, Math.PI); x.fill(); x.restore(); }
+        x.restore();
+      }
+      return { p: P(piv.x, piv.y - sz * .06), r: sz * .06 };
+    }
+    case 4: { // la o es un hocico
+      const s = 'porkıa', px = ctr(s), q = o('p', px); T('p', px); T('rkıa', q.x0 + q.wo + sz * .03); tinta(tl('p' + 'o' + 'rkıa', 4, px + sz * .03));
+      if (dibuja) { x.save(); x.fillStyle = col; x.beginPath(); x.ellipse(q.c.x + sz * .015, q.c.y, q.ro * 1.2, q.ro * .98, 0, 0, 7); x.fill();
+        x.fillStyle = col === INK ? IV : INK; x.beginPath(); x.ellipse(q.c.x - q.ro * .38, q.c.y, q.ro * .2, q.ro * .32, 0, 0, 7); x.fill(); x.restore(); }
+      return { p: P(q.c.x + q.ro * .43, q.c.y), r: q.ro * .24 };
+    }
+    case 5: { // la o de «moto» es el faro
+      const s = 'mımotoya', px = ctr(s), q = o('mım', px); T('mım', px); T('toya', q.x0 + q.wo); tinta(tl(s, 1, px));
+      anilloO(q.c, q.ro * .92, sz * .085);
+      if (dibuja) { x.save(); x.globalAlpha = .55 * cl(u / .15); x.fillStyle = TEAL; x.beginPath(); x.moveTo(q.c.x, q.c.y);
+        x.lineTo(q.c.x - sz * .55, MC.y - sz * 1.35); x.lineTo(q.c.x + sz * .55, MC.y - sz * 1.35); x.closePath();
+        const gr = x.createLinearGradient(0, q.c.y, 0, MC.y - sz * 1.35); gr.addColorStop(0, 'rgba(0,215,202,.5)'); gr.addColorStop(1, 'rgba(0,215,202,0)');
+        x.fillStyle = gr; x.fill(); x.restore(); }
+      return { p: q.c, r: q.ro * .5, glow: 1.4 };
+    }
+    case 6: { const s = 'INPLUX', sz2 = 210, px = MC.x - (wd(s, 800, sz2, -6) + sz2 * .2) / 2;
+      dibuja && txt(s, px, MC.y, sz2, 800, col, 1, 'left', -6);
+      return { p: P(px + wd(s, 800, sz2, -6) + sz2 * .1, MC.y - sz2 * .09), r: sz2 * .09 }; }
+  }
+}
+function guias(p, t, t0, col) {
+  const k = seg(t, t0, t0 + .45); if (k <= 0 || k >= 1) return;
+  x.save(); x.globalAlpha = .5 * (1 - k); x.strokeStyle = col; x.lineWidth = 1.5;
+  x.beginPath(); x.moveTo(0, p.y); x.lineTo(W, p.y); x.moveTo(p.x, 0); x.lineTo(p.x, H); x.stroke();
+  x.beginPath(); x.arc(p.x, p.y, 120 + 40 * k, 0, 7); x.stroke(); x.restore();
+}
+function marcas(t) {
+  const i = Math.min(6, Math.floor((t - M0) / MP)); if (i < 0) return null;
+  const t0 = M0 + i * MP, u = t - t0, kin = back(seg(t, t0, t0 + .2), 1.6);
+  const salida = i === 6 ? eio(seg(t, 10.12, 10.3)) : 0;
+  const info = marca(i, u, INK, false);
+  x.save(); x.translate(info.p.x, info.p.y); x.scale(lerp(.86, 1, kin) * (1 - salida * .9), lerp(.86, 1, kin) * (1 - salida * .9)); x.translate(-info.p.x, -info.p.y);
+  x.globalAlpha = cl(seg(t, t0, t0 + .08)) * (1 - salida);
+  marca(i, u, INK, true); x.restore(); x.globalAlpha = 1;
+  guias(info.p, t, t0, TEAL);
+  // rótulo: sector + estado
+  const m = MARCAS[i], ka = eo(seg(t, t0 + .04, t0 + .22));
+  x.save(); x.globalAlpha = ka * (1 - salida); const yy = 1500 + (1 - ka) * 30;
+  txt(m.sec, 110, yy, 58, 700, INK, 1, 'left', -1); txt(m.est, 120 + wd(m.sec, 700, 58, -1) + 10, yy, 36, 500, MUT); x.restore();
+  // el punto: salta de la marca anterior (o de la cabecera) a esta
+  const prev = i === 0 ? { p: CAB.aPantalla(6.5, CAB.tildeLocal().p), r: CAB.rt() * .46 } : marca(i - 1, 9, INK, false);
+  const ks = seg(t, t0 - .06, t0 + .14);
+  let d;
+  if (ks < 1) { const sj = salto(prev.p, info.p, ks, 120); d = { ...sj, r: lerp(prev.r, info.r, ks) }; }
+  else { const im = impacto(t, t0 + .14, .4); d = { p: info.p, ...im, r: info.r * (1 + .06 * pulso(t)) }; }
+  anillo(info.p, t, t0 + .14, info.r, info.r * 3.2);
+  return { ...d, glow: info.glow || 0, punto: info.p, r0: info.r };
+}
+
+/* ================================================================ 5 · GIRO (10,25–10,9) y 6 · TRIBAI (10,9–13,0) */
+const TOG = { w: 150, h: 76 };
+const CARD_R = { x: 150, y: 650, w: 780, h: 880 };
+const togCard = P(CARD_R.x + CARD_R.w - 50 - 110 + 28, 990);  // centro del punto «encendido» en la fila de vigencia
+function interruptor(t, th) {
+  const ip = marca(6, 9, INK, false).p;
+  // 10,25–10,4: la pista nace del punto; 10,45–10,6: el punto se desliza; 10,85–11,05: viaja a la tarjeta
+  const kn = eo(seg(t, 10.22, 10.4)), kd = eio(seg(t, 10.45, 10.6)), kv = eio(seg(t, 10.85, 11.05));
+  const sc = lerp(1, 110 / TOG.w, kv);
+  const izq = P(ip.x, ip.y), cen0 = P(ip.x + (TOG.w - TOG.h) / 2, ip.y);
+  const cen = plerp(cen0, P(togCard.x - (TOG.w - TOG.h) / 2 * sc, togCard.y), kv);
+  const w = lerp(TOG.h, TOG.w, kn) * sc, h = TOG.h * sc;
+  const x0 = cen.x - (TOG.w * sc) / 2;
+  x.save(); x.fillStyle = th.track; x.globalAlpha = cl(kn * 3); rr(x0, cen.y - h / 2, w, h, h / 2); x.fill(); x.restore();
+  const pr = P(x0 + h / 2 + (TOG.w * sc - h) * kd, cen.y);
+  return { p: kn > 0 ? pr : izq, r: lerp(marca(6, 9, INK, false).r, 26 * sc, kn), cen, sc };
+}
+function tarjeta(t, kv) {  // tarjeta de consulta de Tribai, armada en vivo
+  const C = CARD_R, a = cl(kv);
+  if (a <= 0) return null;
+  x.save(); x.globalAlpha = a; x.translate(togCard.x, togCard.y); const s = lerp(.7, 1, eo(kv)); x.scale(s, s); x.translate(-togCard.x, -togCard.y);
+  rr(C.x, C.y, C.w, C.h, 44); x.fillStyle = CARD; x.fill(); x.strokeStyle = LINE_D; x.lineWidth = 2; x.stroke();
+  const L = C.x + 50, R = C.x + C.w - 50;
+  txt('TRIBAI · CONSULTA TRIBUTARIA', L, C.y + 76, 26, 600, MUT_D, 1, 'left', 4);
+  rr(L, C.y + 110, R - L, 150, 26); x.fillStyle = CARD2; x.fill();
+  const q1 = '¿Sigue vigente el art. 383', q2 = 'del Estatuto Tributario?', kq = seg(t, 10.95, 11.55), nq = Math.floor((q1.length + q2.length) * kq);
+  txt(q1.slice(0, nq), L + 30, C.y + 175, 40, 500, IV); txt(q2.slice(0, Math.max(0, nq - q1.length)), L + 30, C.y + 228, 40, 500, IV);
+  // fila 1: vigencia (el interruptor es el que llegó del giro)
+  txt('Art. 383 ET', L, 1004, 42, 500, MUT_D); txt('Vigente', togCard.x - 110, 1004, 42, 600, TEAL, seg(t, 11.0, 11.2), 'right');
+  x.fillStyle = LINE_D; x.fillRect(L, 1050, R - L, 2);
+  // fila 2: confianza (el punto es la perilla)
+  const kc = eio(seg(t, 11.85, 12.3)), pct = Math.round(88 * kc);
+  txt('Confianza', L, 1120, 42, 500, MUT_D); txt(pct + ' %' + (kc >= 1 ? ' · Alta' : ''), R, 1120, 42, 600, IV, seg(t, 11.7, 11.85), 'right');
+  x.fillStyle = LINE_D; x.fillRect(L, 1165, R - L, 6); x.fillStyle = TEAL; x.fillRect(L, 1165, (R - L) * .88 * kc, 6);
+  x.fillStyle = LINE_D; x.fillRect(L, 1215, R - L, 2);
+  // fila 3: cálculo 7/7
+  const n7 = Math.floor(7 * seg(t, 12.2, 12.5) + .001);
+  txt('Cálculo', L, 1282, 42, 500, MUT_D); txt(n7 + '/7 coincidencias', R, 1282, 42, 600, IV, seg(t, 12.15, 12.25), 'right');
+  for (let k = 0; k < 7; k++) { rr(L + k * 44, 1306, 32, 32, 8); x.fillStyle = k < n7 ? TEAL : LINE_D; x.fill(); }
+  // fila 4: fuentes
+  const F4 = ['Estatuto Tributario', 'Doctrina DIAN', 'Jurisprudencia', 'Normograma DIAN'];
+  const nf = F4.filter((_, k) => t >= 12.35 + k * .08).length;
+  txt(nf + (nf === 1 ? ' fuente verificada' : ' fuentes verificadas'), L, 1400, 36, 600, IV, seg(t, 12.33, 12.4));
+  F4.forEach((f, k) => { const kk = back(seg(t, 12.35 + k * .08, 12.5 + k * .08)); if (kk <= 0) return;
+    const cw = wd(f, 500, 28) + 36, px = L + (k % 2) * 330, py = 1425 + Math.floor(k / 2) * 0;
+    x.save(); x.globalAlpha = cl(kk); x.translate(px + (k >= 2 ? 0 : 0), py + (k >= 2 ? 52 : 0)); x.scale(kk, kk);
+    rr(0, 0, cw, 44, 22); x.strokeStyle = TEAL; x.lineWidth = 2; x.stroke(); txt(f, 18, 31, 28, 500, IV); x.restore(); });
+  x.restore();
+  return { slider0: P(L, 1168), slider1: P(L + (R - L) * .88, 1168), boton: P(C.x + C.w / 2, C.y + C.h + 10) };
+}
+function pieTribai(t) { txt('app.tribai.co · captura del 11-nov-2026', 540, 1640, 32, 500, MUT, seg(t, 11.1, 11.4) * (1 - seg(t, 12.9, 13.05)), 'center', 1); }
+
+/* ================================================================ 7 · PARED (13,0–14,3) */
+function pared(t, dibujaTarjeta) {
+  const kz = eio(seg(t, 13.0, 13.4)), s = lerp(1, .2, kz), kx = ei(seg(t, 13.75, 14.25));
+  const c = P(540, 1090);
+  x.save();
+  x.translate(c.x, c.y - kx * 2600); x.rotate(-.5 * kx); x.transform(1, 0, -.35 * kx, 1, 0, 0); x.scale(s, s); x.translate(-c.x, -c.y);
+  if (kz > 0) {
+    const C = CARD_R;
+    for (let j = -7; j <= 7; j++) for (let i = -5; i <= 5; i++) {
+      if (!i && !j) continue;
+      const px = C.x + i * (C.w + 70), py = C.y + j * (C.h + 70), h = (i * 73856093 ^ j * 19349663) >>> 0;
+      rr(px, py, C.w, C.h, 44); x.fillStyle = CARD; x.fill();
+      x.fillStyle = LINE_D; for (let k = 0; k < 6; k++) x.fillRect(px + 50, py + 120 + k * 120, (C.w - 100) * (.4 + ((h >> k) & 7) / 12), 26);
+      punto(P(px + C.w - 90, py + 160 + ((h >> 4) % 6) * 110), 30, { col: TEAL });
+    }
+  }
+  dibujaTarjeta();
+  x.restore();
+  // rótulo de la pared
+  const ka = eo(seg(t, 13.3, 13.5)) * (1 - seg(t, 13.75, 13.9));
+  if (ka > 0) { x.save(); x.globalAlpha = ka; const tw = wd('Cada respuesta, con su fuente.', 700, 62, -1) + 80;
+    rr(540 - tw / 2, 1180, tw, 120, 14); x.fillStyle = INK; x.fill(); txt('Cada respuesta, con su fuente.', 540, 1262, 62, 700, IV, 1, 'center', -1); x.restore(); }
+  return { s, kx, map: p => { // dónde queda en pantalla un punto de la tarjeta central
+    const q = P((p.x - c.x) * s, (p.y - c.y) * s); const q2 = P(q.x - .35 * kx * q.y, q.y);
+    const ca = Math.cos(-.5 * kx), sa = Math.sin(-.5 * kx); return P(c.x + q2.x * ca - q2.y * sa, c.y - kx * 2600 + q2.x * sa + q2.y * ca);
+  } };
+}
+
+/* ================================================================ 9 · PALABRAS (15,9–20,0) */
+const P0 = 15.9, PP = .82;
+const PALABRAS = ['ımpuesto', 'munıcıpıo', 'laudo', 'vıgente', 'cerdo'];
+const WC = P(540, 1060), WSZ = 210;
+function palabra(i, u, dibuja, k = 1) {
+  const s = PALABRAS[i], w = 700, ls = -6, sz = i === 1 ? 180 : WSZ, px = WC.x - wd(s, w, sz, ls) / 2;
+  const ys = WC.y + (1 - k) * 90;
+  if (dibuja && i !== 2 && i !== 4) txt(s, px, ys, sz, w, IV, cl(k * 2), 'left', ls);
+  const tl = n => tilde(s, n, px, ys, sz, w, ls);
+  const tinta = n => { if (!dibuja) return; const q = tl(n); punto(q.p, q.r, { col: IV, a: cl(k * 2) }); };
+  const o = pre => { const a = px + wd(pre, w, sz, ls), wo = wd('o', w, sz, ls); return { x0: a, wo, c: P(a + wo / 2, ys - sz * .255), ro: wo * .44 }; };
+  switch (i) {
+    case 0: { const q = tl(0); return { p: q.p, r: q.r * 1.5, moneda: true }; }                 // moneda que gira y cae como tilde
+    case 1: { tinta(0); tinta(6); const q = tl(4); return { p: P(q.p.x, q.p.y - q.r * .4), r: q.r * 1.25, pin: true }; }  // pin
+    case 2: { const q = o('laud'); if (dibuja) txt('laud', px, ys, sz, w, IV, cl(k * 2), 'left', ls);
+      return { p: q.c, r: q.ro * 1.02, sello: true }; }                                          // la o es un sello
+    case 3: { const q = tl(1); return { p: q.p, r: q.r * 1.2, vivo: true }; }                   // indicador en vivo
+    case 4: { const q = o('cerd'); if (dibuja) { txt('cerd', px, ys, sz, w, IV, cl(k * 2), 'left', ls);
+        x.save(); x.globalAlpha = cl(k * 2); x.fillStyle = IV; const wob = 1 + .08 * Math.exp(-u * 6) * Math.sin(u * 30);
+        x.beginPath(); x.ellipse(q.c.x + sz * .03, q.c.y, q.ro * 1.25 * wob, q.ro * 1.02 / wob, 0, 0, 7); x.fill();
+        x.fillStyle = INK; x.beginPath(); x.ellipse(q.c.x - q.ro * .38 + sz * .03, q.c.y, q.ro * .2, q.ro * .32, 0, 0, 7); x.fill(); x.restore(); }
+      return { p: P(q.c.x + q.ro * .44 + sz * .03, q.c.y), r: q.ro * .23 }; }
+  }
+}
+function palabras(t) {
+  const i = Math.min(4, Math.floor((t - P0) / PP)); if (i < 0) return null;
+  const t0 = P0 + i * PP, u = t - t0, k = eo(seg(t, t0, t0 + .16));
+  const sale = i === 4 ? eio(seg(t, 19.85, 20.0)) : 0;
+  x.save(); x.globalAlpha = 1 - sale;
+  const info = palabra(i, u, true, k); x.restore();
+  const prev = i === 0 ? { p: CAB.aPantalla(15.6, CAB.tildeLocal().p), r: CAB.rt() } : palabra(i - 1, 9, false);
+  const ks = seg(t, t0 - .05, t0 + .2);
+  let d = ks < 1 ? { ...salto(prev.p, info.p, ks, 150), r: lerp(prev.r, info.r, ks) } : { p: info.p, ...impacto(t, t0 + .2, .4), r: info.r };
+  if (info.sello && ks >= 1) { // el sello baja y estampa
+    const ks2 = seg(t, t0 + .2, t0 + .42); d.r = info.r * lerp(1.5, 1, ei(ks2)); const im = impacto(t, t0 + .42, .35); d.sx = im.sx; d.sy = im.sy;
+    anillo(info.p, t, t0 + .42, info.r, info.r * 1.8, TEAL, .4, 4);
+  }
+  if (info.moneda && ks >= 1) d.sx *= Math.abs(Math.cos(seg(t, t0 + .2, t0 + .6) * Math.PI * 3));
+  return { ...d, info, t0, u };
+}
+function adornoPalabra(d, t) {   // lo que el punto «es» en cada palabra
+  if (!d) return;
+  const { info } = d;
+  if (info.pin) { x.save(); x.fillStyle = TEAL; x.beginPath(); x.moveTo(d.p.x - d.r * .8, d.p.y + d.r * .55); x.lineTo(d.p.x, d.p.y + d.r * 2.1);
+    x.lineTo(d.p.x + d.r * .8, d.p.y + d.r * .55); x.fill(); x.restore(); punto(P(d.p.x, d.p.y + d.r * .2), d.r * .34, { col: INK }); }
+  if (info.sello) { x.save(); x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.arc(d.p.x, d.p.y, d.r * .72, 0, 7); x.stroke();
+    x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(d.p.x - d.r * .3, d.p.y); x.lineTo(d.p.x - d.r * .05, d.p.y + d.r * .25); x.lineTo(d.p.x + d.r * .35, d.p.y - d.r * .25); x.stroke(); x.restore(); }
+  if (info.vivo) for (let k = 0; k < 2; k++) anillo(d.p, ((t - d.t0) % .5) + d.t0 + k * .25, d.t0 + .2 + k * .25, d.r, d.r * 3, TEAL, .5, 3);
+  if (info.moneda) { x.save(); x.globalAlpha = .9; txt('$', d.p.x, d.p.y + d.r * .38, d.r * 1.1, 800, INK, Math.abs(d.sx), 'center'); x.restore(); }
+}
+
+/* ================================================================ 10–12 · CUENTA, TRAMA Y FIRMA (20,0–31,0) */
+const PASOS = [[20.0, 1], [20.25, 2], [20.5, 4], [20.75, 8], [21.0, 16], [21.5, 64], [22.0, 256], [22.5, 1024], [23.0, 5447]];
+const R0 = CEL * .27;
+let PRO = null;
+function prepararCuenta() {
+  const i = Math.round((770 - CEL / 2) / CEL), j = Math.round((1140 - CEL / 2) / CEL);
+  PRO = { i, j, p: P(i * CEL + CEL / 2, j * CEL + CEL / 2) };
+}
+function zoomCuenta(t) {
+  const Z = n => Math.max(1, Math.sqrt(W * H / (CEL * CEL * n)));
+  let k = 0; for (let q = 0; q < PASOS.length; q++) if (t >= PASOS[q][0]) k = q;
+  const z0 = k ? Z(PASOS[k - 1][1]) : Z(1) * 1.4, z1 = Z(PASOS[k][1]);
+  let z = Math.exp(lerp(Math.log(z0), Math.log(z1), eo(seg(t, PASOS[k][0], PASOS[k][0] + .2))));
+  if (t >= 23.0) z = lerp(z, 1, eio(seg(t, 23.0, 23.3)));
+  return { z, n: PASOS[k][1], k };
+}
+function cuentaYTrama(t) {
+  x.fillStyle = INK; x.fillRect(0, 0, W, H);
+  const { z, n } = zoomCuenta(t), Pp = PRO.p;
+  const i0 = Math.max(0, Math.floor(PRO.i - Pp.x / (CEL * z)) - 1), i1 = Math.min(COLS - 1, Math.ceil(PRO.i + (W - Pp.x) / (CEL * z)) + 1);
+  const j0 = Math.max(0, Math.floor(PRO.j - Pp.y / (CEL * z)) - 1), j1 = Math.min(FILAS - 1, Math.ceil(PRO.j + (H - Pp.y) / (CEL * z)) + 1);
+  const rBase = Math.min(R0 * z, 30);
+  const barrido = seg(t, 27.9, 28.9), velo = 1 - .62 * eo(seg(t, 27.4, 27.9));
+  x.fillStyle = IV;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    if (i === PRO.i && j === PRO.j) continue;
+    const sxp = Pp.x + (i - PRO.i) * CEL * z, syp = Pp.y + (j - PRO.j) * CEL * z;
+    let r = rBase;
+    // la cuenta: cada paso nace con un pop
+    const dd = Math.hypot(sxp - Pp.x, syp - Pp.y);
+    if (t < 23.3) r *= back(seg(t, 20.0 + dd / 2600, 20.0 + dd / 2600 + .2));
+    // onda (23,3–24,6)
+    if (t > 23.3 && t < 24.7) r *= 1 + .9 * Math.exp(-Math.pow(dd - 1700 * (t - 23.3), 2) / (2 * 90 * 90));
+    // la trama de bustos (24,35–25,3), de arriba abajo
+    const b = TRAMA[j * COLS + i], km = cl((t - (24.35 + .55 * syp / H)) / .45), sk = km * km * (3 - 2 * km);
+    const rImg = b > .04 ? CEL * .5 * Math.sqrt(b) : CEL * .07;
+    r = lerp(r, rImg, sk);
+    let a = lerp(1, b > .04 ? 1 : .35, sk) * velo;
+    if (barrido > 0 && barrido < 1) a = Math.min(1, a * (1 + 1.2 * Math.exp(-Math.pow((sxp + syp * .6) - lerp(-400, 2600, barrido), 2) / (2 * 160 * 160))));
+    if (r < .4) continue;
+    x.globalAlpha = a; x.beginPath(); x.arc(sxp, syp, r, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  // caja de la cifra
+  if (t < 24.3) {
+    const s = n === 5447 ? '5.447' : n.toLocaleString('es-CO').replace(/,/g, '.'), lab = n === 1 ? 'documento' : 'documentos';
+    const ka = eo(seg(t, 20.0, 20.15)) * (1 - seg(t, 24.0, 24.3));
+    const bw = Math.max(wd(s, 700, 150, -4), wd(lab, 500, 44)) + 110;
+    x.save(); x.globalAlpha = ka; rr(540 - bw / 2, 800, bw, 260, 14); x.fillStyle = INK; x.fill();
+    txt(s, 540, 960, 150, 700, IV, 1, 'center', -4); txt(lab, 540, 1025, 44, 500, MUT_D, 1, 'center'); x.restore();
+  }
+  return { z, rBase };
+}
+function cierreYFirma(t) {
+  // frase (24,9–27,4)
+  const ka = (1 - seg(t, 27.3, 27.5));
+  if (t > 24.85 && ka > 0) {
+    x.save(); x.globalAlpha = ka;
+    rise('5.447 documentos.', 90, 1560, 46, 500, MUT_D, 24.9, t, { st: .015, d: .25, dy: 40 });
+    rise('La siguiente pregunta', 90, 1665, 82, 700, IV, 25.15, t, { st: .015, d: .25, dy: 50, ls: -2 });
+    rise('es la suya', 90, 1757, 82, 700, IV, 25.4, t, { st: .02, d: .25, dy: 50, ls: -2 });
+    x.restore();
+  }
+  // firma (27,6–31,0)
+  if (t > 27.55) {
+    rise('INPLUX', 540 - wd('INPLUX', 800, 170, -5) / 2, 900, 170, 800, IV, 27.6, t, { st: .03, d: .3, dy: 80, ls: -5 });
+    txt('Buscadores · Asistentes · Productos', 540, 990, 42, 500, '#d8d2c8', eo(seg(t, 27.9, 28.2)), 'center');
+    const w1 = wd('inplux', 600, 56), w2 = wd('co', 600, 56), g = 34, x0 = 540 - (w1 + g + w2) / 2;
+    const k3 = eo(seg(t, 28.05, 28.3));
+    txt('inplux', x0, 1100 + (1 - k3) * 30, 56, 600, IV, k3); txt('co', x0 + w1 + g, 1100 + (1 - k3) * 30, 56, 600, IV, k3);
+  }
+}
+function puntoFinal(t, cz) {
+  const suya = P(90 + wd('es la suya', 700, 82, -2) + 22, 1757 - 14);
+  const w1 = wd('inplux', 600, 56), w2 = wd('co', 600, 56), dom = P(540 - (w1 + 34 + w2) / 2 + w1 + 17, 1100 - 11);
+  let d;
+  if (t < 25.85) d = { p: PRO.p, sx: 1, sy: 1, r: lerp(cz.rBase * 1.15, 8, seg(t, 23.0, 23.3)) * (1 + .15 * pulso(t)) };
+  else if (t < 26.1) d = { ...salto(PRO.p, suya, seg(t, 25.85, 26.1), 160), r: lerp(8, 11, seg(t, 25.85, 26.1)) };
+  else if (t < 28.0) d = { p: suya, ...impacto(t, 26.1, .45), r: 11 };
+  else if (t < 28.3) d = { ...salto(suya, dom, seg(t, 28.0, 28.3), 300), r: 11 };
+  else d = { p: dom, ...impacto(t, 28.3, .45), r: 11 * (1 + .12 * pulso(t)) };
+  if (t < 20.1) { // llega desde la última palabra
+    const prev = palabra(4, 9, false); const sj = salto(prev.p, PRO.p, seg(t, 19.9, 20.1), 120); d = { ...sj, r: lerp(prev.r, cz.rBase, seg(t, 19.9, 20.1)) };
+  }
+  anillo(suya, t, 26.1, 11, 70); anillo(dom, t, 28.3, 11, 70);
+  punto(d.p, d.r, { sx: d.sx, sy: d.sy, glow: 1.2 });
+}
+
+/* ================================================================ cuadro */
+const LUZ = { bg: IV, fg: INK, mut: MUT, track: TRACK_L }, SOMBRA = { bg: INK, fg: IV, mut: MUT_D, track: LINE_D };
+function render(t) {
+  if (t >= 31.0) t = 0;                                    // bucle: el último cuadro es el primero
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+  if (t < 2.45) { gancho(t); return; }
+  if (t < 5.0) { saludo(t); return; }
+  if (t < 10.55) {                                          // claro: cabecera + marcas + giro
+    x.fillStyle = IV; x.fillRect(0, 0, W, H);
+    let d = null;
+    if (t < 6.55) { cabecera(t, INK, MUT, t < 6.5); saludoPunto(t); return; }
+    cabecera(t, INK, MUT, false);
+    if (t < 10.25) d = marcas(t); else { marcas(Math.min(t, 10.3)); }
+    if (t >= 10.2) { const it = interruptor(t, LUZ); punto(it.p, it.r); return; }
+    if (d) punto(P(d.p.x, d.p.y + d.r * (1 - d.sy)), d.r, { sx: d.sx, sy: d.sy, glow: d.glow });
+    return;
+  }
+  if (t < 10.9) {                                           // el negro se abre desde el interruptor
+    const dib = th => { x.fillStyle = th.bg; x.fillRect(0, 0, W, H); cabecera(t, th.fg, th.mut, false); return interruptor(t, th); };
+    const it = dib(LUZ); const rc = 2300 * ei(seg(t, 10.55, 10.85));
+    x.save(); x.beginPath(); x.arc(it.cen.x, it.cen.y, rc, 0, 7); x.clip(); dib(SOMBRA); x.restore();
+    punto(it.p, it.r); return;
+  }
+  x.fillStyle = INK; x.fillRect(0, 0, W, H);
+  if (t < 14.3) {                                           // Tribai y la pared
+    cabecera(t, IV, MUT_D, false);
+    const kv = seg(t, 10.85, 11.05); let T = null;
+    const pr = pared(t, () => { T = tarjeta(t, kv); const it = interruptor(t, SOMBRA); if (t < 11.6) punto(it.p, it.r, { glow: 1 });
+      if (t >= 11.6 && T) { // el punto deja el interruptor (queda encendido, con punto de tinta) y va a la perilla, luego al botón
+        const it2 = interruptor(11.59, SOMBRA); punto(it2.p, it2.r * .9, { col: IV });
+        let d;
+        if (t < 11.82) d = { ...salto(it2.p, T.slider0, seg(t, 11.6, 11.82), 120), r: lerp(it2.r, 22, seg(t, 11.6, 11.82)) };
+        else if (t < 12.6) d = { p: plerp(T.slider0, T.slider1, eio(seg(t, 11.85, 12.3))), ...impacto(t, 11.82, .4), r: 22 };
+        else if (t < 12.82) d = { ...salto(T.slider1, P(540, 1495), seg(t, 12.6, 12.82), 140), r: 22 };
+        else d = { p: P(540, 1495), ...impacto(t, 12.82, .5), r: lerp(22, 30, seg(t, 12.82, 13.0)) };
+        if (t >= 12.62) { x.fillStyle = IV; x.beginPath(); x.arc(T.slider1.x, T.slider1.y, 18, 0, 7); x.fill(); }
+        anillo(P(540, 1495), t, 12.82, 30, 160);
+        if (t < 13.82) punto(d.p, d.r, { sx: d.sx, sy: d.sy, glow: 1 });
+      } });
+    pieTribai(t);
+    if (t >= 13.82) { // el punto se suelta de la pared y vuelve a la cabecera
+      const desde = pr.map(P(540, 1495));
+      const sj = salto(desde, CAB.aPantalla(14.5, CAB.tildeLocal().p), seg(t, 13.82, 14.45), 260);
+      punto(sj.p, lerp(30, CAB.rt(), seg(t, 13.82, 14.45)), { sx: sj.sx, sy: sj.sy, glow: 1 });
+    }
+    return;
+  }
+  if (t < 20.0) {
+    cabecera(t, IV, MUT_D, t < 15.95);
+    if (t < 15.95) { const im = impacto(t, 14.45, .45); const tp = CAB.aPantalla(t, CAB.tildeLocal().p), r = CAB.rt() * CAB.tr(t).s / .46 * .46;
+      punto(P(tp.x, tp.y), CAB.rt() * CAB.tr(t).s, { sx: im.sx, sy: im.sy, glow: 1 }); return; }
+    const d = palabras(t); if (d) { punto(P(d.p.x, d.p.y + d.r * (1 - d.sy) * .5), d.r, { sx: d.sx, sy: d.sy, glow: d.info.vivo ? 1.5 : .8 }); adornoPalabra(d, t); }
+    return;
+  }
+  const cz = cuentaYTrama(t); cierreYFirma(t); puntoFinal(t, cz);
+}
+/* entre 5,0 y 6,55 el punto vive en la tilde de «Construımos» */
+function saludoPunto(t) {
+  if (t < 5.3) { const L = salLayout(); const sj = salto(L.per, CAB.tilde0(), seg(t, 4.85, 5.3), 220); punto(sj.p, lerp(L.rc * L.k, CAB.rt(), seg(t, 4.85, 5.3)), { sx: sj.sx, sy: sj.sy }); return; }
+  const im = impacto(t, 5.3, .5), tp = CAB.aPantalla(t, CAB.tildeLocal().p);
+  anillo(tp, t, 5.3, CAB.rt(), CAB.rt() * 5);
+  punto(P(tp.x, tp.y + CAB.rt() * (1 - im.sy)), CAB.rt() * CAB.tr(t).s, { sx: im.sx, sy: im.sy });
+}
+
+/* desenfoque de movimiento: promedio de n subcuadros dentro de medio cuadro de obturador */
+function cuadro(t, n = 10) {
+  ox.setTransform(1, 0, 0, 1, 0, 0);
+  if (t >= 31.0 - .5 / FPS) n = 1;                         // el bucle es un corte limpio
+  if (n <= 1) { render(t); ox.globalAlpha = 1; ox.drawImage(work, 0, 0); return; }
+  const sh = .5 / FPS;
+  for (let k = 0; k < n; k++) { render(t + ((k + .5) / n - .5) * sh); ox.globalAlpha = 1 / (k + 1); ox.drawImage(work, 0, 0); }
+  ox.globalAlpha = 1;
+}
+window.DUR = DUR; window.render = render; window.cuadro = cuadro;
+if (location.search.includes('preview')) { document.body.classList.add('preview');
+  cargar().then(() => { const t0 = performance.now(); const loop = () => { cuadro(((performance.now() - t0) / 1000) % DUR, 1); requestAnimationFrame(loop); }; loop(); }); }
+else cargar();
+</script></body></html>
