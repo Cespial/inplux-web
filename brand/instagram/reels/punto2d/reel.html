@@ -140,9 +140,10 @@ function cifrasHojas(t, golpe) {
   txt('447', L.x0 + L.w5 + L.gap, L.cy, L.sz, L.w, INK, 1, 'left', L.ls, cx2);
   cx2.globalCompositeOperation = 'source-atop'; cx2.fillStyle = IV;
   const u = t - golpe, top = L.cy - L.sz * .76;
-  for (let i = 0, yy = top; yy < L.cy + 4; i++, yy += 12) {
-    const dx = u > 0 ? Math.sin(i * 1.9 + u * 38) * 9 * Math.exp(-u * 5) * (1 - i / 30) : 0;
-    cx2.fillRect(0 + dx, yy, W, 2.2);
+  const gr = u > 0 ? 1.3 + 3.2 * Math.exp(-u * 4) : 0;   // grosor del renglón claro: 0 antes del golpe
+  if (gr > 0) for (let i = 0, yy = top; yy < L.cy + 4; i++, yy += 12) {
+    const dx = Math.sin(i * 1.9 + u * 38) * 11 * Math.exp(-u * 5) * (1 - i / 30);
+    cx2.fillRect(0 + dx, yy, W, gr);
   }
   cx2.globalCompositeOperation = 'source-over';
   const kb = u > 0 ? 1 + .025 * Math.exp(-u * 8) * Math.cos(u * 30) : 1;
@@ -157,12 +158,12 @@ function gancho(t) {
   x.save(); x.translate(L.sep.x, L.sep.y); x.scale(s, s); x.translate(-L.sep.x, -L.sep.y);
   cifrasHojas(t, golpe);
   txt('documentos', W / 2, L.cy + 190, 100, 700, INK, 1, 'center', -2);
-  txt('leídos para responder una pregunta', W / 2, L.cy + 262, 42, 500, MUT, 1, 'center');
+  txt('leídos para responder una pregunta', W / 2, L.cy + 272, 52, 500, MUT, 1, 'center');
   // el punto: cuelga, cae (1,0), aplasta, salpica, late
   let d, p, r = L.r;
   const arriba = P(L.sep.x, 330);
-  if (t < .55) { d = { p: P(arriba.x, arriba.y + 8 * Math.sin(t * 7)), sx: 1, sy: 1 }; }
-  else if (t < golpe) d = caida(P(arriba.x, arriba.y + 8 * Math.sin(.55 * 7)), L.sep, t, .55, golpe);
+  if (t < .55) { d = { p: P(arriba.x, arriba.y + 14 * Math.sin(t * 7)), sx: 1 - .06 * Math.cos(t * 7), sy: 1 + .06 * Math.cos(t * 7) }; }
+  else if (t < golpe) d = caida(P(arriba.x, arriba.y + 14 * Math.sin(.55 * 7)), L.sep, t, .55, golpe);
   else { const im = impacto(t, golpe, .55); d = { p: L.sep, ...im }; r *= 1 + .07 * pulso(t) * (t > 1.4); }
   // al aplastar, que apoye en la línea base
   p = P(d.p.x, d.p.y + r * (1 - d.sy));
@@ -229,10 +230,10 @@ function saludo(t) {
     if (t > 4.3) punto(comaW, L.rc * b.s, { col: INK });
   } else {
     for (const q of PART) {
-      const u = Math.max(0, t - 4.62 - q.d), a = 1 - cl(u / .3);
+      const u = Math.max(0, t - 4.62 - q.d), a = 1 - cl((u - .08) / .4);
       if (a <= 0) continue;
       x.globalAlpha = a; x.fillStyle = INK;
-      x.fillRect(q.x + q.vx * u * u * 2.2, q.y + q.vy * u * u * 2.2 + Math.sin(q.y * .05 + u * 20) * 6 * u, 4.2, 4.2);
+      x.fillRect(q.x + q.vx * u * u * 2.2, q.y + q.vy * u * u * 2.2 + Math.sin(q.y * .05 + u * 20) * 6 * u, 5.2, 5.2);
     }
     x.globalAlpha = 1;
   }
@@ -274,7 +275,7 @@ function cabecera(t, col, mut, conPunto, al = 1) {
   if (idx === 0) rise(PAL[0][0], 110, 1040, 172, 700, col, 5.15, t, { st: .03, d: .22, dy: 160, ls: -5 });
   else { const kn = eio(seg(t, t0 + .05, t0 + .33)); txt(PAL[idx][0], 110, 1040 + (1 - kn) * 200, 172, 700, col, kn, 'left', -5); }
   x.restore();
-  txt(PAL[idx][1], 114, 1110, 56, 500, mut, seg(t, t0 + .2, t0 + .45) * r.k, 'left');
+  txt(PAL[idx][1], 116, 1140, 58, 500, mut, seg(t, t0 + .45, t0 + .7) * (1 - r.k), 'left');
   x.restore();
 }
 
@@ -289,10 +290,10 @@ const MARCAS = [
   { n: 'MiMotoYa', sec: 'Movilidad', est: 'en desarrollo' },
   { n: 'INPLUX', sec: 'Desarrollo propio', est: 'inplux.co' },
 ];
-const MC = P(540, 1000), MSZ = 200;
+const MC = P(540, 1000), MSZ = 270;
 /* cada marca dibuja su palabra y devuelve dónde va el punto (y su radio); t local para el gesto */
 function marca(i, u, col, dibuja = true) {
-  const sz = i === 5 ? 168 : MSZ, w = 700, ls = -6;
+  const sz = i === 5 ? 205 : MSZ, w = 700, ls = -6;
   const ctr = s => MC.x - wd(s, w, sz, ls) / 2;
   const T = (s, px) => dibuja && txt(s, px, MC.y, sz, w, col, 1, 'left', ls);
   const o = (s, px) => { const a = px + wd(s, w, sz, ls); const wo = wd('o', w, sz, ls); return { x0: a, wo, c: P(a + wo / 2, MC.y - sz * .255), ro: wo * .44 }; };
@@ -333,8 +334,8 @@ function marca(i, u, col, dibuja = true) {
     case 4: { // la o es un hocico
       const s = 'porkıa', px = ctr(s), q = o('p', px); T('p', px); T('rkıa', q.x0 + q.wo + sz * .03); tinta(tl('p' + 'o' + 'rkıa', 4, px + sz * .03));
       if (dibuja) { x.save(); x.fillStyle = col; x.beginPath(); x.ellipse(q.c.x + sz * .015, q.c.y, q.ro * 1.2, q.ro * .98, 0, 0, 7); x.fill();
-        x.fillStyle = col === INK ? IV : INK; x.beginPath(); x.ellipse(q.c.x - q.ro * .38, q.c.y, q.ro * .2, q.ro * .32, 0, 0, 7); x.fill(); x.restore(); }
-      return { p: P(q.c.x + q.ro * .43, q.c.y), r: q.ro * .24 };
+        x.fillStyle = col === INK ? IV : INK; x.beginPath(); x.ellipse(q.c.x - q.ro * .4 + sz * .015, q.c.y, q.ro * .22, q.ro * .3, 0, 0, 7); x.fill(); x.restore(); }
+      return { p: P(q.c.x + q.ro * .4 + sz * .015, q.c.y), r: q.ro * .25 };
     }
     case 5: { // la o de «moto» es el faro
       const s = 'mımotoya', px = ctr(s), q = o('mım', px); T('mım', px); T('toya', q.x0 + q.wo); tinta(tl(s, 1, px));
@@ -345,7 +346,7 @@ function marca(i, u, col, dibuja = true) {
         x.fillStyle = gr; x.fill(); x.restore(); }
       return { p: q.c, r: q.ro * .5, glow: 1.4 };
     }
-    case 6: { const s = 'INPLUX', sz2 = 210, px = MC.x - (wd(s, 800, sz2, -6) + sz2 * .2) / 2;
+    case 6: { const s = 'INPLUX', sz2 = 236, px = MC.x - (wd(s, 800, sz2, -6) + sz2 * .2) / 2;
       dibuja && txt(s, px, MC.y, sz2, 800, col, 1, 'left', -6);
       return { p: P(px + wd(s, 800, sz2, -6) + sz2 * .1, MC.y - sz2 * .09), r: sz2 * .09 }; }
   }
@@ -368,7 +369,7 @@ function marcas(t) {
   // rótulo: sector + estado
   const m = MARCAS[i], ka = eo(seg(t, t0 + .04, t0 + .22));
   x.save(); x.globalAlpha = ka * (1 - salida); const yy = 1500 + (1 - ka) * 30;
-  txt(m.sec, 110, yy, 58, 700, INK, 1, 'left', -1); txt(m.est, 120 + wd(m.sec, 700, 58, -1) + 10, yy, 36, 500, MUT); x.restore();
+  txt(m.sec, 110, yy, 58, 700, INK, 1, 'left', -1); txt(m.est, 122 + wd(m.sec, 700, 58, -1) + 12, yy, 44, 500, MUT); x.restore();
   // el punto: salta de la marca anterior (o de la cabecera) a esta
   const prev = i === 0 ? { p: CAB.aPantalla(6.5, CAB.tildeLocal().p), r: CAB.rt() * .46 } : marca(i - 1, 9, INK, false);
   const ks = seg(t, t0 - .06, t0 + .14);
@@ -380,7 +381,7 @@ function marcas(t) {
 }
 
 /* ================================================================ 5 · GIRO (10,25–10,9) y 6 · TRIBAI (10,9–13,0) */
-const TOG = { w: 150, h: 76 };
+const TOG = { w: 210, h: 106 };
 const CARD_R = { x: 150, y: 650, w: 780, h: 880 };
 const togCard = P(CARD_R.x + CARD_R.w - 50 - 110 + 28, 990);  // centro del punto «encendido» en la fila de vigencia
 function interruptor(t, th) {
@@ -388,13 +389,13 @@ function interruptor(t, th) {
   // 10,25–10,4: la pista nace del punto; 10,45–10,6: el punto se desliza; 10,85–11,05: viaja a la tarjeta
   const kn = eo(seg(t, 10.22, 10.4)), kd = eio(seg(t, 10.45, 10.6)), kv = eio(seg(t, 10.85, 11.05));
   const sc = lerp(1, 110 / TOG.w, kv);
-  const izq = P(ip.x, ip.y), cen0 = P(ip.x + (TOG.w - TOG.h) / 2, ip.y);
+  const izq = P(ip.x, ip.y), cen0 = plerp(P(ip.x + (TOG.w - TOG.h) / 2, ip.y), P(W / 2, ip.y), eio(seg(t, 10.22, 10.5)));  // el interruptor viaja al centro
   const cen = plerp(cen0, P(togCard.x - (TOG.w - TOG.h) / 2 * sc, togCard.y), kv);
   const w = lerp(TOG.h, TOG.w, kn) * sc, h = TOG.h * sc;
   const x0 = cen.x - (TOG.w * sc) / 2;
   x.save(); x.fillStyle = th.track; x.globalAlpha = cl(kn * 3); rr(x0, cen.y - h / 2, w, h, h / 2); x.fill(); x.restore();
   const pr = P(x0 + h / 2 + (TOG.w * sc - h) * kd, cen.y);
-  return { p: kn > 0 ? pr : izq, r: lerp(marca(6, 9, INK, false).r, 26 * sc, kn), cen, sc };
+  return { p: kn > 0 ? pr : izq, r: lerp(marca(6, 9, INK, false).r, 38 * sc, kn), cen, sc };
 }
 function tarjeta(t, kv) {  // tarjeta de consulta de Tribai, armada en vivo
   const C = CARD_R, a = cl(kv);
@@ -410,12 +411,12 @@ function tarjeta(t, kv) {  // tarjeta de consulta de Tribai, armada en vivo
   txt('Art. 383 ET', L, 1004, 42, 500, MUT_D); txt('Vigente', togCard.x - 110, 1004, 42, 600, TEAL, seg(t, 11.0, 11.2), 'right');
   x.fillStyle = LINE_D; x.fillRect(L, 1050, R - L, 2);
   // fila 2: confianza (el punto es la perilla)
-  const kc = eio(seg(t, 11.85, 12.3)), pct = Math.round(88 * kc);
+  const kc = eio(seg(t, 11.85, 12.3)), pct = Math.round(88 * eio(seg(TC, 11.85, 12.3)));
   txt('Confianza', L, 1120, 42, 500, MUT_D); txt(pct + ' %' + (kc >= 1 ? ' · Alta' : ''), R, 1120, 42, 600, IV, seg(t, 11.7, 11.85), 'right');
   x.fillStyle = LINE_D; x.fillRect(L, 1165, R - L, 6); x.fillStyle = TEAL; x.fillRect(L, 1165, (R - L) * .88 * kc, 6);
   x.fillStyle = LINE_D; x.fillRect(L, 1215, R - L, 2);
   // fila 3: cálculo 7/7
-  const n7 = Math.floor(7 * seg(t, 12.2, 12.5) + .001);
+  const n7 = Math.floor(7 * seg(TC, 12.2, 12.5) + .001);
   txt('Cálculo', L, 1282, 42, 500, MUT_D); txt(n7 + '/7 coincidencias', R, 1282, 42, 600, IV, seg(t, 12.15, 12.25), 'right');
   for (let k = 0; k < 7; k++) { rr(L + k * 44, 1306, 32, 32, 8); x.fillStyle = k < n7 ? TEAL : LINE_D; x.fill(); }
   // fila 4: fuentes
@@ -433,7 +434,7 @@ function pieTribai(t) { txt('app.tribai.co · captura del 11-nov-2026', 540, 164
 
 /* ================================================================ 7 · PARED (13,0–14,3) */
 function pared(t, dibujaTarjeta) {
-  const kz = eio(seg(t, 13.0, 13.4)), s = lerp(1, .2, kz), kx = ei(seg(t, 13.75, 14.25));
+  const kz = eio(seg(t, 13.0, 13.4)), s = lerp(lerp(1, 1.17, eio(seg(t, 10.9, 11.5))), .2, kz), kx = ei(seg(t, 13.75, 14.25));
   const c = P(540, 1090);
   x.save();
   x.translate(c.x, c.y - kx * 2600); x.rotate(-.5 * kx); x.transform(1, 0, -.35 * kx, 1, 0, 0); x.scale(s, s); x.translate(-c.x, -c.y);
@@ -462,9 +463,9 @@ function pared(t, dibujaTarjeta) {
 /* ================================================================ 9 · PALABRAS (15,9–20,0) */
 const P0 = 15.9, PP = .82;
 const PALABRAS = ['ımpuesto', 'munıcıpıo', 'laudo', 'vıgente', 'cerdo'];
-const WC = P(540, 1060), WSZ = 210;
+const WC = P(540, 1060), WSZ = 270;
 function palabra(i, u, dibuja, k = 1) {
-  const s = PALABRAS[i], w = 700, ls = -6, sz = i === 1 ? 180 : WSZ, px = WC.x - wd(s, w, sz, ls) / 2;
+  const s = PALABRAS[i], w = 700, ls = -6, sz = Math.min(WSZ, WSZ * 880 / wd(s, 700, WSZ, -6)), px = WC.x - wd(s, w, sz, ls) / 2;
   const ys = WC.y + (1 - k) * 90;
   if (dibuja && i !== 2 && i !== 4) txt(s, px, ys, sz, w, IV, cl(k * 2), 'left', ls);
   const tl = n => tilde(s, n, px, ys, sz, w, ls);
@@ -477,7 +478,7 @@ function palabra(i, u, dibuja, k = 1) {
       return { p: q.c, r: q.ro * 1.02, sello: true }; }                                          // la o es un sello
     case 3: { const q = tl(1); return { p: q.p, r: q.r * 1.2, vivo: true }; }                   // indicador en vivo
     case 4: { const q = o('cerd'); if (dibuja) { txt('cerd', px, ys, sz, w, IV, cl(k * 2), 'left', ls);
-        x.save(); x.globalAlpha = cl(k * 2); x.fillStyle = IV; const wob = 1 + .08 * Math.exp(-u * 6) * Math.sin(u * 30);
+        x.save(); x.globalAlpha *= cl(k * 2); x.fillStyle = IV; const wob = 1 + .08 * Math.exp(-u * 6) * Math.sin(u * 30);
         x.beginPath(); x.ellipse(q.c.x + sz * .03, q.c.y, q.ro * 1.25 * wob, q.ro * 1.02 / wob, 0, 0, 7); x.fill();
         x.fillStyle = INK; x.beginPath(); x.ellipse(q.c.x - q.ro * .38 + sz * .03, q.c.y, q.ro * .2, q.ro * .32, 0, 0, 7); x.fill(); x.restore(); }
       return { p: P(q.c.x + q.ro * .44 + sz * .03, q.c.y), r: q.ro * .23 }; }
@@ -528,7 +529,7 @@ function zoomCuenta(t) {
 }
 function cuentaYTrama(t) {
   x.fillStyle = INK; x.fillRect(0, 0, W, H);
-  const { z, n } = zoomCuenta(t), Pp = PRO.p;
+  let { z, n } = zoomCuenta(t); const Pp = PRO.p;
   const i0 = Math.max(0, Math.floor(PRO.i - Pp.x / (CEL * z)) - 1), i1 = Math.min(COLS - 1, Math.ceil(PRO.i + (W - Pp.x) / (CEL * z)) + 1);
   const j0 = Math.max(0, Math.floor(PRO.j - Pp.y / (CEL * z)) - 1), j1 = Math.min(FILAS - 1, Math.ceil(PRO.j + (H - Pp.y) / (CEL * z)) + 1);
   const rBase = Math.min(R0 * z, 30);
@@ -555,11 +556,12 @@ function cuentaYTrama(t) {
   x.globalAlpha = 1;
   // caja de la cifra
   if (t < 24.3) {
+    const nT = zoomCuenta(Math.max(20, TC)).n; n = nT;
     const s = n === 5447 ? '5.447' : n.toLocaleString('es-CO').replace(/,/g, '.'), lab = n === 1 ? 'documento' : 'documentos';
     const ka = eo(seg(t, 20.0, 20.15)) * (1 - seg(t, 24.0, 24.3));
-    const bw = Math.max(wd(s, 700, 150, -4), wd(lab, 500, 44)) + 110;
-    x.save(); x.globalAlpha = ka; rr(540 - bw / 2, 800, bw, 260, 14); x.fillStyle = INK; x.fill();
-    txt(s, 540, 960, 150, 700, IV, 1, 'center', -4); txt(lab, 540, 1025, 44, 500, MUT_D, 1, 'center'); x.restore();
+    const bw = Math.max(wd(s, 700, 210, -6), wd(lab, 500, 56)) + 120;
+    x.save(); x.globalAlpha = ka; rr(540 - bw / 2, 740, bw, 350, 18); x.fillStyle = INK; x.fill();
+    txt(s, 540, 960, 210, 700, IV, 1, 'center', -6); txt(lab, 540, 1045, 56, 500, MUT_D, 1, 'center'); x.restore();
   }
   return { z, rBase };
 }
@@ -658,13 +660,16 @@ function render(t) {
 /* entre 5,0 y 6,55 el punto vive en la tilde de «Construımos» */
 function saludoPunto(t) {
   if (t < 5.3) { const L = salLayout(); const sj = salto(L.per, CAB.tilde0(), seg(t, 4.85, 5.3), 220); punto(sj.p, lerp(L.rc * L.k, CAB.rt(), seg(t, 4.85, 5.3)), { sx: sj.sx, sy: sj.sy }); return; }
-  const im = impacto(t, 5.3, .5), tp = CAB.aPantalla(t, CAB.tildeLocal().p);
-  anillo(tp, t, 5.3, CAB.rt(), CAB.rt() * 5);
-  punto(P(tp.x, tp.y + CAB.rt() * (1 - im.sy)), CAB.rt() * CAB.tr(t).s, { sx: im.sx, sy: im.sy });
+  const im = t < 6.12 ? impacto(t, 5.3, .5) : impacto(t, 6.12, .45), tp = CAB.aPantalla(t, CAB.tildeLocal().p);
+  const kh = seg(t, 5.88, 6.12), alto = 90 * Math.sin(Math.PI * kh);   // salto en el pulso
+  anillo(tp, t, 5.3, CAB.rt(), CAB.rt() * 5); anillo(tp, t, 6.12, CAB.rt(), CAB.rt() * 4);
+  punto(P(tp.x, tp.y - alto + CAB.rt() * (1 - im.sy)), CAB.rt() * CAB.tr(t).s, { sx: kh > 0 && kh < 1 ? .85 : im.sx, sy: kh > 0 && kh < 1 ? 1.2 : im.sy });
 }
 
+let TC = 0;   // tiempo del centro del cuadro: lo usan los textos que cambian de golpe
 /* desenfoque de movimiento: promedio de n subcuadros dentro de medio cuadro de obturador */
 function cuadro(t, n = 10) {
+  TC = t;
   ox.setTransform(1, 0, 0, 1, 0, 0);
   if (t >= 31.0 - .5 / FPS) n = 1;                         // el bucle es un corte limpio
   if (n <= 1) { render(t); ox.globalAlpha = 1; ox.drawImage(work, 0, 0); return; }
