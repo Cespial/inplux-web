@@ -257,13 +257,13 @@ const CAB = {
     if (t > 13.9) k = 1 - eio(seg(t, 14.0, 14.4)) + eio(seg(t, 15.55, 15.95));
     return { s: lerp(1, .46, k), ox: lerp(110, 90, k), oy: lerp(0, -560, k), k };
   },
-  tildeLocal() { return tilde('Construımos', 6, 110, 860, 104, 500, -1); },
+  tildeLocal() { return tilde('Construımos', 7, 110, 860, 104, 500, -1); },
   aPantalla(t, p) { const r = this.tr(t); return P(r.ox + (p.x - 110) * r.s, 860 + r.oy + (p.y - 860) * r.s); },
   tilde0() { return this.aPantalla(5.3, this.tildeLocal().p); },
   rt() { return this.tildeLocal().r; },
 };
-function cabecera(t, col, mut, conPunto) {
-  const r = CAB.tr(t), a = 1 - seg(t, 19.85, 20.0);
+function cabecera(t, col, mut, conPunto, al = 1) {
+  const r = CAB.tr(t), a = (1 - seg(t, 19.85, 20.0)) * al;
   x.save(); x.globalAlpha = a; x.translate(r.ox, 860 + r.oy); x.scale(r.s, r.s); x.translate(-110, -860);
   rise('Construımos', 110, 860, 104, 500, col, 5.05, t, { st: .02, d: .26, dy: 60, ls: -1 });
   if (!conPunto && t > 5.3) { const tl = CAB.tildeLocal(); x.fillStyle = col; x.beginPath(); x.arc(tl.p.x, tl.p.y, tl.r, 0, 7); x.fill(); }
@@ -472,7 +472,7 @@ function palabra(i, u, dibuja, k = 1) {
   const o = pre => { const a = px + wd(pre, w, sz, ls), wo = wd('o', w, sz, ls); return { x0: a, wo, c: P(a + wo / 2, ys - sz * .255), ro: wo * .44 }; };
   switch (i) {
     case 0: { const q = tl(0); return { p: q.p, r: q.r * 1.5, moneda: true }; }                 // moneda que gira y cae como tilde
-    case 1: { tinta(0); tinta(6); const q = tl(4); return { p: P(q.p.x, q.p.y - q.r * .4), r: q.r * 1.25, pin: true }; }  // pin
+    case 1: { tinta(3); tinta(7); const q = tl(5); return { p: P(q.p.x, q.p.y - q.r * .4), r: q.r * 1.25, pin: true }; }  // pin
     case 2: { const q = o('laud'); if (dibuja) txt('laud', px, ys, sz, w, IV, cl(k * 2), 'left', ls);
       return { p: q.c, r: q.ro * 1.02, sello: true }; }                                          // la o es un sello
     case 3: { const q = tl(1); return { p: q.p, r: q.r * 1.2, vivo: true }; }                   // indicador en vivo
@@ -542,7 +542,7 @@ function cuentaYTrama(t) {
     const dd = Math.hypot(sxp - Pp.x, syp - Pp.y);
     if (t < 23.3) r *= back(seg(t, 20.0 + dd / 2600, 20.0 + dd / 2600 + .2));
     // onda (23,3–24,6)
-    if (t > 23.3 && t < 24.7) r *= 1 + .9 * Math.exp(-Math.pow(dd - 1700 * (t - 23.3), 2) / (2 * 90 * 90));
+    if (t > 23.3 && t < 24.7) r *= 1 + .45 * Math.exp(-Math.pow(dd - 1700 * (t - 23.3), 2) / (2 * 90 * 90));
     // la trama de bustos (24,35–25,3), de arriba abajo
     const b = TRAMA[j * COLS + i], km = cl((t - (24.35 + .55 * syp / H)) / .45), sk = km * km * (3 - 2 * km);
     const rImg = b > .04 ? CEL * .5 * Math.sqrt(b) : CEL * .07;
@@ -623,7 +623,7 @@ function render(t) {
   }
   x.fillStyle = INK; x.fillRect(0, 0, W, H);
   if (t < 14.3) {                                           // Tribai y la pared
-    cabecera(t, IV, MUT_D, false);
+    if (t < 13.2) cabecera(t, IV, MUT_D, false, 1 - seg(t, 13.0, 13.2));  // la pared tapa la cabecera; vuelve al salir
     const kv = seg(t, 10.85, 11.05); let T = null;
     const pr = pared(t, () => { T = tarjeta(t, kv); const it = interruptor(t, SOMBRA); if (t < 11.6) punto(it.p, it.r, { glow: 1 });
       if (t >= 11.6 && T) { // el punto deja el interruptor (queda encendido, con punto de tinta) y va a la perilla, luego al botón
@@ -638,6 +638,7 @@ function render(t) {
         if (t < 13.82) punto(d.p, d.r, { sx: d.sx, sy: d.sy, glow: 1 });
       } });
     pieTribai(t);
+    if (t >= 14.05) cabecera(t, IV, MUT_D, false, seg(t, 14.05, 14.25));
     if (t >= 13.82) { // el punto se suelta de la pared y vuelve a la cabecera
       const desde = pr.map(P(540, 1495));
       const sj = salto(desde, CAB.aPantalla(14.5, CAB.tildeLocal().p), seg(t, 13.82, 14.45), 260);
