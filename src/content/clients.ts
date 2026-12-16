@@ -23,7 +23,8 @@ export type ClientGroup = (typeof clientGroups)[number];
  * Medellín entra por el memorando de cooperación en I+D+i (Cristian,
  * 1-dic-2026); el archivo es su versión oficial en línea blanca. Beamery entra
  * por la investigación conjunta sobre el futuro del trabajo (Cristian,
- * 16-dic-2026); el archivo es el logo de beamery.com para fondo oscuro.
+ * 16-dic-2026), con autorización de Beamery para usar su logo; el archivo es el
+ * de beamery.com para fondo oscuro.
  */
 export const partnerLogos = [
   {

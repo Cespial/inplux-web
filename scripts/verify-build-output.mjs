@@ -89,12 +89,11 @@ const maxHomeWords = 780;
 /*
  * El `?v=` de cada tarjeta social de /trabajo, espejo de `getWorkSocialCard`:
  * la fecha mayor entre el diseño de la tarjeta (`workSocialDesignVersion`) y la
- * evidencia del perfil. Los cinco perfiles verificados antes del diseño siguen
- * en su versión; MiMotoYa lleva la verificación de mimotoya.co (2026-10-27),
- * que es posterior, y el directorio la más reciente de todas.
+ * evidencia del perfil. Cinco perfiles llevan la verificación del 2026-12-16;
+ * MiMotoYa, la de mimotoya.co (2026-10-27), y el directorio la más reciente.
  */
-const workSocialVersion = "2026-10-20.2";
-const workDirectorySocialVersion = "2026-10-27";
+const workSocialVersion = "2026-12-16";
+const workDirectorySocialVersion = "2026-12-16";
 const workSocialVersionFor = (key) =>
   key === "directorio"
     ? workDirectorySocialVersion
@@ -154,10 +153,10 @@ const workProfiles = [
     name: "Porkia",
     shortDescription:
       "Lotes, cuido, sanidad y cuentas de una finca porcícola en una sola app.",
-    status: "Beta cerrada",
+    status: "Próximamente en Google Play",
     attribution: "Desarrollo de INPLUX",
-    socialAlt: "Porkia: Beta cerrada. Desarrollo de INPLUX.",
-    capture: "/work/real-pages/porkia-demo-2026-08-11.png",
+    socialAlt: "Porkia: Próximamente en Google Play. Desarrollo de INPLUX.",
+    capture: "/work/real-pages/porkia-demo-2026-12-16.png",
   },
   {
     slug: "mimotoya",
@@ -770,7 +769,7 @@ const workProfilesEn = {
   },
   porkia: {
     shortDescription: "Batches, feed, herd health and the accounts of a pig farm in one app.",
-    status: "Closed beta",
+    status: "Coming soon to Google Play",
     attribution: "Developed by INPLUX",
   },
   mimotoya: {

@@ -311,7 +311,7 @@ export const homeCopyEn: HomeCopy = {
       gobia: "Active pilot",
       kelsen: "Public explorer",
       laudos: "Open beta",
-      porkia: "Closed beta",
+      porkia: "Coming soon to Google Play",
       mimotoya: "Open beta",
     },
   },
@@ -441,7 +441,7 @@ export const homeCopyEn: HomeCopy = {
       laudos:
         "Laudos offers search over arbitral awards and case law. Its site attributes the technical development to INPLUX and the legal judgment to REDEK, and presents the product as an open beta.",
       porkia:
-        "Porkia gathers batch tracking, feed, animal health and the accounts of a pig farm in a mobile app that works offline and keeps the data on the phone.",
+        "Porkia gathers batch tracking, feed, animal health and the accounts of a pig farm in a mobile app that works offline and syncs the data when the signal returns.",
       mimotoya:
         "MiMotoYa is an iOS and Android app that people in Pácora, Caldas, use to order a motocarro: they pick a place in the town centre or a route to the rural villages, see the fare before ordering, and the app notifies nearby drivers.",
     },

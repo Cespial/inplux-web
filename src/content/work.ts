@@ -143,14 +143,14 @@ export const workProfiles = [
         url: "https://tribai.co/",
         supports:
           "Existencia pública del producto, enfoque tributario, consulta, fuentes, vigencia y herramientas.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
       {
         label: "Asistente público de Tribai",
         url: "https://app.tribai.co/",
         supports:
           "Disponibilidad pública de la interfaz del asistente tributario mostrada en la captura.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
     ],
   },
@@ -233,14 +233,14 @@ export const workProfiles = [
         url: "https://gobia.co/",
         supports:
           "Descripción del producto, atribución pública a INPLUX, estado de piloto y disponibilidad de demostración.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
       {
         label: "Demo pública de Gobia",
         url: "https://www.gobia.co/demo",
         supports:
           "Disponibilidad pública del mapa y el centro de mando fiscal mostrados en la captura.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
     ],
   },
@@ -311,14 +311,14 @@ export const workProfiles = [
         url: "https://kelsen.io/",
         supports:
           "Presentación pública de capacidades de análisis, redacción, monitoreo y trazabilidad jurídica.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
       {
         label: "Explorador público de Kelsen",
         url: "https://kelsen.io/explorador?vigencia=modificado",
         supports:
           "Disponibilidad pública de la biblioteca legal, búsqueda, filtros y resultados del corpus; es la vista exacta usada en la captura.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
     ],
   },
@@ -397,14 +397,14 @@ export const workProfiles = [
         url: "https://laudos.co/",
         supports:
           "Objeto del producto, beta abierta y atribución diferenciada entre INPLUX y REDEK.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
       {
         label: "Laboratorio de Predicción de Laudos",
         url: "https://laudos.co/?view=predecir",
         supports:
           "Disponibilidad pública del formulario de análisis arbitral mostrado en la captura.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
     ],
   },
@@ -418,21 +418,20 @@ export const workProfiles = [
       "Lotes, cuido, sanidad y cuentas de una finca porcícola en una sola app.",
     headline: "Llevar una finca porcícola sin volver al cuaderno.",
     description:
-      "Porkia reúne el seguimiento de lotes, el cuido, la sanidad y las cuentas de una finca porcícola en una aplicación móvil que funciona sin conexión y guarda los datos en el teléfono.",
+      "Porkia reúne el seguimiento de lotes, el cuido, la sanidad y las cuentas de una finca porcícola en una aplicación móvil que funciona sin conexión y sincroniza los datos cuando vuelve la señal.",
     status: {
-      // El sitio anuncia la salida a tiendas para junio de 2026 y esa fecha ya
-      // pasó cuando se verificó. El perfil publica lo que el producto sostiene
-      // hoy —la inscripción a la beta cerrada— y anota el anuncio vencido en
-      // vez de repetirlo como si siguiera vigente.
-      label: "Beta cerrada",
+      // Verificado el 16-dic-2026: el sitio ya no habla de beta cerrada. Dice
+      // que la app todavía no está en Google Play y avisa por WhatsApp cuando
+      // salga; no publica fecha, así que aquí tampoco se promete una.
+      label: "Próximamente en Google Play",
       detail:
-        "El sitio inscribe a porcicultores de Antioquia en una beta cerrada.",
+        "La app todavía no está en Google Play. Será gratis, para Android y, por ahora, solo para fincas de Antioquia.",
     },
     access: {
       label: "Abrir demostración",
-      href: "https://porkia.co/#demo",
+      href: "https://porkia.co/#probala",
       detail:
-        "Las pantallas de la aplicación pueden recorrerse públicamente en el navegador, con datos de ejemplo. La aplicación todavía no se entrega: el sitio inscribe a la beta cerrada y anuncia que enviará el enlace cuando esté lista.",
+        "Las pantallas de la aplicación pueden recorrerse públicamente en el navegador, con datos de ejemplo. La aplicación todavía no se puede descargar: el sitio recibe el contacto de quien quiera que le avisen cuando salga.",
     },
     attribution: {
       state: "confirmed",
@@ -477,15 +476,15 @@ export const workProfiles = [
         label: "Sitio oficial de Porkia",
         url: "https://porkia.co/",
         supports:
-          "Existencia pública del producto, alcance sobre lotes, cuido, sanidad y cuentas, funcionamiento sin conexión y la beta cerrada para porcicultores de Antioquia.",
-        verifiedAt: "2026-08-11",
+          "Existencia pública del producto, alcance sobre lotes, cuido, sanidad y cuentas, funcionamiento sin conexión y la salida pendiente en Google Play para fincas de Antioquia.",
+        verifiedAt: "2026-12-16",
       },
       {
         label: "Demostración pública de Porkia",
-        url: "https://porkia.co/#demo",
+        url: "https://porkia.co/#probala",
         supports:
           "Disponibilidad pública de la demostración navegable con datos de ejemplo; es la vista exacta usada en la captura.",
-        verifiedAt: "2026-08-11",
+        verifiedAt: "2026-12-16",
       },
     ],
   },
