@@ -24,6 +24,8 @@ const expectedRoutes = [
   ["/nosotros", 200],
   ["/prensa", 200],
   ["/prensa/seagricolas-sudafrica", 200],
+  ["/prensa/balam-labs-lanzamiento", 200],
+  ["/prensa/ia-america-latina-san-francisco", 200],
   ["/contacto", 200],
   ["/seguridad", 200],
   ["/sectores/sector-inexistente", 404],

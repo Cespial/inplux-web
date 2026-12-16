@@ -20,7 +20,8 @@ export type PressStory = {
     | "Preprint"
     | "Working paper"
     | "Columna firmada"
-    | "Lanzamiento";
+    | "Lanzamiento"
+    | "Charla";
   outlet: string;
   publishedAt: `${number}-${number}-${number}`;
   publishedLabel: string;
@@ -87,7 +88,8 @@ export type PressStory = {
     body: readonly string[];
     facts: readonly { label: string; value: string }[];
     product: { label: string; href: string };
-    client: { name: string; place: string; logo: { src: string; width: number; height: number } };
+    /** Solo las notas de proyecto: cliente y logo en la ficha lateral. */
+    client?: { name: string; place: string; logo: { src: string; width: number; height: number } };
   };
 };
 
@@ -105,6 +107,95 @@ export const ownStoryUrl = (story: PressStory) =>
  * para no presentarlas como cobertura periodística de INPLUX.
  */
 export const pressStories = [
+  {
+    /*
+     * Lanzamiento propio. Las cifras son las que publica balamlabs.org (portada,
+     * /about y /adi/latam), leídas el 16-dic-2026. Balam Labs se presenta allí
+     * como un nombre, todavía sin sociedad, con el apoyo de INPLUX: la nota lo
+     * dice igual. Cristian pidió anunciarlo como nuestro laboratorio (16-dic).
+     */
+    slug: "balam-labs-lanzamiento",
+    category: "Investigación",
+    format: "Lanzamiento",
+    outlet: "INPLUX",
+    editorialStatus: "Publicación del equipo · no es cobertura independiente",
+    publishedAt: "2026-12-16",
+    publishedLabel: "16 DIC 2026",
+    title: "Lanzamos Balam Labs, nuestro laboratorio de investigación en IA",
+    summary:
+      "Balam Labs es el laboratorio con el que publicamos investigación abierta sobre cuánto del trabajo real puede asumir hoy la inteligencia artificial. Su primer índice, el Agent Delegability Index, cubre 433 ocupaciones y 146 países.",
+    href: "/prensa/balam-labs-lanzamiento",
+    visualKind: "cover",
+    visualSignal: "balamlabs.org · Agent Delegability Index",
+    visualCode: "Laboratorio de investigación",
+    image: "/brand/press/balam-labs-lanzamiento.jpg",
+    imageAlt:
+      "Portada de la nota: «Lanzamos Balam Labs, nuestro laboratorio de investigación en IA» junto a la página de inicio de balamlabs.org.",
+    article: {
+      dek: "Balam Labs es el laboratorio con el que publicamos investigación abierta sobre cuánto del trabajo real puede asumir hoy la inteligencia artificial. Su primer índice ya está en línea.",
+      body: [
+        "En INPLUX construimos software con IA para empresas e instituciones. Balam Labs nace para la otra mitad del trabajo: medir. El laboratorio publica índices abiertos y prerregistrados sobre lo que la IA puede hacer en el trabajo, tarea por tarea, con cada calificación, cada puntaje y cada línea de código a la vista.",
+        "Su primer producto es el Agent Delegability Index (ADI). Mide cuánto de cada una de 18.796 tareas ocupacionales puede hacer hoy un sistema de IA que actúa por su cuenta, y lleva ese resultado a 433 ocupaciones y 146 países. La primera edición concluye que el 35,2 % del tiempo de trabajo del empleo mundial se le puede delegar a la IA, al menos en parte, y que solo el 2,5 % se puede entregar por completo.",
+        "El 10 de diciembre publicamos la lectura del índice para América Latina y el Caribe: 25 economías y 270 millones de trabajadores. En la región, el 37,7 % del tiempo de trabajo es delegable al menos en parte, por encima de la cifra mundial. El trabajo del sector público resulta más delegable que el resto del empleo: 59 % frente a 35 %. Son cálculos exploratorios del sitio.",
+        "El índice lo firman Cristian Espinal Maya, de la Universidad Nacional de Colombia, y Santiago Jiménez Londoño, de la Universidad EAFIT, con el apoyo de INPLUX. El diseño está prerregistrado, el artículo está en arXiv y los datos en Zenodo. Datos e informes se publican con licencia CC BY 4.0 y el código con licencia MIT.",
+      ],
+      facts: [
+        { label: "Laboratorio", value: "Balam Labs" },
+        { label: "Primer índice", value: "Agent Delegability Index (ADI)" },
+        { label: "Cobertura", value: "433 ocupaciones · 146 países" },
+        { label: "Autores", value: "Cristian Espinal Maya · Santiago Jiménez Londoño" },
+        { label: "Licencias", value: "CC BY 4.0 · MIT" },
+      ],
+      product: { label: "balamlabs.org", href: "https://balamlabs.org/" },
+    },
+    featured: true,
+    homeRank: 0,
+  },
+  {
+    /*
+     * Charla propia en el Consulado General de Colombia en San Francisco
+     * (10-dic-2026). Ponentes y sede, de las piezas del evento; el temario, de
+     * los títulos de la presentación publicada; las cifras del ADI, de
+     * balamlabs.org/adi/latam. La presencia de los cónsules de Uruguay y España
+     * y de público de Stanford y Berkeley la declara Cristian (11-dic-2026).
+     */
+    slug: "ia-america-latina-san-francisco",
+    category: "Escenarios públicos",
+    format: "Charla",
+    outlet: "INPLUX",
+    editorialStatus: "San Francisco · Charla en el Consulado General de Colombia",
+    publishedAt: "2026-12-10",
+    publishedLabel: "10 DIC 2026",
+    title: "Llevamos a San Francisco el estado del arte de la IA en América Latina",
+    summary:
+      "El 10 de diciembre presentamos «The State of the Art of AI in LATAM» en el Consulado General de Colombia en San Francisco: una lectura con datos de la distancia entre la región y la frontera de la inteligencia artificial, y de lo que se puede construir desde ahí.",
+    href: "/prensa/ia-america-latina-san-francisco",
+    visualKind: "cover",
+    visualSignal: "Consulado de Colombia · San Francisco",
+    visualCode: "Charla en San Francisco",
+    image: "/brand/press/ia-america-latina-san-francisco.jpg",
+    imageAlt:
+      "Portada de la nota: «La IA en América Latina, contada desde San Francisco» junto a una foto de la sala del Consulado de Colombia durante la presentación.",
+    place: "Consulado General de Colombia, San Francisco, California",
+    article: {
+      dek: "El 10 de diciembre presentamos «The State of the Art of AI in LATAM» en el Consulado General de Colombia en San Francisco, anfitrión del encuentro junto con INPLUX.",
+      body: [
+        "La charla partió de una pregunta: a qué distancia está América Latina de la frontera de la inteligencia artificial, y qué se construye desde ahí. La tesis es que la región adopta rápido, pero captura muy poco de lo que se produce: usa una inteligencia artificial que casi siempre otros entrenan, alojan y cobran.",
+        "Hablaron Jaime Cano, CEO de INPLUX; Cristian Espinal, CTO de INPLUX, y Santiago Jiménez, de la Universidad EAFIT. La presentación recorre siete partes: el estado digital de la región, el punto de partida, la cadena de la IA, la adopción, el trabajo, las oportunidades y cómo hacer evidente esa distancia. Está publicada completa y se puede recorrer en línea.",
+        "En la parte sobre el trabajo presentamos la lectura para América Latina y el Caribe del Agent Delegability Index, el primer índice de Balam Labs. En la región, el 37,7 % del tiempo de trabajo se le puede delegar a la IA, al menos en parte, frente al 35,2 % del mundo.",
+        "Nos acompañaron los cónsules de Uruguay y España, personas de las comunidades de Stanford y Berkeley y emprendedores de Silicon Valley. Cerramos con la idea que nos trajo hasta allá: la región no va a ganar la carrera del capital, y su oportunidad está en otra parte.",
+      ],
+      facts: [
+        { label: "Fecha", value: "10 de diciembre de 2026" },
+        { label: "Sede", value: "Consulado General de Colombia · San Francisco" },
+        { label: "Ponentes", value: "Jaime Cano · Cristian Espinal · Santiago Jiménez" },
+        { label: "Presentación", value: "El estado del arte de la IA en América Latina" },
+      ],
+      product: { label: "la presentación", href: "https://estado-ia-america-latina.vercel.app/" },
+    },
+    featured: true,
+    homeRank: 1,
+  },
   {
     /*
      * Lanzamiento propio, no cobertura: el enlace lleva al producto en vivo.
@@ -151,7 +242,7 @@ export const pressStories = [
       },
     },
     featured: true,
-    homeRank: 0,
+    homeRank: 2,
   },
   {
     /*
@@ -180,7 +271,7 @@ export const pressStories = [
       { src: "/brand/press/ipsmedic.png", alt: "IPSmedic", width: 572, height: 476 },
     ],
     featured: true,
-    homeRank: 1,
+    homeRank: 3,
     homeFeature: true,
   },
   {
@@ -203,7 +294,7 @@ export const pressStories = [
     imageAlt: "Letrero de Harvard Business School en Soldiers Field Park, Boston",
     place: "Boston, Estados Unidos",
     featured: true,
-    homeRank: 3,
+    homeRank: 5,
   },
   {
     slug: "dia-d-2026-aliado-software",
@@ -222,7 +313,7 @@ export const pressStories = [
     visualCode: "Aliado de software",
     place: "Medellín, Colombia",
     featured: true,
-    homeRank: 4,
+    homeRank: 6,
   },
   {
     slug: "govai-coalition-summit-2026",
@@ -246,7 +337,7 @@ export const pressStories = [
     },
     place: "San José, California, Estados Unidos",
     featured: true,
-    homeRank: 5,
+    homeRank: 7,
   },
   {
     slug: "temporada-renta-herramientas",
@@ -381,7 +472,7 @@ export const pressStories = [
       "Panel 11 del XIV Congreso Nacional e Internacional de Arbitraje: cuatro panelistas en el escenario bajo la pantalla con el título del panel",
     place: "Medellín, Colombia",
     featured: true,
-    homeRank: 2,
+    homeRank: 4,
   },
   {
     slug: "sistema-tributario-mas-normas",
@@ -439,7 +530,7 @@ export const pressStories = [
     image: "/brand/press/the-commonplace.svg",
     imageAlt: "Símbolo de The Commonplace",
     featured: true,
-    homeRank: 6,
+    homeRank: 8,
   },
   {
     slug: "hablando-cerebros-tributarios",
@@ -554,7 +645,7 @@ export const pressStories = [
     image: "/brand/press/tribai-al-poniente.png",
     imageAlt: "Portada de la entrevista sobre Tribai publicada por Al Poniente",
     featured: true,
-    homeRank: 7,
+    homeRank: 9,
   },
   {
     slug: "autonomia-horaria-colombia",
@@ -620,6 +711,7 @@ export const eventFormats: ReadonlySet<PressStory["format"]> = new Set([
   "Hackathon",
   "Patrocinio",
   "Cumbre",
+  "Charla",
 ]);
 
 export const pressCategories = [

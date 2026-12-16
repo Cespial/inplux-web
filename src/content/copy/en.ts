@@ -1046,6 +1046,7 @@ export const homeCopyEn: HomeCopy = {
       "Working paper": "Working paper",
       "Columna firmada": "Signed column",
       Lanzamiento: "Launch",
+      Charla: "Talk",
     },
     bylines: {
       "Curaduría editorial: The Commonplace":
@@ -1056,6 +1057,8 @@ export const homeCopyEn: HomeCopy = {
         "Report on research by Cristian Espinal Maya and Santiago Jiménez Londoño",
     },
     editorialStatuses: {
+      "San Francisco · Charla en el Consulado General de Colombia":
+        "San Francisco · Talk at the Consulate General of Colombia",
       "Johannesburgo · Plataforma de SE Holdings en producción":
         "Johannesburg · SE Holdings platform in production",
       "Publicación del equipo · no es cobertura independiente":
@@ -1079,6 +1082,10 @@ export const homeCopyEn: HomeCopy = {
         "San José, California · Summit on 9 and 10 December · Government Town Hall on the 11th",
     },
     summaries: {
+      "balam-labs-lanzamiento":
+        "Balam Labs is the lab through which we publish open research on how much real work artificial intelligence can take on today. Its first index, the Agent Delegability Index, covers 433 occupations and 146 countries.",
+      "ia-america-latina-san-francisco":
+        "On 10 December we presented “The State of the Art of AI in LATAM” at the Consulate General of Colombia in San Francisco: a data-driven reading of the distance between the region and the frontier of artificial intelligence, and of what can be built from there.",
       "seagricolas-sudafrica":
         "For SE Holdings in Johannesburg we built seagricolas.com, the platform they use to hire out their farm machinery fleet, always with an operator. A catalogue of 37 units, per-hectare rates, a map of the areas where the fleet works and online requests made by month, because planting waits for the first rain.",
       "clientes-5000-dinero-2026":
@@ -1115,6 +1122,8 @@ export const homeCopyEn: HomeCopy = {
         "Cover of the Tribai interview published by Al Poniente",
     },
     publishedLabels: {
+      "balam-labs-lanzamiento": "16 DEC 2026",
+      "ia-america-latina-san-francisco": "10 DEC 2026",
       "clientes-5000-dinero-2026": "20 SEP 2026",
       "odr-2026-hackathon-amparo": "JUN 2026",
       "dia-d-2026-aliado-software": "14 OCT 2026",
