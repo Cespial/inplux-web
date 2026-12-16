@@ -17,6 +17,29 @@ export const clientGroups = ["public", "private", "municipal"] as const;
 export type ClientGroup = (typeof clientGroups)[number];
 
 /**
+ * Los programas de fabricantes a los que INPLUX fue admitida: van en su propia
+ * fila, debajo de las alianzas, porque ser miembro de un programa no es un
+ * acuerdo directo con la marca. Solo entran los ya aceptados.
+ *
+ * NVIDIA Inception: INPLUX S.A.S. fue aceptada el 14-dic-2026. El archivo es el
+ * distintivo oficial a color del kit del programa («Inception Badges», guía en
+ * design.nvidia.com/partners/inception), sin tocar. La guía prohíbe cambiarle
+ * el color o las proporciones: por eso lleva `original`, que lo saca del filtro
+ * blanco del muro, y trae su propio recuadro blanco para fondos oscuros. Tampoco
+ * puede verse más grande que el logo de INPLUX: de ahí el `renderWidth` corto.
+ */
+export const programLogos = [
+  {
+    src: "/brand/programs/nvidia-inception-program.svg",
+    name: "NVIDIA Inception Program",
+    width: 500,
+    height: 216,
+    renderWidth: 108,
+    original: true,
+  },
+] as const;
+
+/**
  * Las alianzas (partnerships): van en una fila fija encima de las cintas, sin
  * movimiento. No pertenecen a ningún grupo de cinta. SONDA autorizó mencionarla
  * como aliado y usar su logo (Cristian, 12-nov-2026). La Universidad de

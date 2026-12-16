@@ -246,6 +246,9 @@ export const homeCopyEn: HomeCopy = {
     title: "Who we have worked with.",
     lead: "Public institutions, companies and organizations the team has built, operated or supported systems for.",
     partners: "Partnerships",
+    programs: "Programs",
+    programsLegal:
+      "© 2026 NVIDIA, the NVIDIA logo, and NVIDIA Inception are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.",
     groups: {
       public: "Public institutions",
       private: "Healthcare providers and private companies",
@@ -270,6 +273,7 @@ export const homeCopyEn: HomeCopy = {
       "/brand/clients/sonda.png": "Technology partner",
       "/brand/clients/universidad-de-medellin.png": "Academic R&D partner",
       "/brand/clients/beamery.svg": "Research partner",
+      "/brand/programs/nvidia-inception-program.svg": "Program member",
       "/brand/clients/alcaldia-buritica.png": "Territorial public management",
       "/brand/clients/alcaldia-yali.png": "Territorial public management",
       "/brand/clients/alcaldia-santo-domingo.png": "Territorial public management",
