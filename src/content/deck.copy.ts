@@ -41,7 +41,7 @@ export const DECK_SOURCES = [
     // lámina denuncia. El 27 % queda acotado a la muestra por la misma razón.
     supports:
       "Muestra de 1.471 proyectos de TI; en esa muestra, sobrecosto promedio de 27 %; uno de cada seis con 200 % de sobrecosto en promedio y casi 70 % de sobreplazo.",
-    verifiedAt: "2026-08-11",
+    verifiedAt: "2026-12-16",
   },
 ] as const satisfies readonly DeckSource[];
 

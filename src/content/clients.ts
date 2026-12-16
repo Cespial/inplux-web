@@ -21,7 +21,10 @@ export type ClientGroup = (typeof clientGroups)[number];
  * movimiento. No pertenecen a ningún grupo de cinta. SONDA autorizó mencionarla
  * como aliado y usar su logo (Cristian, 12-nov-2026). La Universidad de
  * Medellín entra por el memorando de cooperación en I+D+i (Cristian,
- * 1-dic-2026); el archivo es su versión oficial en línea blanca.
+ * 1-dic-2026); el archivo es su versión oficial en línea blanca. Beamery entra
+ * por la investigación conjunta sobre el futuro del trabajo (Cristian,
+ * 16-dic-2026), con autorización de Beamery para usar su logo; el archivo es el
+ * de beamery.com para fondo oscuro.
  */
 export const partnerLogos = [
   {
@@ -37,6 +40,13 @@ export const partnerLogos = [
     width: 281,
     height: 78,
     renderWidth: 170,
+  },
+  {
+    src: "/brand/clients/beamery.svg",
+    name: "Beamery",
+    width: 603,
+    height: 130,
+    renderWidth: 165,
   },
 ] as const;
 

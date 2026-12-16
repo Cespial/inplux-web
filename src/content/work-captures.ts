@@ -107,10 +107,10 @@ export const workCaptures = {
   },
   porkia: {
     kind: "page",
-    sourceUrl: "https://porkia.co/#demo",
-    src: "/work/real-pages/porkia-demo-2026-08-11.png",
-    capturedAt: "2026-08-11",
-    capturedFrom: "https://porkia.co/#demo",
+    sourceUrl: "https://porkia.co/#probala",
+    src: "/work/real-pages/porkia-demo-2026-12-16.png",
+    capturedAt: "2026-12-16",
+    capturedFrom: "https://porkia.co/#probala",
     // El teléfono que se ve en la imagen lo dibuja porkia.co: la captura no
     // recrea ninguna interfaz, retrata la página pública tal como responde.
     alt: "Captura real de la demostración pública de Porkia, con las pantallas de la app recorribles desde el navegador.",

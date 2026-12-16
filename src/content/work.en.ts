@@ -281,15 +281,16 @@ const text: Record<WorkSlug, ProfileText> = {
     shortDescription: "Batches, feed, herd health and the accounts of a pig farm in one app.",
     headline: "Run a pig farm without going back to the notebook.",
     description:
-      "Porkia brings batch tracking, feed, herd health and the accounts of a pig farm into a mobile app that works offline and keeps the data on the phone.",
+      "Porkia brings batch tracking, feed, herd health and the accounts of a pig farm into a mobile app that works offline and syncs the data when the signal returns.",
     status: {
-      label: "Closed beta",
-      detail: "The site signs up pig farmers in Antioquia for a closed beta.",
+      label: "Coming soon to Google Play",
+      detail:
+        "The app is not on Google Play yet. It will be free, for Android and, for now, only for farms in Antioquia.",
     },
     access: {
       label: "Open demo",
       detail:
-        "The app's screens can be browsed publicly in the browser, with sample data. The app is not shipped yet: the site signs people up for the closed beta and says it will send the link when it is ready.",
+        "The app's screens can be browsed publicly in the browser, with sample data. The app cannot be downloaded yet: the site takes the contact of anyone who wants to be told when it launches.",
     },
     attribution: {
       label: "Developed by INPLUX",
@@ -326,7 +327,7 @@ const text: Record<WorkSlug, ProfileText> = {
       {
         label: "Porkia official site",
         supports:
-          "Public existence of the product, its scope over batches, feed, health and accounts, offline operation and the closed beta for pig farmers in Antioquia.",
+          "Public existence of the product, its scope over batches, feed, health and accounts, offline operation and the pending Google Play launch for farms in Antioquia.",
       },
       {
         label: "Porkia public demo",

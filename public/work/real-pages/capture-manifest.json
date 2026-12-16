@@ -36,11 +36,11 @@
     },
     {
       "slug": "porkia",
-      "capturedAt": "2026-08-11",
-      "sourceUrl": "https://porkia.co/#demo",
-      "sourceUrlNote": "La demostración vive en un ancla de la página principal: abrir la URL en frío aterriza en ella, y eso es lo que muestra la captura. El encuadre incluye el borde de la sección anterior porque es lo que se ve al abrir el enlace, no un recorte editorial.",
-      "file": "porkia-demo-2026-08-11.png",
-      "sha256": "5cd916565975744d2eb5083e33327761778f1b0c0d6be7befb198f4d951750d6"
+      "capturedAt": "2026-12-16",
+      "sourceUrl": "https://porkia.co/#probala",
+      "sourceUrlNote": "La demostración vive en un ancla de la página principal: abrir la URL en frío aterriza en ella, y eso es lo que muestra la captura.",
+      "file": "porkia-demo-2026-12-16.png",
+      "sha256": "19e165160c24c01e16a06036729e569cff337d755a82e569aa5691bc2440a96a"
     },
     {
       "slug": "mimotoya",

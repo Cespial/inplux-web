@@ -30,7 +30,7 @@ export const portfolio: Array<{
   category: string;
   description: string;
   stage?: "Piloto activo" | "Beta" | "En desarrollo";
-  access?: "Público" | "Abierto" | "Por solicitud";
+  access?: "Público" | "Abierto" | "Por solicitud" | "Próximamente";
   href?: string;
   verifiedAt: `${number}-${number}-${number}`;
 }> = [
@@ -71,13 +71,11 @@ export const portfolio: Array<{
     name: "Porkia",
     category: "Porcicultura",
     description: "Lotes, cuido, sanidad y cuentas de una finca porcícola.",
-    // La beta de Porkia es cerrada: se entra por inscripción. Esta tabla
-    // muestra `stage ?? access`, así que declarar "Beta" la haría verse igual
-    // que la beta abierta de Laudos. Se declara solo el acceso, que es lo que
-    // distingue a las dos.
-    access: "Por solicitud",
+    // La app todavía no está en Google Play: el sitio avisa cuando salga. Esta
+    // tabla muestra `stage ?? access`, y se declara solo el acceso.
+    access: "Próximamente",
     href: "/trabajo/porkia",
-    verifiedAt: "2026-08-11",
+    verifiedAt: "2026-12-16",
   },
   {
     name: "MiMotoYa",
