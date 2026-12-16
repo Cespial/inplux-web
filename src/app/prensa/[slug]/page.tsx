@@ -99,7 +99,7 @@ export default async function NotePage({ params }: NotePageProps) {
         inLanguage: "es-CO",
         author: { "@id": "https://inplux.co/#organization" },
         publisher: { "@id": "https://inplux.co/#organization" },
-        about: { "@type": "Organization", name: article.client.name },
+        ...(article.client ? { about: { "@type": "Organization", name: article.client.name } } : {}),
         mentions: { "@type": "WebSite", name: article.product.label, url: article.product.href },
       },
       breadcrumbJsonLd(crumbs, url),
@@ -149,18 +149,20 @@ export default async function NotePage({ params }: NotePageProps) {
                   ))}
                 </div>
 
-                <aside className={styles.aside} aria-label="Ficha del proyecto">
-                  <div className={styles.client}>
-                    <span className={styles.logo}>
-                      <Image
-                        src={article.client.logo.src}
-                        alt={article.client.name}
-                        width={article.client.logo.width}
-                        height={article.client.logo.height}
-                      />
-                    </span>
-                    <p>{article.client.place}</p>
-                  </div>
+                <aside className={styles.aside} aria-label="Ficha de la nota">
+                  {article.client ? (
+                    <div className={styles.client}>
+                      <span className={styles.logo}>
+                        <Image
+                          src={article.client.logo.src}
+                          alt={article.client.name}
+                          width={article.client.logo.width}
+                          height={article.client.logo.height}
+                        />
+                      </span>
+                      <p>{article.client.place}</p>
+                    </div>
+                  ) : null}
                   <dl className={styles.facts}>
                     {article.facts.map((fact) => (
                       <div key={fact.label}>

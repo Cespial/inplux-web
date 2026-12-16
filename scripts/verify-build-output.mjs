@@ -1506,6 +1506,8 @@ async function verifyGeneratedRoutes() {
     `${siteUrl}/equipo/jaime-alonso-cano-pino`,
     `${siteUrl}/equipo/cristian-espinal-maya`,
     `${siteUrl}/prensa`,
+    `${siteUrl}/prensa/balam-labs-lanzamiento`,
+    `${siteUrl}/prensa/ia-america-latina-san-francisco`,
     `${siteUrl}/prensa/seagricolas-sudafrica`,
     `${siteUrl}/contacto`,
     `${siteUrl}/seguridad`,
