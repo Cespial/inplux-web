@@ -391,7 +391,6 @@ export type ClientWallCopy = {
   lead: string;
   /** Rótulo de la fila fija de alianzas (`partnerLogos`), encima de las cintas. */
   partners: string;
-  programs: string;
   /** Línea legal que NVIDIA exige donde aparece su logo; va tal cual, en inglés. */
   programsLegal: string;
   /** Rótulo de cada cinta, por grupo de `clientGroups` en `content/clients.ts`. */

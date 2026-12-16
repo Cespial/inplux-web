@@ -161,8 +161,7 @@ export const homeCopyEs: HomeCopy = {
     eyebrow: "RELACIONES REALES",
     title: "Con quiénes hemos trabajado.",
     lead: "Entidades públicas, empresas y organizaciones con las que el equipo ha construido, operado o acompañado sistemas.",
-    partners: "Partnerships",
-    programs: "Programas",
+    partners: "Partnerships y programas",
     programsLegal:
       "© 2026 NVIDIA, the NVIDIA logo, and NVIDIA Inception are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.",
     groups: {
@@ -189,7 +188,7 @@ export const homeCopyEs: HomeCopy = {
       "/brand/clients/sonda.png": "Aliado de tecnología",
       "/brand/clients/universidad-de-medellin.png": "Aliado académico en I+D+i",
       "/brand/clients/beamery.svg": "Aliado de investigación",
-      "/brand/programs/nvidia-inception-program.svg": "Miembro del programa",
+      "/brand/clients/nvidia-inception-program.svg": "Miembro del programa",
       "/brand/clients/alcaldia-buritica.png": "Gestión pública territorial",
       "/brand/clients/alcaldia-yali.png": "Gestión pública territorial",
       "/brand/clients/alcaldia-santo-domingo.png": "Gestión pública territorial",

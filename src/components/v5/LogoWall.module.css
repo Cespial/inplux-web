@@ -196,18 +196,6 @@
   opacity: 0.95;
 }
 
-/*
- * Distintivos de programa: el fabricante prohíbe recolorearlos, así que salen
- * del filtro blanco y conservan su tamaño en móvil.
- */
-.original img,
-.leading.original img {
-  width: var(--logo-w);
-  max-height: none;
-  filter: none;
-  opacity: 1;
-}
-
 /* La línea legal de marcas que exige el fabricante del distintivo. */
 .wall .legal {
   width: calc(100% - (var(--wall-gutter) * 2));
