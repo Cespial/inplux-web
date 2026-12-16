@@ -5,6 +5,7 @@ import {
   clientLogos,
   clientNames,
   partnerLogos,
+  programLogos,
   type ClientGroup,
 } from "@/content/clients";
 import { homeCopyEs } from "@/content/copy/es";
@@ -14,7 +15,9 @@ import styles from "./LogoWall.module.css";
 import { WallPause } from "./WallPause.client";
 
 /**
- * Encima va una fila fija, sin movimiento, con las alianzas (`partnerLogos`).
+ * Encima van dos filas fijas, sin movimiento: las alianzas (`partnerLogos`) y
+ * los programas de fabricantes (`programLogos`), cuyos distintivos se pintan
+ * con sus colores originales.
  *
  * El muro de relaciones en tres cintas, una por grupo (instituciones públicas,
  * IPS y empresas privadas, alcaldías), cada una con su rótulo fijo. El orden
@@ -36,9 +39,14 @@ const SECONDS_PER_ITEM = 5.5;
 const LEADING = 3;
 
 type Logo = Pick<
-  (typeof clientLogos)[number] | (typeof partnerLogos)[number],
+  | (typeof clientLogos)[number]
+  | (typeof partnerLogos)[number]
+  | (typeof programLogos)[number],
   "src" | "name" | "width" | "height" | "renderWidth"
->;
+> & {
+  /** El logo se pinta con sus colores, sin el filtro blanco del muro. */
+  original?: boolean;
+};
 type Named = (typeof clientNames)[number];
 type Entry = { kind: "logo"; client: Logo } | { kind: "named"; client: Named };
 
@@ -64,7 +72,8 @@ function WallItem({
   copy: ExperienceRailCopy;
   hidden: boolean;
 }) {
-  const className = `${styles.item}${leading ? ` ${styles.leading}` : ""}`;
+  const original = entry.kind === "logo" && entry.client.original;
+  const className = `${styles.item}${leading ? ` ${styles.leading}` : ""}${original ? ` ${styles.original}` : ""}`;
 
   if (entry.kind === "named") {
     const { client } = entry;
@@ -80,10 +89,15 @@ function WallItem({
 
   const { client } = entry;
   const note = copy.clientNotes[client.src];
-  const width = Math.round(client.renderWidth * (leading ? 0.92 : 0.7));
+  const width = Math.round(
+    client.renderWidth * (original ? 1 : leading ? 0.92 : 0.7),
+  );
 
   return (
-    <li className={className} style={{ "--logo-w": `${width}px` } as CSSProperties}>
+    <li
+      className={className}
+      style={{ "--logo-w": `${width}px` } as CSSProperties}
+    >
       <Image
         src={client.src}
         alt={hidden ? "" : client.name}
@@ -95,7 +109,12 @@ function WallItem({
           pantalla ya tiene el nombre en el `alt`, y la nota no se repite como
           texto para no inflar las palabras de la portada (tope en
           `verify-build-output`). */}
-      <span className={styles.logoProof} aria-hidden="true" data-name={client.name} data-note={note} />
+      <span
+        className={styles.logoProof}
+        aria-hidden="true"
+        data-name={client.name}
+        data-note={note}
+      />
     </li>
   );
 }
@@ -132,8 +151,32 @@ export function LogoWall({
             <h3 className={styles.rowLabel} id={`${id}-partners`}>
               {heading.partners}
             </h3>
-            <ul className={styles.partnerTrack} aria-labelledby={`${id}-partners`}>
+            <ul
+              className={styles.partnerTrack}
+              aria-labelledby={`${id}-partners`}
+            >
               {partnerLogos.map((client) => (
+                <WallItem
+                  entry={{ kind: "logo", client }}
+                  leading
+                  copy={copy}
+                  hidden={false}
+                  key={client.name}
+                />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {programLogos.length > 0 ? (
+          <div className={styles.row}>
+            <h3 className={styles.rowLabel} id={`${id}-programs`}>
+              {heading.programs}
+            </h3>
+            <ul
+              className={styles.partnerTrack}
+              aria-labelledby={`${id}-programs`}
+            >
+              {programLogos.map((client) => (
                 <WallItem
                   entry={{ kind: "logo", client }}
                   leading
@@ -154,7 +197,11 @@ export function LogoWall({
           } as CSSProperties;
 
           return (
-            <div className={styles.row} key={group} data-reverse={index % 2 === 1 ? "" : undefined}>
+            <div
+              className={styles.row}
+              key={group}
+              data-reverse={index % 2 === 1 ? "" : undefined}
+            >
               <h3 className={styles.rowLabel} id={labelId}>
                 {heading.groups[group]}
               </h3>
@@ -184,6 +231,9 @@ export function LogoWall({
           );
         })}
       </div>
+      {programLogos.length > 0 ? (
+        <p className={styles.legal}>{heading.programsLegal}</p>
+      ) : null}
     </section>
   );
 }
