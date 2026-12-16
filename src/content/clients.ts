@@ -27,6 +27,25 @@ export type ClientGroup = (typeof clientGroups)[number];
  * de beamery.com para fondo oscuro.
  */
 export const partnerLogos = [
+  // Programa de fabricante, no acuerdo directo: INPLUX S.A.S. fue aceptada en
+  // NVIDIA Inception el 14-dic-2026. Es el distintivo de un color del kit del
+  // programa, sin su recuadro blanco, para que tome el blanco del muro como los
+  // demás (decisión de Cristian, 16-dic-2026; la guía de NVIDIA pide no
+  // alterarlo). La línea legal de marcas va debajo del muro.
+  {
+    src: "/brand/clients/nvidia-inception-program.svg",
+    name: "NVIDIA Inception Program",
+    width: 449,
+    height: 165,
+    renderWidth: 150,
+  },
+  {
+    src: "/brand/clients/beamery.svg",
+    name: "Beamery",
+    width: 603,
+    height: 130,
+    renderWidth: 165,
+  },
   {
     src: "/brand/clients/sonda.png",
     name: "SONDA",
@@ -40,25 +59,6 @@ export const partnerLogos = [
     width: 281,
     height: 78,
     renderWidth: 170,
-  },
-  {
-    src: "/brand/clients/beamery.svg",
-    name: "Beamery",
-    width: 603,
-    height: 130,
-    renderWidth: 165,
-  },
-  // Programa de fabricante, no acuerdo directo: INPLUX S.A.S. fue aceptada en
-  // NVIDIA Inception el 14-dic-2026. Es el distintivo de un color del kit del
-  // programa, sin su recuadro blanco, para que tome el blanco del muro como los
-  // demás (decisión de Cristian, 16-dic-2026; la guía de NVIDIA pide no
-  // alterarlo). La línea legal de marcas va debajo del muro.
-  {
-    src: "/brand/clients/nvidia-inception-program.svg",
-    name: "NVIDIA Inception Program",
-    width: 449,
-    height: 165,
-    renderWidth: 150,
   },
 ] as const;
 
