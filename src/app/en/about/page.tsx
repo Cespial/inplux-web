@@ -3,6 +3,8 @@ import Image from "next/image";
 import styles from "@/app/nosotros/nosotros.module.css";
 import { ContactDialogProvider } from "@/components/site/ContactDialog";
 import { ContactLink } from "@/components/site/ContactLink";
+import { PresenceMap } from "@/components/about/PresenceMap";
+import { presenceCopy } from "@/content/presence";
 import { PageHero } from "@/components/v5/PageHero";
 import { V5Page } from "@/components/v5/V5Page";
 import {
@@ -150,6 +152,21 @@ export default function AboutPage() {
                   />
                 </figure>
               </div>
+            </Band>
+
+            <Band id="presencia" labelledBy="presence-title">
+              <SectionHead
+                id="presence-title"
+                eyebrow={presenceCopy.eyebrow.en}
+                title={
+                  <>
+                    {presenceCopy.titleLead.en}
+                    <em>{presenceCopy.titleEm.en}</em>
+                  </>
+                }
+                lead={presenceCopy.lead.en}
+              />
+              <PresenceMap lang="en" />
             </Band>
 
             <Band id="razones" tone="light" labelledBy="reasons-title" className={styles.reasons}>
