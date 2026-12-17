@@ -14,13 +14,6 @@ export type PresenceView = "world" | "colombia" | "antioquia";
 type Text = Readonly<Record<PresenceLang, string>>;
 
 export const presenceCopy = {
-  eyebrow: { es: "Dónde hemos estado", en: "Where we have been" },
-  titleLead: { es: "De Medellín ", en: "From Medellín " },
-  titleEm: { es: "al mundo.", en: "to the world." },
-  lead: {
-    es: "Los lugares donde el equipo ha trabajado, presentado su investigación o puesto software en producción.",
-    en: "The places where the team has worked, presented its research or put software into production.",
-  },
   tabsLabel: { es: "Escala del mapa", en: "Map scale" },
   tabs: {
     world: { es: "Mundo", en: "World" },

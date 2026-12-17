@@ -7,10 +7,6 @@
   background: var(--black);
 }
 
-.root .hero h1 {
-  max-width: 14ch;
-}
-
 /* ------------------------------------------------------------ de dónde venimos */
 
 .originBody {
@@ -99,8 +95,15 @@
 
 /* ------------------------------------------------------------ construimos */
 
-.building :global(p) {
-  max-width: 44rem;
+.root .building {
+  padding-bottom: 0;
+}
+
+/* El párrafo es largo y el video tiene casas claras detrás: velo más denso. */
+.root .building > div {
+  --scrim:
+    linear-gradient(270deg, rgba(12, 12, 11, 0.92), rgba(12, 12, 11, 0.72) 45%, rgba(12, 12, 11, 0.08)),
+    linear-gradient(180deg, rgba(12, 12, 11, 0.45), transparent 30%, transparent 70%, var(--black));
 }
 
 @media (max-width: 1100px) {
@@ -116,5 +119,12 @@
 
   .root .hero h1 {
     max-width: none;
+  }
+}
+
+/* En celular el párrafo cubre todo el video: velo parejo. */
+@media (max-width: 760px) {
+  .root .building > div {
+    --scrim: linear-gradient(0deg, rgba(12, 12, 11, 0.94), rgba(12, 12, 11, 0.78) 65%, rgba(12, 12, 11, 0.5));
   }
 }

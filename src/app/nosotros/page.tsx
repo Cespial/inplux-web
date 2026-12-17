@@ -3,10 +3,9 @@ import { languageAlternates } from "@/content/i18n";
 import Image from "next/image";
 import { ContactDialogProvider } from "@/components/site/ContactDialog";
 import { ContactLink } from "@/components/site/ContactLink";
-import { PresenceMap } from "@/components/about/PresenceMap";
-import { presenceCopy } from "@/content/presence";
-import { PageHero } from "@/components/v5/PageHero";
+import { PresenceHero } from "@/components/about/PresenceHero";
 import { V5Page } from "@/components/v5/V5Page";
+import { VideoBand } from "@/components/v5/VideoBand";
 import {
   Band,
   Button,
@@ -23,8 +22,9 @@ import { nosotrosSocialImage, twitterImage } from "@/lib/social-cards";
 
 /*
  * `/nosotros` (octubre de 2026): corta a propósito, como la página de compañía
- * de primero.com. Video, de dónde venimos, tres razones para confiar, qué
- * estamos construyendo y el cierre. Quién dirige vive en `/equipo`; cómo
+ * de primero.com. Abre con el mapa de presencia (Cristian, 17-dic-2026: es el
+ * protagonista); siguen de dónde venimos, tres razones para confiar, qué
+ * estamos construyendo con el video detrás, y el cierre. Quién dirige vive en `/equipo`; cómo
  * trabajamos, en `/como-trabajamos`.
  *
  * El párrafo de origen acredita a REDEK: `verify-build-output` lo exige porque
@@ -130,36 +130,23 @@ export default function Nosotros() {
       <ContactDialogProvider>
         <V5Page className={styles.root}>
           <main id="main-content" tabIndex={-1}>
-            <section id="inicio" aria-labelledby="about-title">
-              <PageHero
-                className={styles.hero}
-                eyebrow="Nosotros"
-                title={<span id="about-title">Construimos con criterio, desde Medellín.</span>}
-                lead="INPLUX desarrolla e implementa la transformación con IA de empresas e instituciones en Latinoamérica."
-                leadMuted="Productos propios en producción y equipos que los implementan dentro de la operación del cliente."
-                crumbs={crumbs}
-                media={{
-                  kind: "video",
-                  poster: "/media/nosotros-poster.jpg",
-                  sources: [
-                    { src: "/media/nosotros-720.mp4", type: "video/mp4", media: "(max-width: 760px)" },
-                    { src: "/media/nosotros-av1.mp4", type: 'video/mp4; codecs="av01.0.08M.08"' },
-                    { src: "/media/nosotros-hevc.mp4", type: 'video/mp4; codecs="hvc1"' },
-                    { src: "/media/nosotros.mp4", type: "video/mp4" },
-                  ],
-                }}
-                actions={
-                  <>
-                    <Button href="/equipo" variant="primary">
-                      Conocer al equipo
-                    </Button>
-                    <Button href="#origen">
-                      De dónde venimos <span aria-hidden="true">↓</span>
-                    </Button>
-                  </>
-                }
-              />
-            </section>
+            <PresenceHero
+              lang="es"
+              crumbs={crumbs}
+              crumbsLabel="Ruta"
+              title="Construimos con criterio, desde Medellín."
+              lead="INPLUX desarrolla e implementa la transformación con IA de empresas e instituciones en Latinoamérica."
+              actions={
+                <>
+                  <Button href="/equipo" variant="primary">
+                    Conocer al equipo
+                  </Button>
+                  <Button href="#origen">
+                    De dónde venimos <span aria-hidden="true">↓</span>
+                  </Button>
+                </>
+              }
+            />
 
             <Band id="origen" labelledBy="origin-title" className={styles.origin}>
               <SectionHead
@@ -198,21 +185,6 @@ export default function Nosotros() {
               </div>
             </Band>
 
-            <Band id="presencia" labelledBy="presence-title">
-              <SectionHead
-                id="presence-title"
-                eyebrow={presenceCopy.eyebrow.es}
-                title={
-                  <>
-                    {presenceCopy.titleLead.es}
-                    <em>{presenceCopy.titleEm.es}</em>
-                  </>
-                }
-                lead={presenceCopy.lead.es}
-              />
-              <PresenceMap lang="es" />
-            </Band>
-
             <Band id="razones" tone="light" labelledBy="reasons-title" className={styles.reasons}>
               <SectionHead
                 id="reasons-title"
@@ -234,25 +206,24 @@ export default function Nosotros() {
               </ul>
             </Band>
 
-            <Band id="construimos" labelledBy="building-title" className={styles.building}>
-              <SectionHead
-                id="building-title"
-                eyebrow="Qué estamos construyendo"
-                title={
-                  <>
-                    Sistemas que una institución pueda <em>auditar.</em>
-                  </>
-                }
-                lead={
-                  <>
-                    Productos que conectan los sistemas de registro de una entidad con modelos de
-                    lenguaje, y dejan cada respuesta con su fuente, cada acción con su registro y
-                    cada decisión en manos de quien ya la tenía. Primero en tributación, salud y
-                    gestión pública; después, en cualquier sector donde la norma y el dato se cruzan.
-                  </>
-                }
-              />
-            </Band>
+            <VideoBand
+              id="construimos"
+              className={styles.building}
+              eyebrow="Qué estamos construyendo"
+              title={
+                <>
+                  Sistemas que una institución pueda <em>auditar.</em>
+                </>
+              }
+              lead="Productos que conectan los sistemas de registro de una entidad con modelos de lenguaje, y dejan cada respuesta con su fuente, cada acción con su registro y cada decisión en manos de quien ya la tenía. Primero en tributación, salud y gestión pública; después, en cualquier sector donde la norma y el dato se cruzan."
+              poster="/media/nosotros-poster.jpg"
+              sources={[
+                { src: "/media/nosotros-720.mp4", type: "video/mp4", media: "(max-width: 760px)" },
+                { src: "/media/nosotros-av1.mp4", type: 'video/mp4; codecs="av01.0.08M.08"' },
+                { src: "/media/nosotros-hevc.mp4", type: 'video/mp4; codecs="hvc1"' },
+                { src: "/media/nosotros.mp4", type: "video/mp4" },
+              ]}
+            />
 
             <CloseBand
               id="contacto"
