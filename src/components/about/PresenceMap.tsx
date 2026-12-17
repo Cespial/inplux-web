@@ -250,6 +250,8 @@ export function PresenceMap({ lang = "es" }: { lang?: PresenceLang }) {
   return (
     <PresenceTabs
       label={copy.tabsLabel[lang]}
+      pauseLabel={copy.pause[lang]}
+      playLabel={copy.play[lang]}
       tabs={{
         world: copy.tabs.world[lang],
         colombia: copy.tabs.colombia[lang],
