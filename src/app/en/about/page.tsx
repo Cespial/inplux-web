@@ -3,9 +3,10 @@ import Image from "next/image";
 import styles from "@/app/nosotros/nosotros.module.css";
 import { ContactDialogProvider } from "@/components/site/ContactDialog";
 import { ContactLink } from "@/components/site/ContactLink";
-import { PresenceHero } from "@/components/about/PresenceHero";
+import { PresenceMap } from "@/components/about/PresenceMap";
+import { presenceCopy } from "@/content/presence";
+import { PageHero } from "@/components/v5/PageHero";
 import { V5Page } from "@/components/v5/V5Page";
-import { VideoBand } from "@/components/v5/VideoBand";
 import {
   Band,
   Button,
@@ -90,23 +91,52 @@ export default function AboutPage() {
           mobileContactSource={enSite.headerSources.mobile}
         >
           <main id="main-content" tabIndex={-1}>
-            <PresenceHero
-              lang="en"
-              crumbs={crumbs}
-              crumbsLabel={enSite.crumbsLabel}
-              title={copy.hero.title}
-              lead={copy.hero.lead}
-              actions={
-                <>
-                  <Button href="/equipo" hrefLang="es" variant="primary">
-                    {copy.hero.teamCta}
-                  </Button>
-                  <Button href="#origen">
-                    {copy.hero.originCta} <span aria-hidden="true">↓</span>
-                  </Button>
-                </>
-              }
-            />
+            <section id="inicio" aria-labelledby="about-title">
+              <PageHero
+                className={styles.hero}
+                eyebrow={copy.hero.eyebrow}
+                title={<span id="about-title">{copy.hero.title}</span>}
+                lead={copy.hero.lead}
+                leadMuted={copy.hero.leadMuted}
+                crumbs={crumbs}
+                crumbsLabel={enSite.crumbsLabel}
+                media={{
+                  kind: "video",
+                  poster: "/media/nosotros-poster.jpg",
+                  sources: [
+                    { src: "/media/nosotros-720.mp4", type: "video/mp4", media: "(max-width: 760px)" },
+                    { src: "/media/nosotros-av1.mp4", type: 'video/mp4; codecs="av01.0.08M.08"' },
+                    { src: "/media/nosotros-hevc.mp4", type: 'video/mp4; codecs="hvc1"' },
+                    { src: "/media/nosotros.mp4", type: "video/mp4" },
+                  ],
+                }}
+                actions={
+                  <>
+                    <Button href="/equipo" hrefLang="es" variant="primary">
+                      {copy.hero.teamCta}
+                    </Button>
+                    <Button href="#presencia">
+                      {presenceCopy.heroCta.en} <span aria-hidden="true">↓</span>
+                    </Button>
+                  </>
+                }
+              />
+            </section>
+
+            <Band id="presencia" labelledBy="presence-title">
+              <SectionHead
+                id="presence-title"
+                eyebrow={presenceCopy.eyebrow.en}
+                title={
+                  <>
+                    {presenceCopy.titleLead.en}
+                    <em>{presenceCopy.titleEm.en}</em>
+                  </>
+                }
+                lead={presenceCopy.lead.en}
+              />
+              <PresenceMap lang="en" />
+            </Band>
 
             <Band id="origen" labelledBy="origin-title" className={styles.origin}>
               <SectionHead
@@ -160,24 +190,18 @@ export default function AboutPage() {
               </ul>
             </Band>
 
-            <VideoBand
-              id="construimos"
-              className={styles.building}
-              eyebrow={copy.building.eyebrow}
-              title={
-                <>
-                  {copy.building.titleLead}<em>{copy.building.titleEmphasis}</em>
-                </>
-              }
-              lead={copy.building.lead}
-              poster="/media/nosotros-poster.jpg"
-              sources={[
-                { src: "/media/nosotros-720.mp4", type: "video/mp4", media: "(max-width: 760px)" },
-                { src: "/media/nosotros-av1.mp4", type: 'video/mp4; codecs="av01.0.08M.08"' },
-                { src: "/media/nosotros-hevc.mp4", type: 'video/mp4; codecs="hvc1"' },
-                { src: "/media/nosotros.mp4", type: "video/mp4" },
-              ]}
-            />
+            <Band id="construimos" labelledBy="building-title" className={styles.building}>
+              <SectionHead
+                id="building-title"
+                eyebrow={copy.building.eyebrow}
+                title={
+                  <>
+                    {copy.building.titleLead}<em>{copy.building.titleEmphasis}</em>
+                  </>
+                }
+                lead={copy.building.lead}
+              />
+            </Band>
 
             <CloseBand
               id="contacto"

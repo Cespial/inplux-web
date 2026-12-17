@@ -44,7 +44,28 @@
   transition: color 180ms ease;
 }
 
+.tabLabel {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* La cifra de cada nivel, debajo del nombre: los tres niveles se leen de un vistazo. */
+.tabCount {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: -0.4rem;
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+}
+
+.tab[aria-pressed="true"] .tabCount {
+  color: var(--teal);
+}
+
 .tabIndex {
+  grid-column: 1;
+  grid-row: 1;
   color: var(--fg-muted);
   font-size: 0.72rem;
   letter-spacing: 0.18em;
@@ -61,6 +82,7 @@
 
 .track {
   grid-column: 1 / -1;
+  grid-row: 3;
   display: block;
   height: 2px;
   overflow: hidden;
@@ -127,16 +149,38 @@
   display: grid;
 }
 
+/*
+ * Acercamiento: el nivel que llega viene de más pequeño y el que se va crece
+ * hacia el lugar donde está el siguiente (Medellín en el mundo, Antioquia en
+ * Colombia). `--zoom` es ese punto en cada panel.
+ */
 .panel {
   grid-area: 1 / 1;
   align-self: start;
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.975);
+  transform: scale(0.92);
+  transform-origin: var(--zoom, 50% 50%);
   transition:
-    opacity 520ms ease,
-    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 560ms ease,
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
     visibility 0s linear 520ms;
+}
+
+.panel[data-pos="past"] {
+  transform: scale(1.18);
+}
+
+.panel[data-view="world"] {
+  --zoom: 22% 58%;
+}
+
+.panel[data-view="colombia"] {
+  --zoom: 24% 30%;
+}
+
+.panel[data-view="antioquia"] {
+  --zoom: 20% 55%;
 }
 
 .panel[data-active] {
@@ -264,6 +308,113 @@
   fill: rgba(0, 215, 202, 0.34);
 }
 
+/* Los puntos entran uno tras otro cada vez que su nivel se muestra. */
+.stop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.panel[data-active] .stop {
+  animation: pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 320ms);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Lista y mapa encendidos a la vez (mismo `data-stop`). */
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
+}
+
+.stop[data-hot] .halo {
+  opacity: 0.42;
+  transform: scale(1.9);
+}
+
+.region[data-hot] {
+  fill: rgba(0, 215, 202, 0.42);
+}
+
+.stops li,
+.list li {
+  transition: border-color 220ms ease;
+}
+
+.stops li[data-hot],
+.list li[data-hot] {
+  border-top-color: var(--teal);
+}
+
+.stops li[data-hot] h3,
+.list li[data-hot] h3 {
+  color: var(--teal);
+}
+
+/* El nivel anterior, en pequeño, en la esquina del mapa. */
+.mapBox {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.locator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: clamp(5.5rem, 22%, 8rem);
+  margin: 0;
+  padding: 0.6rem 0.6rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgba(12, 12, 11, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.locator svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.locatorLand {
+  fill: rgba(246, 242, 236, 0.14);
+  stroke: rgba(246, 242, 236, 0.28);
+  stroke-width: 0.5;
+}
+
+.locatorOn {
+  fill: var(--teal);
+}
+
+/* En Antioquia la esquina libre es la de abajo a la izquierda: arriba a la
+   derecha está El Bagre y abajo a la derecha, San Roque y Caracolí. */
+.panel[data-view="antioquia"] .locator {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+}
+
+.locator figcaption {
+  color: var(--fg-muted);
+  font-size: 0.66rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
 /* ------------------------------------------------------------------- mundo */
 
 .world {
@@ -355,12 +506,11 @@
 }
 
 .country .map {
-  max-width: 34rem;
-  justify-self: center;
+  width: 100%;
 }
 
 /* Colombia es más alta que ancha: se contiene para que no mande en el alto. */
-.panel[data-view="colombia"] .map {
+.panel[data-view="colombia"] .mapBox {
   max-width: 26rem;
 }
 
@@ -439,9 +589,14 @@
     display: none;
   }
 
-  .panel {
+  .panel,
+  .panel[data-pos="past"] {
     transform: none;
     transition: none;
+  }
+
+  .panel[data-active] .stop {
+    animation: none;
   }
 
   .shell[data-playing] .fill {

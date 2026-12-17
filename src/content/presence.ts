@@ -14,6 +14,14 @@ export type PresenceView = "world" | "colombia" | "antioquia";
 type Text = Readonly<Record<PresenceLang, string>>;
 
 export const presenceCopy = {
+  eyebrow: { es: "Dónde hemos estado", en: "Where we have been" },
+  titleLead: { es: "De Medellín ", en: "From Medellín " },
+  titleEm: { es: "al mundo.", en: "to the world." },
+  lead: {
+    es: "Los lugares donde el equipo ha trabajado, presentado su investigación o puesto software en producción.",
+    en: "The places where the team has worked, presented its research or put software into production.",
+  },
+  heroCta: { es: "Dónde hemos estado", en: "Where we have been" },
   tabsLabel: { es: "Escala del mapa", en: "Map scale" },
   tabs: {
     world: { es: "Mundo", en: "World" },
@@ -36,6 +44,8 @@ export const presenceCopy = {
   },
   pause: { es: "Pausar recorrido", en: "Pause tour" },
   play: { es: "Reanudar recorrido", en: "Resume tour" },
+  insetColombia: { es: "Colombia en las Américas", en: "Colombia in the Americas" },
+  insetAntioquia: { es: "Antioquia en Colombia", en: "Antioquia in Colombia" },
   openColombia: { es: "Ver Colombia", en: "See Colombia" },
   openAntioquia: { es: "Ver Antioquia", en: "See Antioquia" },
   readNote: { es: "Leer la nota", en: "Read the note" },
@@ -164,3 +174,20 @@ export const colombiaStops: ReadonlyArray<{
     what: { es: "+IPSMEDIC, IPS con 23 sedes.", en: "+IPSMEDIC, a healthcare provider with 23 sites." },
   },
 ];
+
+/** Lo que muestra cada nivel, contado de las listas de arriba (no se escribe a mano). */
+const countries = new Set(worldStops.map((stop) => stop.place.es.split(", ").at(-1))).size;
+export const presenceCounts = {
+  world: {
+    es: `${countries} países`,
+    en: `${countries} countries`,
+  },
+  colombia: {
+    es: `${colombiaStops.length} regiones`,
+    en: `${colombiaStops.length} regions`,
+  },
+  antioquia: {
+    es: `${antioquiaStops.length} municipios`,
+    en: `${antioquiaStops.length} municipalities`,
+  },
+} as const;
