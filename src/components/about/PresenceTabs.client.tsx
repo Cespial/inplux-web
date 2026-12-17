@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import type { PresenceView } from "@/content/presence";
 import styles from "./PresenceMap.module.css";
 
@@ -20,6 +29,11 @@ const ORDER: readonly PresenceView[] = ["world", "colombia", "antioquia"];
  * Los paneles llegan renderizados desde el servidor y comparten una misma
  * celda, así el alto de la banda no cambia al pasar de uno a otro. Cualquier
  * elemento con `data-goto` dentro de un panel cambia de escala.
+ *
+ * Al cambiar, el panel que se va crece y el que llega viene de más pequeño
+ * (`data-pos`), así se siente un acercamiento de un nivel al siguiente. Pasar
+ * el cursor por un lugar de la lista enciende su punto en el mapa y viceversa:
+ * los dos llevan el mismo `data-stop`.
  */
 export function PresenceTabs({
   label,
@@ -29,7 +43,7 @@ export function PresenceTabs({
   playLabel,
 }: {
   label: string;
-  tabs: Readonly<Record<PresenceView, string>>;
+  tabs: Readonly<Record<PresenceView, { label: string; count: string }>>;
   panels: Readonly<Record<PresenceView, ReactNode>>;
   pauseLabel: string;
   playLabel: string;
@@ -42,7 +56,10 @@ export function PresenceTabs({
   useEffect(() => {
     const node = shell.current;
     if (!node) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -68,8 +85,38 @@ export function PresenceTabs({
   const onClick = (event: MouseEvent) => {
     goto(event.target);
   };
+  /** Enciende en el panel activo todo lo que comparte `data-stop` con lo señalado. */
+  const highlight = (target: EventTarget | null) => {
+    const stage = (target as Element | null)?.closest?.("[data-stage]");
+    if (!stage) return;
+    const id =
+      (target as Element).closest("[data-stop]")?.getAttribute("data-stop") ??
+      null;
+    if (stage.getAttribute("data-hot-stop") === id) return;
+    stage
+      .querySelectorAll("[data-hot]")
+      .forEach((el) => el.removeAttribute("data-hot"));
+    if (id) {
+      stage.setAttribute("data-hot-stop", id);
+      stage
+        .querySelectorAll(`[data-active] [data-stop="${CSS.escape(id)}"]`)
+        .forEach((el) => el.setAttribute("data-hot", ""));
+    } else {
+      stage.removeAttribute("data-hot-stop");
+    }
+  };
+  const onPointerOver = (event: PointerEvent) => highlight(event.target);
+  const onPointerLeave = (event: PointerEvent) => {
+    const stage = event.currentTarget;
+    stage.removeAttribute("data-hot-stop");
+    stage
+      .querySelectorAll("[data-hot]")
+      .forEach((el) => el.removeAttribute("data-hot"));
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
-    if ((event.key === "Enter" || event.key === " ") && goto(event.target)) event.preventDefault();
+    if ((event.key === "Enter" || event.key === " ") && goto(event.target))
+      event.preventDefault();
   };
 
   return (
@@ -92,31 +139,53 @@ export function PresenceTabs({
               <span className={styles.tabIndex} aria-hidden="true">
                 0{index + 1}
               </span>
-              {tabs[id]}
+              <span className={styles.tabLabel}>{tabs[id].label}</span>
+              <span className={styles.tabCount}>{tabs[id].count}</span>
               <span className={styles.track} aria-hidden="true">
                 {view === id ? (
                   <span
                     key={`${id}-${playing}`}
                     className={styles.fill}
-                    onAnimationEnd={() => setView(ORDER[(index + 1) % ORDER.length])}
+                    onAnimationEnd={() =>
+                      setView(ORDER[(index + 1) % ORDER.length])
+                    }
                   />
                 ) : null}
               </span>
             </button>
           ))}
         </div>
-        <button type="button" className={styles.pause} aria-pressed={!playing} onClick={() => setPlaying(!playing)}>
+        <button
+          type="button"
+          className={styles.pause}
+          aria-pressed={!playing}
+          onClick={() => setPlaying(!playing)}
+        >
           {playing ? pauseLabel : playLabel}
         </button>
       </div>
       {/* Delegación: los controles reales son los [data-goto] de dentro. */}
-      <div className={styles.stage} onClick={onClick} onKeyDown={onKeyDown}>
-        {ORDER.map((id) => (
+      <div
+        className={styles.stage}
+        data-stage=""
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        onPointerOver={onPointerOver}
+        onPointerLeave={onPointerLeave}
+      >
+        {ORDER.map((id, index) => (
           <div
             key={id}
             className={styles.panel}
             data-view={id}
             data-active={view === id ? "" : undefined}
+            data-pos={
+              index < ORDER.indexOf(view)
+                ? "past"
+                : index > ORDER.indexOf(view)
+                  ? "next"
+                  : undefined
+            }
             inert={view !== id}
           >
             {panels[id]}

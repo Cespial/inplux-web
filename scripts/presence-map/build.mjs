@@ -160,6 +160,42 @@ const antioquia = antioquiaFeatures.map((f) => {
   };
 });
 
+/* ───────── Ubicadores: el nivel anterior, en pequeño ───────── */
+// Colombia dentro de las Américas (para el panel de Colombia) y Antioquia
+// dentro de Colombia (para el de Antioquia). Contorno, no trama: son de 150 px.
+const INSET_W = 150;
+const countries = topo.feature(
+  JSON.parse(readFileSync(`${atlasDir}/node_modules/world-atlas/countries-110m.json`, "utf8")),
+  "countries",
+);
+const americas = { type: "MultiPoint", coordinates: [[-118, 33], [-34, -56], [-60, 33]] };
+const amProjection = d3.geoMercator().fitWidth(INSET_W - 16, americas);
+{
+  const [[x0, y0]] = d3.geoPath(amProjection).bounds(americas);
+  amProjection.translate([amProjection.translate()[0] - x0 + 8, amProjection.translate()[1] - y0 + 8]);
+}
+const [, amBottom] = amProjection([-60, -56]);
+const insetWorld = {
+  width: INSET_W,
+  height: Math.round(amBottom + 8),
+  land: countries.features
+    // Solo las Américas: el resto del planeta cae fuera del recuadro.
+    .filter((f) => f.id !== "170" && d3.geoCentroid(f)[0] < -28 && d3.geoCentroid(f)[1] > -60)
+    .map((f) => pathOf(f.geometry, amProjection, 0.9, 3))
+    .join(""),
+  on: pathOf(countries.features.find((f) => f.id === "170").geometry, amProjection, 0.4, 0.5),
+};
+const { projection: ciProjection, height: CI_H } = fitted(mainland.features, INSET_W);
+const insetColombia = {
+  width: INSET_W,
+  height: CI_H,
+  land: mainland.features
+    .filter((f) => f.properties.codigo !== "05")
+    .map((f) => pathOf(f.geometry, ciProjection, 0.9, 2))
+    .join(""),
+  on: pathOf(mainland.features.find((f) => f.properties.codigo === "05").geometry, ciProjection, 0.4, 0.5),
+};
+
 const out = `/*
  * GENERADO por scripts/presence-map/build.mjs. No se edita a mano.
  * Geometría ya proyectada del mapa de presencia de /nosotros.
@@ -189,6 +225,12 @@ export const colombiaGeo = {
     bogota: ${JSON.stringify(coPoint(-74.08, 4.65))},
     cali: ${JSON.stringify(coPoint(-76.53, 3.45))},
   },
+} as const;
+
+/** Los ubicadores: Colombia en las Américas y Antioquia en Colombia. */
+export const insetGeo = {
+  world: ${JSON.stringify(insetWorld)},
+  colombia: ${JSON.stringify(insetColombia)},
 } as const;
 
 export const antioquiaGeo = {
