@@ -11,54 +11,139 @@
 
 /* ------------------------------------------------------------------ escalas */
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+/* Tres pasos numerados; la barra del activo se llena y cede el turno. */
 .tabs {
-  display: inline-flex;
-  justify-self: start;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  flex: 1 1 22rem;
+  max-width: 38rem;
 }
 
 .tab {
-  padding: 0.55rem 1.1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.6rem 0.6rem;
+  padding: 0 0 0.1rem;
   border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--step-6, 1.05rem);
+  text-align: left;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.tabIndex {
+  color: var(--fg-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+.tab:hover,
+.tab[aria-pressed="true"] {
+  color: var(--ivory);
+}
+
+.tab[aria-pressed="true"] .tabIndex {
+  color: var(--teal);
+}
+
+.track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+/* Sin recorrido, el paso activo queda con la barra llena. */
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--teal);
+  transform-origin: left;
+}
+
+.shell[data-playing] .fill {
+  animation: fill 7s linear both paused;
+}
+
+.shell[data-playing][data-in-view] .fill {
+  animation-play-state: running;
+}
+
+.shell[data-playing]:hover .fill,
+.shell[data-playing]:focus-within .fill {
+  animation-play-state: paused;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.pause {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--fg-muted);
   font: inherit;
-  font-size: var(--step-7, 0.9rem);
+  font-size: 0.8rem;
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
-.tab:hover {
+.pause:hover {
+  border-color: var(--ivory);
   color: var(--ivory);
 }
 
-.tab[aria-pressed="true"] {
-  background: var(--ivory);
-  color: var(--black);
-}
-
 .tab:focus-visible,
+.pause:focus-visible,
 .more:focus-visible,
 .hit:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 3px;
 }
 
-.panel:not([hidden]) {
-  animation: enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* Los tres paneles comparten celda: el alto de la banda no salta al cambiar. */
+.stage {
+  display: grid;
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+.panel {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.975);
+  transition:
+    opacity 520ms ease,
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear 520ms;
+}
+
+.panel[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
 }
 
 /* --------------------------------------------------------------------- mapa */
@@ -129,7 +214,7 @@
 
 .label {
   fill: var(--ivory);
-  font-size: 22px;
+  font-size: 27px;
   font-weight: 500;
   letter-spacing: -0.01em;
   paint-order: stroke;
@@ -183,24 +268,39 @@
 
 .world {
   display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
 }
 
 .stops {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 2rem);
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.stops li {
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+
+.stops li > :not(.when) {
+  grid-column: 2;
+}
+
+.stops .when {
+  grid-row: 1 / span 3;
+  padding-top: 0.3rem;
 }
 
 .stops li,
 .list li {
   display: grid;
   align-content: start;
-  gap: 0.45rem;
-  padding-top: 1rem;
+  gap: 0.3rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--line);
 }
 
@@ -259,6 +359,15 @@
   justify-self: center;
 }
 
+/* Colombia es más alta que ancha: se contiene para que no mande en el alto. */
+.panel[data-view="colombia"] .map {
+  max-width: 26rem;
+}
+
+.panel[data-view="colombia"] .labelSmall {
+  font-size: 18px;
+}
+
 .list {
   display: grid;
   gap: 1.25rem;
@@ -279,10 +388,18 @@
 }
 
 @media (max-width: 900px) {
-  .stops {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .stops li {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .stops li > :not(.when),
+  .stops .when {
+    grid-column: 1;
+    grid-row: auto;
+    padding-top: 0;
+  }
+
+  .world,
   .country {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -302,6 +419,10 @@
     font-size: 17px;
   }
 
+  .panel[data-view="colombia"] .labelSmall {
+    font-size: 21px;
+  }
+
   .dots {
     stroke-width: 4.2;
     opacity: 0.24;
@@ -312,19 +433,22 @@
   }
 }
 
-@media (max-width: 520px) {
-  .stops {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .traveler,
   .pulse {
     display: none;
   }
 
-  .panel:not([hidden]) {
+  .panel {
+    transform: none;
+    transition: none;
+  }
+
+  .shell[data-playing] .fill {
     animation: none;
+  }
+
+  .pause {
+    display: none;
   }
 }

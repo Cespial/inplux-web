@@ -41,6 +41,8 @@ export const presenceCopy = {
       en: "Map of Antioquia with the municipalities where the team has worked.",
     },
   },
+  pause: { es: "Pausar recorrido", en: "Pause tour" },
+  play: { es: "Reanudar recorrido", en: "Resume tour" },
   openColombia: { es: "Ver Colombia", en: "See Colombia" },
   openAntioquia: { es: "Ver Antioquia", en: "See Antioquia" },
   readNote: { es: "Leer la nota", en: "Read the note" },
@@ -127,6 +129,9 @@ export const antioquiaStops: ReadonlyArray<{
   { geoName: "Medellín", name: "Medellín", what: { es: "Sede · instituciones y empresas", en: "Base · institutions and companies" }, label: "left" },
   { geoName: "Caucasia", name: "Caucasia", what: { es: "Alcaldía", en: "Mayor's office" }, label: "left" },
   { geoName: "El Bagre", name: "El Bagre", what: { es: "Alcaldía", en: "Mayor's office" }, label: "right" },
+  // Segovia no está en el muro de clientes: la agrega Cristian (16-dic-2026)
+  // por la plataforma de la Personería, en producción.
+  { geoName: "Segovia", name: "Segovia", what: { es: "Personería", en: "Municipal ombudsman's office" }, label: "right" },
   { geoName: "Vegachí", name: "Vegachí", what: { es: "Alcaldía", en: "Mayor's office" }, label: "right" },
   { geoName: "Yalí", name: "Yalí", what: { es: "Alcaldía", en: "Mayor's office" }, label: "right" },
   { geoName: "San Roque", name: "San Roque", what: { es: "Alcaldía", en: "Mayor's office" }, label: "right" },
