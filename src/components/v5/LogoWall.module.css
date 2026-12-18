@@ -118,9 +118,33 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   margin: 0;
-  padding: 0 0 0 0.6rem;
+  padding: 0 0.6rem;
   list-style: none;
+}
+
+/* Con seis logos el margen de las cintas no deja que quepan en una línea. */
+@media (min-width: 768px) {
+  .partnerTrack .item {
+    padding-inline: clamp(0.9rem, 1.5vw, 2.1rem);
+  }
+}
+
+/* En pantallas medianas los logos de esta fila bajan un poco de tamaño. */
+@media (min-width: 768px) and (max-width: 1399px) {
+  .partnerTrack .item img {
+    width: calc(var(--logo-w) * 0.82);
+  }
+}
+
+/* Donde no caben en una línea: dos renglones de tres, no uno de cinco y uno solo. */
+@media (min-width: 768px) and (max-width: 1179px) {
+  .partnerTrack {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-around;
+  }
 }
 
 .viewport {
