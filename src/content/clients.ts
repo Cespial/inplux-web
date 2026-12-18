@@ -25,6 +25,11 @@ export type ClientGroup = (typeof clientGroups)[number];
  * por la investigación conjunta sobre el futuro del trabajo (Cristian,
  * 16-dic-2026), con autorización de Beamery para usar su logo; el archivo es el
  * de beamery.com para fondo oscuro.
+ *
+ * Langfuse y Exa son programas de startups, como NVIDIA Inception: aceptaron a
+ * INPLUX el 18-dic-2026 (correos de aprobación en cristian@inplux.co) y
+ * Cristian pidió sumarlos a la fila ese día. Los archivos son los oficiales en
+ * blanco: langfuse.com/langfuse_logo_white.svg y el paquete de exa.ai/brand.
  */
 export const partnerLogos = [
   // Programa de fabricante, no acuerdo directo: INPLUX S.A.S. fue aceptada en
@@ -59,6 +64,20 @@ export const partnerLogos = [
     width: 281,
     height: 78,
     renderWidth: 170,
+  },
+  {
+    src: "/brand/clients/langfuse.svg",
+    name: "Langfuse",
+    width: 2233,
+    height: 527,
+    renderWidth: 145,
+  },
+  {
+    src: "/brand/clients/exa.svg",
+    name: "Exa",
+    width: 654,
+    height: 204,
+    renderWidth: 100,
   },
 ] as const;
 

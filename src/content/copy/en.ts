@@ -273,6 +273,8 @@ export const homeCopyEn: HomeCopy = {
       "/brand/clients/universidad-de-medellin.png": "Academic R&D partner",
       "/brand/clients/beamery.svg": "Research partner",
       "/brand/clients/nvidia-inception-program.svg": "Program member",
+      "/brand/clients/langfuse.svg": "Startup program",
+      "/brand/clients/exa.svg": "Startup program",
       "/brand/clients/alcaldia-buritica.png": "Territorial public management",
       "/brand/clients/alcaldia-yali.png": "Territorial public management",
       "/brand/clients/alcaldia-santo-domingo.png": "Territorial public management",
