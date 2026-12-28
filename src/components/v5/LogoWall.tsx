@@ -38,10 +38,12 @@ const LEADING = 3;
 
 type Logo = Pick<
   | (typeof clientLogos)[number]
-  | (typeof partnerLogos)[number]
- ,
+  | (typeof partnerLogos)[number],
   "src" | "name" | "width" | "height" | "renderWidth"
->;
+> & {
+  /** Destino externo opcional (p. ej. la página oficial de un programa). */
+  href?: string;
+};
 type Named = (typeof clientNames)[number];
 type Entry = { kind: "logo"; client: Logo } | { kind: "named"; client: Named };
 
@@ -84,19 +86,33 @@ function WallItem({
   const { client } = entry;
   const note = copy.clientNotes[client.src];
   const width = Math.round(client.renderWidth * (leading ? 0.92 : 0.7));
+  const image = (
+    <Image
+      src={client.src}
+      alt={hidden ? "" : client.name}
+      width={client.width}
+      height={client.height}
+      sizes={`${width}px`}
+    />
+  );
 
   return (
     <li
       className={className}
       style={{ "--logo-w": `${width}px` } as CSSProperties}
     >
-      <Image
-        src={client.src}
-        alt={hidden ? "" : client.name}
-        width={client.width}
-        height={client.height}
-        sizes={`${width}px`}
-      />
+      {client.href ? (
+        <a
+          className={styles.partnerLink}
+          href={client.href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {image}
+        </a>
+      ) : (
+        image
+      )}
       {/* La ficha del hover va en atributos y la pinta el CSS: el lector de
           pantalla ya tiene el nombre en el `alt`, y la nota no se repite como
           texto para no inflar las palabras de la portada (tope en
