@@ -30,6 +30,10 @@ export type ClientGroup = (typeof clientGroups)[number];
  * INPLUX el 18-dic-2026 (correos de aprobación en cristian@inplux.co) y
  * Cristian pidió sumarlos a la fila ese día. Los archivos son los oficiales en
  * blanco: langfuse.com/langfuse_logo_white.svg y el paquete de exa.ai/brand.
+ *
+ * ElevenLabs Grants es el programa de startups de ElevenLabs: el archivo es el
+ * logo oficial para fondos oscuros del CDN público del programa
+ * (elevenlabs.io/startup-grants), y el enlace de la celda apunta a esa página.
  */
 export const partnerLogos = [
   // Programa de fabricante, no acuerdo directo: INPLUX S.A.S. fue aceptada en
@@ -78,6 +82,16 @@ export const partnerLogos = [
     width: 654,
     height: 204,
     renderWidth: 100,
+  },
+  {
+    src: "/brand/clients/elevenlabs-grants.webp",
+    name: "ElevenLabs Grants",
+    width: 1496,
+    height: 132,
+    // Lockup muy ancho (~11:1): este ancho deja el wordmark a ~25px de alto,
+    // comparable a Exa/Langfuse; más bajo se lee demasiado fino en el muro.
+    renderWidth: 280,
+    href: "https://elevenlabs.io/startup-grants",
   },
 ] as const;
 

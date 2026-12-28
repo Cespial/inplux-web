@@ -113,38 +113,61 @@
   text-transform: uppercase;
 }
 
-/* La fila de alianzas: fija, con el logo a la izquierda y sin cinta. */
+/* La fila de alianzas: fija, sin cinta. Con siete logos (uno muy ancho) el
+   espacio se reparte; si no caben en una línea, el grid 4+3 evita un huérfano. */
 .partnerTrack {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 0.15rem 0;
   margin: 0;
-  padding: 0 0.6rem;
+  padding: 0 0.4rem;
   list-style: none;
 }
 
-/* Con seis logos el margen de las cintas no deja que quepan en una línea. */
 @media (min-width: 768px) {
   .partnerTrack .item {
-    padding-inline: clamp(0.9rem, 1.5vw, 2.1rem);
+    padding-inline: clamp(0.35rem, 0.75vw, 1.05rem);
   }
 }
 
-/* En pantallas medianas los logos de esta fila bajan un poco de tamaño. */
-@media (min-width: 768px) and (max-width: 1399px) {
+/* Pantalla ancha: una sola línea; los demás ceden un poco al lockup largo. */
+@media (min-width: 1280px) {
+  .partnerTrack {
+    justify-content: space-between;
+  }
+
   .partnerTrack .item img {
-    width: calc(var(--logo-w) * 0.82);
+    width: calc(var(--logo-w) * 0.86);
   }
 }
 
-/* Donde no caben en una línea: dos renglones de tres, no uno de cinco y uno solo. */
-@media (min-width: 768px) and (max-width: 1179px) {
+/* Tableta / portátil estrecho: dos renglones 4+3, repartidos. */
+@media (min-width: 768px) and (max-width: 1279px) {
   .partnerTrack {
     display: grid;
-    grid-template-columns: repeat(3, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: space-around;
+    row-gap: 0.35rem;
   }
+
+  .partnerTrack .item img {
+    width: calc(var(--logo-w) * 0.72);
+  }
+}
+
+/* El enlace de un programa: sin decoración; el foco sigue el teal del muro. */
+.partnerLink {
+  display: grid;
+  place-items: center;
+  border-radius: 0.2rem;
+  outline: none;
+}
+
+.partnerLink:focus-visible {
+  outline: 1px solid var(--teal);
+  outline-offset: 4px;
 }
 
 .viewport {

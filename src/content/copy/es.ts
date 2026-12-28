@@ -191,6 +191,7 @@ export const homeCopyEs: HomeCopy = {
       "/brand/clients/nvidia-inception-program.svg": "Miembro del programa",
       "/brand/clients/langfuse.svg": "Programa de startups",
       "/brand/clients/exa.svg": "Programa de startups",
+      "/brand/clients/elevenlabs-grants.webp": "Programa de startups",
       "/brand/clients/alcaldia-buritica.png": "Gestión pública territorial",
       "/brand/clients/alcaldia-yali.png": "Gestión pública territorial",
       "/brand/clients/alcaldia-santo-domingo.png": "Gestión pública territorial",
